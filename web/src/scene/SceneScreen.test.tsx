@@ -58,10 +58,11 @@ describe("SceneScreen", () => {
     fireEvent.click(await screen.findByRole("button", { name: /@library:alexandros/ }));
     await waitFor(() => expect(document.querySelector('mark.mention[data-state="linked"]')).toHaveTextContent("@image1"));
     expect(screen.queryByRole("dialog")).toBeNull();
-    await waitFor(() => expect(calls(fetchMock, `${BASE}/s1`, "PUT").length).toBeGreaterThan(0));
-    const sent = JSON.parse(String(calls(fetchMock, `${BASE}/s1`, "PUT").at(-1)?.[1]?.body));
-    expect(sent.refs).toEqual([{ id: "r1", source: "library:alexandros" }]);
-    expect(sent.cards.goal).toBe("@{r1} jumps");
+    await waitFor(() => {
+      const sent = JSON.parse(String(calls(fetchMock, `${BASE}/s1`, "PUT").at(-1)?.[1]?.body));
+      expect(sent.refs).toEqual([{ id: "r1", source: "library:alexandros" }]);
+      expect(sent.cards.goal).toBe("@{r1} jumps");
+    });
   });
 
   test("pasting a whole sectioned prompt fills the cards, with empty slots and red mentions", async () => {
