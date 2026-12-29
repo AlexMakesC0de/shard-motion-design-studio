@@ -5,7 +5,8 @@
   "description": "Shard's code-rendered graphic motion (Remotion). Deliberately separate from the CLI so the CLI stays zero-dependency; nothing here is needed to generate video through kie.ai.",
   "scripts": {
     "studio": "remotion studio src/index.ts",
-    "render": "remotion render src/index.ts"
+    "render": "remotion render src/index.ts",
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "@remotion/cli": "^4.0.551",
