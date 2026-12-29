@@ -154,15 +154,19 @@ describe("runTurn", () => {
   test("a tool that outlasts the timeout is uncertain (code 5), not a refusal the model would retry; the server still finishes it", async () => {
     const slow = generateStubs({ estimateUsd: 0.56 });
     const create = slow.generate.createTask;
+    let answer;
+    const chatGaveUp = new Promise((r) => (answer = r));
     slow.generate.createTask = async (...a) => {
-      await new Promise((r) => setTimeout(r, 300)); // the provider takes longer than the chat waits
+      await chatGaveUp;
       return create(...a);
     };
     const { createTools: make } = await import("../server/chat/tools.mjs");
-    const short = make({ deps: slow.deps, timeoutMs: 80 });
+    const short = make({ deps: slow.deps, timeoutMs: 3000 }); // long enough to reach the submit: a call that times out before it submits nothing
     try {
       const args = { run: "chat-slow", prompt: "A fox.", model: "seedance-2-5", duration_s: 4, resolution: "480p", provider: "kie" };
       const r = await short.call("generate_video", args);
+      assert.equal(slow.calls.create.length, 0);
+      answer();
       assert.equal(r.isError, true);
       assert.equal(r._meta.error.code, 5);
       assert.match(r.content[0].text, /^Error 5: generate_video .*may have been submitted; check the feed \/ call status before doing anything else/);
@@ -172,6 +176,7 @@ describe("runTurn", () => {
       for (let waited = 0; !slow.calls.create.length && waited < 200; waited++) await new Promise((r) => setTimeout(r, 25));
       assert.equal(slow.calls.create.length, 1, "the submit the chat stopped waiting for still happened once: hence uncertain, never retried");
     } finally {
+      answer();
       await short.close();
     }
   });
