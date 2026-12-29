@@ -1,9 +1,10 @@
 name: CI
 
-# Runs every test suite on each push and pull request. Nothing here needs an
+# Runs every test suite on each pull request and on main. Nothing here needs an
 # API key or spends money: provider calls in the tests are stubs.
 on:
   push:
+    branches: [main]
   pull_request:
   workflow_dispatch:
 

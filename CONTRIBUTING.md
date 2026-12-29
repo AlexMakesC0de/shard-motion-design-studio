@@ -35,7 +35,7 @@ npm run studio        # http://127.0.0.1:4317
 
 ## Tests
 
-Run these before you open a pull request. CI runs the same ones on every push.
+Run these before you open a pull request. CI runs the same ones on every pull request.
 
 ```bash
 npm test             # CLI
