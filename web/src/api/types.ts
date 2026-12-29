@@ -458,7 +458,7 @@ export interface DoctorResult {
 export type ChatEntry =
   | { id: string; kind: "user"; at: string; text: string }
   | { id: string; kind: "assistant"; at: string; text: string; streaming: boolean }
-  | { id: string; kind: "tool"; at: string; name: string; args: string; result: string | null; state: "running" | "done" | "failed"; proposal?: Proposal }
+  | { id: string; kind: "tool"; at: string; name: string; args: string; result: string | null; state: "running" | "done" | "failed"; proposal?: Proposal; filmPlan?: FilmPlan }
   | { id: string; kind: "notice"; at: string; text: string; tone: "error" | "info" };
 
 export interface ChatView {
@@ -483,6 +483,30 @@ export interface Proposal {
   estimateUsd: number | null;
   totalUsd: number | null;
   allowed: boolean;
+  problems: string[];
+}
+
+/** A film to make: what PUT /api/films/<name>/idea takes. */
+export interface FilmIdeaDraft {
+  text: string;
+  ratio: string | null;
+  lengthS: number | null;
+  look?: string | null;
+}
+export interface FilmShotDraft {
+  title: string;
+  durationS: number;
+  refs?: Scene["refs"];
+  cards?: Scene["cards"];
+}
+
+/** A whole film as Studio's chat planned it (propose_film). Nothing is written until Make this film. */
+export interface FilmPlan {
+  name: string;
+  idea: FilmIdeaDraft;
+  shots: FilmShotDraft[];
+  draftsUsd: number | null;
+  finalsUsd: number | null;
   problems: string[];
 }
 

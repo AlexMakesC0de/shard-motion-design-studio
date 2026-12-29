@@ -4,7 +4,7 @@ import { mkdirSync, rmSync } from "node:fs";
 import { readFilmJson, withFilmLock, writeFilmJson } from "./files.mjs";
 import { RUNS_DIR, runDir } from "../lib/run.mjs";
 import { unknown, usage } from "../lib/errors.mjs";
-import { MAX_REFS, emptyCards } from "./mentions.mjs";
+import { MAX_REFS, attachLibraryMentions, emptyCards } from "./mentions.mjs";
 import { RATIOS, DURATION } from "./scene-shape.mjs";
 import { STAGE_PICKS, SCENE_PICKS } from "./picks.mjs";
 import { cleanPicks } from "./video-picks.mjs";
@@ -85,14 +85,15 @@ const nextId = (data) => {
   return `s${n}`;
 };
 
-/** A new scene with no style of its own starts with the film's look: its words, its sound, its lens and light. */
+/** A new scene with no style of its own starts with the film's look: its words, and its sound, lens and light where the scene has none. */
 function withFilmLook(scene, idea) {
   const c = scene.cards;
   const look = idea?.look ? loadLooks().looks.find((l) => l.id === idea.look) : null;
-  if (!look || c.style.trim() || c.audio.trim() || c.picks) return scene;
+  if (!look || c.style.trim()) return scene;
   const picks = Object.fromEntries(Object.entries(look.picks ?? {}).filter(([k]) => k in SCENE_PICKS));
   const style = [look.look, look.pacing && `Pacing: ${look.pacing}`].filter(Boolean).join(" ");
-  return { ...scene, cards: { ...c, style, audio: look.sound ?? "", ...(Object.keys(picks).length ? { picks } : {}) } };
+  const all = { ...picks, ...(c.picks ?? {}) };
+  return { ...scene, cards: { ...c, style, audio: c.audio.trim() ? c.audio : (look.sound ?? ""), ...(Object.keys(all).length ? { picks: all } : {}) } };
 }
 
 export function saveScene(film, input) {
@@ -171,10 +172,23 @@ function cleanIdea(idea) {
   return { text: t, ratio, lengthS, ...(idea.look ? { look: idea.look } : {}) };
 }
 
+/** A new scene from a list entry: its title and length, and its cards and pictures when it is already planned. */
+const newScene = (entry, idea) => withFilmLook(attachLibraryMentions(clean({ title: entry.title, durationS: entry.durationS, ratio: idea.ratio ?? "16:9", refs: entry.refs, cards: entry.cards && { ...emptyCards(), ...entry.cards } })), idea);
+
+export const MAX_PLANNED_SHOTS = 24;
+
+/** A whole film as saveIdea would write it, checked but not written: Studio's chat proposes one, the user makes it. */
+export function planFilm(input, shots) {
+  if (!shots.length || shots.length > MAX_PLANNED_SHOTS) throw bad("shots", `Plan 1 to ${MAX_PLANNED_SHOTS} shots.`);
+  const idea = cleanIdea(input);
+  const scenes = shots.map((s) => newScene(s, idea));
+  return { idea: { ...idea, lengthS: scenes.reduce((n, s) => n + s.durationS, 0) }, scenes };
+}
+
 /**
  * Save a film's idea, and optionally a scene list: an entry with an id renames
  * or re-times that scene (the length only when it has no stages), one without
- * adds a scene at the idea's ratio. Scenes not listed are left alone.
+ * adds a scene at the idea's ratio, with the cards and refs it carries. Scenes not listed are left alone.
  * An idea sent without `look` keeps the one it has; `look: null` takes it off.
  * With `create`, runs/<film> must not exist yet (refused with `exists: true`).
  */
@@ -201,7 +215,7 @@ export function saveIdea(film, input, { scenes = null, create = false } = {}) {
           const durationS = s.cards.stages.length ? s.durationS : (entry.durationS ?? s.durationS);
           Object.assign(s, clean({ ...s, title: entry.title ?? s.title, durationS }));
         } else {
-          data.scenes.push({ id: nextId(data), ...withFilmLook(clean({ title: entry.title, durationS: entry.durationS, ratio: idea.ratio ?? "16:9" }), data.idea), versions: [], chosen: null });
+          data.scenes.push({ id: nextId(data), ...newScene(entry, data.idea), versions: [], chosen: null });
         }
       }
       return data;

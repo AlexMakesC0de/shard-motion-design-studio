@@ -7,12 +7,15 @@
 // hand, and with no AI connected the bar still works on its own. Chats and
 // takes live in the "explore" run (EXPLORE_RUN in cli/lib/run.mjs). Each visit
 // starts a new conversation; the panel at the left lists the earlier ones,
-// which you can open, archive (kept, listed in Settings) or delete.
+// which you can open, archive (kept, listed in Settings) or delete. With Film
+// chosen the AI plans every shot, and Make this film writes them, for free.
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import menu from "../../../cli/director/menu.json";
+import { RATIOS } from "../../../cli/director/scene-shape.mjs";
 import { api, ApiError } from "../api/client";
-import type { AssetSummary, ChatEntry, ChatSettingsView, JobView, LookInfo, ModelInfo, Proposal } from "../api/types";
+import type { AssetSummary, ChatEntry, ChatSettingsView, FilmPlan, JobView, LookInfo, ModelInfo, Proposal } from "../api/types";
 import { Icon } from "../app/icons";
+import { filmHref } from "../app/route";
 import { modelName, sortModels } from "../app/modelMeta";
 import { useOnScreen } from "../app/useOnScreen";
 import { ConnectionForm, connectionShort } from "../chat/ConnectionForm";
@@ -30,6 +33,7 @@ import { CameraPopup, CameraScene, MOVE_IDS, tagOf } from "./CameraPopup";
 import { ColourPopup, bands, usePalettes } from "./ColourPopup";
 import { findMoveTags } from "../../../cli/director/picks.mjs";
 import { MentionLayer } from "./MentionLayer";
+import { clearWantsFilm, FILM_LENGTHS, makeFilm, wantsFilm } from "./makeFilm";
 import { typicalSeconds, usd } from "../studio/format";
 import { addRef, fitToModel, getDraft, setDraft, type RefDraft, type VideoPicks } from "../studio/promptStore";
 import { TakeTile } from "../studio/TakeTile";
@@ -210,6 +214,63 @@ function RefFaces({ refs, assets }: { refs: RefDraft[]; assets: AssetSummary[] }
   );
 }
 
+/** A whole film the AI planned: its shots and what they would cost, and the button that writes it. */
+function FilmPlanCard({ plan }: { plan: FilmPlan }) {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const n = plan.shots.length;
+  async function make() {
+    setBusy(true);
+    setError(null);
+    try {
+      window.location.hash = filmHref(await makeFilm(plan.idea, plan.shots, plan.name), "idea");
+    } catch (e) {
+      setError(e instanceof ApiError ? e.message : String(e));
+      setBusy(false);
+    }
+  }
+  return (
+    <section className="xfilm" aria-label={`Film plan: ${plan.name}`}>
+      <header className="xfilm__head">
+        <h2 className="xfilm__name">{plan.name}</h2>
+        <span className="xfilm__meta">
+          {n} {n === 1 ? "shot" : "shots"} · {plan.idea.lengthS}s{plan.idea.ratio ? ` · ${plan.idea.ratio}` : ""}
+        </span>
+      </header>
+      <p className="xfilm__idea">{plan.idea.text}</p>
+      <ol className="xfilm__shots">
+        {plan.shots.map((s, i) => (
+          <li key={i} className="xfilm__shot">
+            <span className="xfilm__shot-title">{s.title}</span>
+            <span className="xfilm__shot-time mono">{s.durationS}s</span>
+            <span className="xfilm__shot-what">{s.cards?.stages.map((st) => st.action).filter(Boolean).join(" ") || s.cards?.scene}</span>
+          </li>
+        ))}
+      </ol>
+      {plan.problems.length > 0 && <p className="xthread__plan-problem">{plan.problems.join(" ")}</p>}
+      <footer className="xfilm__foot">
+        <button type="button" className="button button--light" disabled={busy} onClick={() => void make()}>
+          {busy ? "Making the film…" : "Make this film"}
+        </button>
+        <span className="xfilm__note">
+          Free. You choose which shots to generate
+          {plan.draftsUsd != null && (
+            <>
+              : a draft of every shot is about <span className="xthread__plan-cost mono">{usd(plan.draftsUsd)}</span>
+            </>
+          )}
+          .
+        </span>
+      </footer>
+      {error && (
+        <p className="gen-msg gen-msg--failure" role="alert">
+          {error}
+        </p>
+      )}
+    </section>
+  );
+}
+
 function ThreadEntry({ entry }: { entry: ChatEntry }) {
   switch (entry.kind) {
     case "user":
@@ -221,6 +282,13 @@ function ThreadEntry({ entry }: { entry: ChatEntry }) {
         </li>
       );
     case "tool":
+      if (entry.filmPlan) {
+        return (
+          <li>
+            <FilmPlanCard plan={entry.filmPlan} />
+          </li>
+        );
+      }
       if (entry.proposal) {
         const p = entry.proposal;
         return (
@@ -267,6 +335,13 @@ export function ExploreScreen() {
   const [count, setCount] = useState(1);
   // Until you switch, Explore makes what the bar's model makes (a picture after Image, say), else video.
   const [chosenKind, setKind] = useState<Kind | null>(null);
+  // Film plans several shots instead of one take. Films' New film opens the page with it chosen.
+  const [film, setFilm] = useState(wantsFilm);
+  useEffect(clearWantsFilm, []);
+  const [filmRatio, setFilmRatio] = useState("16:9");
+  const [filmLength, setFilmLength] = useState(15);
+  const [startingFilm, setStartingFilm] = useState(false);
+  const [filmError, setFilmError] = useState<string | null>(null);
   const [openId, setOpenId] = useState<string | null>(null);
   const [caret, setCaret] = useState(0);
   const [making, setMaking] = useState(false);
@@ -342,6 +417,7 @@ export function ExploreScreen() {
     if (!applyProposal(plan.proposal, models)) return;
     writeApplied(plan.id);
     setKind(plan.proposal.kind);
+    setFilm(false);
     setCount(Math.min(MAX_COUNT, Math.max(1, plan.proposal.count)));
   }, [plan, models]);
 
@@ -400,7 +476,7 @@ export function ExploreScreen() {
 
   const connected = settings?.backend != null;
   const via = settings ? connectionShort(settings) : null;
-  const video = kind === "video";
+  const video = kind === "video" && !film;
   const chosenLook: LookInfo | null = looks.looks.find((l) => l.id === draft.look) ?? null;
   const each = g.estimate?.estimateUsd ?? null;
   const total = each != null ? each * count : null;
@@ -473,7 +549,7 @@ export function ExploreScreen() {
     const gap = rest.startsWith(" ") ? "" : " ";
     const text = `${draft.prompt.slice(0, mention.start)}@${a.name}${gap}${rest}`;
     setDraft({ prompt: text });
-    addRef({ source: a.name, role: roleFor(a, g.roleChoices) });
+    if (!film) addRef({ source: a.name, role: roleFor(a, g.roleChoices) });
     // Placed before the next paint (and the next key), so fast typing lands after the name.
     pendingCaret.current = mention.start + a.name.length + 2;
   }
@@ -509,6 +585,7 @@ export function ExploreScreen() {
   }
 
   function switchKind(next: Kind) {
+    setFilm(false);
     if (next === kind) return;
     setKind(next);
     const first = sortModels(models.filter((m) => m.capability === next))[0];
@@ -519,7 +596,23 @@ export function ExploreScreen() {
     const text = draft.prompt.trim();
     if (!text || chat.busy) return;
     if (!connected) return setShowConnect(true);
-    if (await chat.send(text, { bar: barOf(kind, count) })) loadChats();
+    if (await chat.send(text, { bar: film ? { kind: "film", aspectRatio: filmRatio, lengthS: filmLength, look: draft.look } : barOf(kind, count) })) loadChats();
+  }
+
+  /** A film with your words as its idea and no shots yet, for planning by hand. */
+  async function startFilm() {
+    const text = draft.prompt.trim();
+    if (!text || startingFilm) return;
+    setStartingFilm(true);
+    setFilmError(null);
+    try {
+      const slug = await makeFilm({ text, ratio: filmRatio, lengthS: filmLength, ...(draft.look ? { look: draft.look } : {}) });
+      setDraft({ prompt: "" });
+      window.location.hash = filmHref(slug, "idea");
+    } catch (e) {
+      setFilmError(e instanceof ApiError ? e.message : String(e));
+      setStartingFilm(false);
+    }
   }
 
   // Generate: `count` takes, one after another, each at the price shown. A refusal stops the rest.
@@ -569,7 +662,11 @@ export function ExploreScreen() {
             <h1 className="display explore-hero__title">
               Describe it. <span className="explore-hero__accent">Shard directs it.</span>
             </h1>
-            <p className="explore-hero__sub">The AI picks the model, look, camera and light and fills the bar. You see the price before anything is made.</p>
+            <p className="explore-hero__sub">
+              {film
+                ? "Say what the film is about. The AI plans every shot, and making the film is free. You see a price before any shot is generated."
+                : "The AI picks the model, look, camera and light and fills the bar. You see the price before anything is made."}
+            </p>
           </div>
         ) : (
           <div className="xthread">
@@ -623,21 +720,33 @@ export function ExploreScreen() {
       )}
 
       <section className="explore-dock" aria-label="Prompt">
-        <div className="explore-kind" role="group" aria-label="Make" data-kind={kind}>
+        <div className="explore-kind" role="group" aria-label="Make" data-kind={film ? "film" : kind}>
           <span className="explore-kind__thumb" aria-hidden="true" />
-          <button type="button" className="explore-kind__item" aria-pressed={kind === "image"} onClick={() => switchKind("image")}>
+          <button type="button" className="explore-kind__item" aria-pressed={!film && kind === "image"} onClick={() => switchKind("image")}>
             <Icon name="image" size={18} />
             Image
           </button>
-          <button type="button" className="explore-kind__item" aria-pressed={kind === "video"} onClick={() => switchKind("video")}>
+          <button type="button" className="explore-kind__item" aria-pressed={video} onClick={() => switchKind("video")}>
             <Icon name="video" size={18} />
             Video
+          </button>
+          <button
+            type="button"
+            className="explore-kind__item"
+            aria-pressed={film}
+            onClick={() => {
+              setFilm(true);
+              setRefsOpen(false);
+            }}
+          >
+            <Icon name="scenes" size={18} />
+            Film
           </button>
         </div>
 
         <div className="explore-dock__col">
           <div className="xcards">
-            <div className="xcard-wrap">
+            {!film && <div className="xcard-wrap">
               <button
                 type="button"
                 className="xcard"
@@ -657,16 +766,17 @@ export function ExploreScreen() {
                   <Icon name="down" size={10} />
                 </span>
               </button>
-            </div>
+            </div>}
             <SettingCard
               label="Look"
               value={chosenLook?.title ?? "Auto"}
               art={chosenLook ? <span className="xcard__swatch" style={chosenLook.still ? { backgroundImage: `url(${chosenLook.still})` } : swatchStyle(chosenLook)} /> : <Icon name="look" size={16} />}
-              disabled={!video}
+              disabled={!video && !film}
               note="Video only"
             >
               {(close) => <LookPanel looks={looks.looks} chosen={chosenLook} onDone={close} />}
             </SettingCard>
+            {!film && <>
             <div className="xcard-wrap">
               <button
                 ref={cameraCard}
@@ -714,6 +824,7 @@ export function ExploreScreen() {
                 </span>
               </button>
             </div>
+            </>}
             <a className="explore-via" href="#/settings">
               {via ? `AI: ${via}` : "No AI connected"}
             </a>
@@ -751,7 +862,7 @@ export function ExploreScreen() {
             }}
           >
             <div className="explore-box">
-              <RefStrip refs={draft.refs} assets={assets} roles={g.roleChoices} />
+              {!film && <RefStrip refs={draft.refs} assets={assets} roles={g.roleChoices} />}
               <div className="xprompt">
               <MentionLayer
                 text={draft.prompt}
@@ -761,14 +872,14 @@ export function ExploreScreen() {
                 moves={video}
                 onAttach={(name) => {
                   const a = assets.find((x) => x.name === name);
-                  if (a) addRef({ source: a.name, role: roleFor(a, g.roleChoices) });
+                  if (a && !film) addRef({ source: a.name, role: roleFor(a, g.roleChoices) });
                 }}
               />
               <textarea
                 ref={box}
                 className="dock__text xprompt__text"
-                aria-label="Describe your scene"
-                placeholder={connected ? "Describe your scene and press Enter: the AI fills the bar. Type @ to add from your Library." : "Describe your scene. Type @ to add a character, product or place from your Library."}
+                aria-label={film ? "What is the film about?" : "Describe your scene"}
+                placeholder={film ? (connected ? "Say what the film is about and press Enter: the AI plans the shots." : "Say what the film is about in one or two sentences.") : connected ? "Describe your scene and press Enter: the AI fills the bar. Type @ to add from your Library." : "Describe your scene. Type @ to add a character, product or place from your Library."}
                 rows={2}
                 value={draft.prompt}
                 onChange={(e) => {
@@ -862,7 +973,12 @@ export function ExploreScreen() {
                   ))}
                 </ul>
               )}
-              <GenerateMessages g={g} reasonId="explore-generate-reason" />
+              {!film && <GenerateMessages g={g} reasonId="explore-generate-reason" />}
+              {filmError && film && (
+                <p className="gen-msg gen-msg--failure" role="alert">
+                  {filmError}
+                </p>
+              )}
               {uploadError && (
                 <p className="gen-msg gen-msg--failure" role="alert">
                   {uploadError}
@@ -884,13 +1000,25 @@ export function ExploreScreen() {
                   aria-label="Pictures to upload"
                   onChange={(e) => void upload([...(e.target.files ?? [])], uploadRole.current || undefined)}
                 />
-                <AddMenu disabled={!g.roleChoices.length} busy={uploading} onAttach={() => pickFile(g.roleChoices[0] ?? "")} />
-                <span className="dock__sep" aria-hidden="true" />
+                {film ? null : <AddMenu disabled={!g.roleChoices.length} busy={uploading} onAttach={() => pickFile(g.roleChoices[0] ?? "")} />}
+                {!film && <span className="dock__sep" aria-hidden="true" />}
                 {chat.busy && (
                   <button type="button" className="dock-chip explore-ask" onClick={chat.stop}>
                     <Icon name="pause" size={14} /> Stop
                   </button>
                 )}
+                {film ? (
+                  <>
+                    <DockSelect label="Aspect ratio" icon={<RatioGlyph ratio={filmRatio} />} value={filmRatio} options={RATIOS} glyph={(r) => <RatioGlyph ratio={r} max={16} />} onChange={setFilmRatio} />
+                    <DockSelect label="Length" icon={<Icon name="play" size={14} />} value={filmLength} options={FILM_LENGTHS} format={(s) => `${s}s`} onChange={setFilmLength} />
+                    {connected && (
+                      <button type="button" className="dock-chip" disabled={!draft.prompt.trim() || startingFilm} onClick={() => void startFilm()}>
+                        Start without the AI
+                      </button>
+                    )}
+                  </>
+                ) : (
+                <>
                 <DockModelSelect models={pageModels} value={draft.model} kind={kind} onPick={g.pickModel} />
                 {model && (
                   <DockSelect
@@ -938,11 +1066,25 @@ export function ExploreScreen() {
                     <Icon name="plus" size={14} />
                   </button>
                 </span>
+                </>
+                )}
               </div>
             </div>
+            {film ? (
+              <button
+                type="button"
+                className="dock__generate dock__generate--free"
+                disabled={!draft.prompt.trim() || chat.busy || startingFilm || !settings}
+                onClick={() => void (connected ? ask() : startFilm())}
+              >
+                <span className="dock__generate-label">{connected ? (chat.busy ? "Planning…" : "Plan my film") : startingFilm ? "Starting…" : "Start my film"}</span>{" "}
+                <span className="dock__generate-price">Free</span>
+              </button>
+            ) : (
             <button type="button" className="dock__generate" disabled={g.disabled || making} aria-describedby={g.reason ? "explore-generate-reason" : undefined} onClick={() => void generate()}>
               <span className="dock__generate-label">{g.sending || making ? "Sending…" : "Generate"}</span> <span className="dock__generate-price mono">{price}</span>
             </button>
+            )}
           </div>
         </div>
       </section>

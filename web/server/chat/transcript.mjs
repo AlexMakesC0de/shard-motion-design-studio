@@ -1,7 +1,7 @@
 // One transcript shape for the chat, whichever backend answers. Entries:
 //   { id, kind: "user", at, text }
 //   { id, kind: "assistant", at, text, streaming }
-//   { id, kind: "tool", at, name, args, result, state: "running" | "done" | "failed", jobs?, proposal? }
+//   { id, kind: "tool", at, name, args, result, state: "running" | "done" | "failed", jobs?, proposal?, filmPlan? }
 //   { id, kind: "notice", at, text, tone: "error" | "info" }
 // A tool step's args and result are short lines for people, such as
 // "minimax-h3 4s 480p" and "$0.16". History lives in runs/<film>/chat.jsonl,
@@ -263,6 +263,13 @@ export function proposalOf(name, result) {
   return { ...sc.proposal, estimateUsd: sc.estimateUsd ?? null, totalUsd: sc.totalUsd ?? null, allowed: Boolean(sc.allowed), problems: Array.isArray(sc.problems) ? sc.problems : [] };
 }
 
+/** Studio's whole film from a propose_film result: what Make this film writes, with its prices. */
+export function filmPlanOf(name, result) {
+  const sc = result?.structuredContent;
+  if (name !== "propose_film" || !sc?.film?.idea || !Array.isArray(sc.film.shots)) return null;
+  return { ...sc.film, draftsUsd: sc.draftsUsd ?? null, finalsUsd: sc.finalsUsd ?? null, problems: Array.isArray(sc.problems) ? sc.problems : [] };
+}
+
 const JOB_ID = /\bj-\d{8}-[0-9a-f]{6}\b/g;
 
 /** The local job ids a tool result names: its structured data, its error's _meta, or (Codex may drop both) its text. */
@@ -340,6 +347,8 @@ export function createTurnLog(onEntry, { throttleMs = TEXT_THROTTLE_MS } = {}) {
       if (jobs.length) e.jobs = jobs;
       const plan = proposalOf(name, result);
       if (plan && !f) e.proposal = plan;
+      const film = filmPlanOf(name, result);
+      if (film && !f) e.filmPlan = film;
       onEntry(e);
       return f;
     },

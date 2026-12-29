@@ -152,6 +152,23 @@ describe("ideas, Library names and copying a scene", () => {
     assert.equal(saveScene("looked", { title: "Three", durationS: 5 }).cards.style, "");
   });
 
+  test("a planned film is checked without being written, and saving its shots keeps their cards", async () => {
+    const { saveIdea, planFilm } = await import("../cli/director/scenes.mjs");
+    const stages = [{ title: "Walk", seconds: 6, camera: "", action: "@library:mara walks", end: "", picks: { move: "push-in" } }];
+    const plan = planFilm({ text: "Rain", ratio: "9:16", look: "golden-hour-drama" }, [{ title: "Alley", cards: { scene: "An alley", stages, audio: "Rain", picks: { light: "neon" } } }]);
+    assert.equal(plan.idea.lengthS, 6);
+    const [s] = plan.scenes;
+    assert.deepEqual([s.ratio, s.durationS, s.cards.audio, s.cards.picks], ["9:16", 6, "Rain", { lens: "85mm", light: "neon" }]);
+    assert.match(s.cards.style, /Warm amber/);
+    assert.deepEqual(s.refs, [{ id: "r1", source: "library:mara" }]);
+    assert.equal(existsSync(join(process.env.KIE_RUNS_DIR, "planned")), false);
+    const saved = saveIdea("planned", plan.idea, { scenes: plan.scenes, create: true });
+    assert.deepEqual(saved.scenes[0].cards, s.cards);
+    assert.deepEqual([saved.scenes[0].id, saved.scenes[0].versions], ["s1", []]);
+    assert.throws(() => planFilm({ text: "Rain" }, []), /1 to 24 shots/);
+    assert.throws(() => planFilm({ text: "Rain" }, [{ title: "x", cards: { stages: [{ ...stages[0], seconds: 2 }] } }]), /4 to 30/);
+  });
+
   test("create refuses a film that is already there, and leaves no folder when the idea is refused", async () => {
     const { saveIdea } = await import("../cli/director/scenes.mjs");
     saveIdea("i2", { text: "A fox" }, { create: true });

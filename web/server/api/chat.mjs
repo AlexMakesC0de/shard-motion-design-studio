@@ -69,6 +69,13 @@ const word = (v) => (typeof v === "string" ? v.replace(/[^\w .:@/-]/g, "").slice
 export function barLine(bar) {
   if (!bar || typeof bar !== "object") return null;
   const parts = [];
+  if (bar.kind === "film") {
+    parts.push("film");
+    if (word(bar.aspectRatio)) parts.push(word(bar.aspectRatio));
+    if (Number.isFinite(bar.lengthS)) parts.push(`about ${bar.lengthS}s in all`);
+    parts.push(word(bar.look) ? `look ${word(bar.look)}` : "no look");
+    return `(The prompt bar now: ${parts.join(" · ")}.)`;
+  }
   const kind = bar.kind === "image" || bar.kind === "video" ? bar.kind : null;
   if (kind) parts.push(kind);
   if (word(bar.model)) parts.push(`model ${word(bar.model)}`);
