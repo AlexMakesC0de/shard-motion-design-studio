@@ -4,12 +4,14 @@ import {
   buildInput,
   catalogAgeDays,
   effectiveRoute,
+  firstRoute,
   isStale,
   resolveModel,
   routesFor,
   validateVideoRequest,
 } from "../lib/models.mjs";
 import { getProvider, providerCredits, providerKey } from "../lib/providers.mjs";
+import { canHost } from "../lib/upload.mjs";
 import { estimateUsd, priceLabel } from "../lib/budget.mjs";
 import { loadPresets, routeFor } from "../lib/presets.mjs";
 import { REPO_ROOT, RUNS_DIR, SIDE_RUNS, runDir } from "../lib/run.mjs";
@@ -125,7 +127,10 @@ export function planJob(catalog, req) {
   const problems = model.capability === "video" ? validateVideoRequest(catalog, model, { durationS, aspectRatio, refs }) : [];
 
   const routes = routesFor(catalog, model, { only: provider });
-  const route = routes.find((r) => r.usable) ?? routes.find((r) => !provider || r.provider === provider) ?? null;
+  // Nothing is uploaded here, but a reference that could only be sent from this computer changes which route takes it.
+  const localFiles = refs.length > 0 && routes.some((r) => r.usable) && !canHost(catalog);
+  const isLink = (r) => /^https:/i.test(r.source ?? r.url ?? "");
+  const route = firstRoute(routes, { localFiles: localFiles && refs.some((r) => !isLink(r)) }) ?? routes.find((r) => !provider || r.provider === provider) ?? null;
   let call = null;
   let est = null;
   if (route) {
@@ -136,7 +141,7 @@ export function planJob(catalog, req) {
       duration: durationS,
       resolution,
       aspect_ratio: aspectRatio,
-      refs: refs.map((r) => ({ role: r.role, url: "pending" })),
+      refs: refs.map((r) => ({ role: r.role, url: localFiles && !isLink(r) ? "file:///pending" : "pending" })),
       params,
     });
     problems.push(...built.problems);
@@ -253,7 +258,8 @@ export async function doctor(catalog, { credits = providerCredits } = {}) {
     if (prov.credits) {
       try {
         const c = await credits(prov, key);
-        if (c == null) add("fail", `${prov.label}: credit endpoint gave no balance`);
+        if (c == null && prov.creditsField) add("ok", `${prov.label}: the key works and has no spending limit of its own`);
+        else if (c == null) add("fail", `${prov.label}: credit endpoint gave no balance`);
         else add("ok", `${prov.label}: ${c} ${prov.creditUnit}`);
       } catch (e) {
         add("fail", `${prov.label}: credit check — ${e.message}`);

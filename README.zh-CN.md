@@ -25,7 +25,7 @@
 
 Shard 包含网页工作室、命令行工具和 MCP 服务器，三者共用同一批影片、同一个素材库和同一套支出上限。你可以自己逐个镜头规划、生成和剪辑影片，也可以让 Claude Code 或 Codex 来做。
 
-Shard 把生成任务发送到 [kie.ai](https://kie.ai)，只需一个 API 密钥就能使用 Seedance, Kling, Veo, Wan, MiniMax, GPT Image, Nano Banana, ElevenLabs, Suno 等模型。Shard 本身免费。生成内容需要有余额的 kie.ai 账户，费用由你直接付给 kie。
+Shard 把生成任务发送到 [kie.ai](https://kie.ai)，只需一个 API 密钥就能使用 Seedance, Kling, Veo, Wan, MiniMax, GPT Image, Nano Banana, ElevenLabs, Suno 等模型。其中许多模型也可以通过 [WaveSpeed](https://wavespeed.ai) 和 [OpenRouter](https://openrouter.ai) 使用。一个密钥就能开始，但全部添加最方便：当某个服务不接受任务时，Shard 会改用下一个。Shard 本身免费。生成内容需要在其中至少一个服务里有余额，费用由你直接付给该服务。
 
 Shard 在 macOS 上开发。测试也会在 Linux 上运行；除少数需要 Unix 工具或文件链接的测试外，也会在 Windows 上运行。但目前还没有人反馈在这两个系统上做完过一整部影片。
 

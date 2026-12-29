@@ -37,7 +37,7 @@ describe("SetupList", () => {
   test("shows only the missing part, and nothing once all is there", async () => {
     setup({ key: true, connected: true });
     expect(await screen.findByText("Install ffmpeg")).toBeInTheDocument();
-    expect(screen.queryByText("Add a kie.ai key")).toBeNull();
+    expect(screen.queryByText("Add your provider keys")).toBeNull();
     expect(screen.queryByText("Look around first")).toBeNull();
   });
 

@@ -21,7 +21,7 @@ export const EXPLORE_TOOLS = new Set(["status", "list_models", "list_presets", "
 
 /** The MCP instructions in Explore mode, where nothing the chat can call spends money. */
 export const EXPLORE_INSTRUCTIONS =
-  "Shard, a motion-design studio over kie.ai, in Explore mode. Nothing you can call spends money: " +
+  "Shard, a motion-design studio over kie.ai, WaveSpeed and OpenRouter, in Explore mode. Nothing you can call spends money: " +
   "you plan one take (a picture or a video), and the user presses Generate, which shows the price; " +
   "or you plan a whole film of several shots with propose_film, and the user presses Make this film, which is free. " +
   "Look first (list_models, list_looks, get_menu, list_assets, estimate), then call propose_take with the whole plan. " +

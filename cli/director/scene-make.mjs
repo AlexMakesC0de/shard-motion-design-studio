@@ -5,7 +5,8 @@ import { copyFileSync, existsSync, mkdirSync, realpathSync } from "node:fs";
 import { join, parse } from "node:path";
 import { compileScene, DEFAULT_REF_TOKEN } from "./scene.mjs";
 import { readScenes, addVersion } from "./scenes.mjs";
-import { resolveModel } from "../lib/models.mjs";
+import { firstRoute, resolveModel, routesFor } from "../lib/models.mjs";
+import { canHost } from "../lib/upload.mjs";
 import { RUNS_DIR, runDir, writeRecord } from "../lib/run.mjs";
 import { estimate } from "../core/views.mjs";
 import { checkLocalFile } from "../core/inputs.mjs";
@@ -38,8 +39,11 @@ function sizeOf(path) {
 /** { prompt, refs, problems } for a scene, with pictures the model would refuse named. */
 export function compileFor(catalog, film, scene, library) {
   const model = sceneModel(catalog);
-  const route = model.routes.find((r) => r.provider === "kie");
-  return compileScene(scene, {
+  const hosted = canHost(catalog);
+  const first = firstRoute(routesFor(catalog, model), { localFiles: !hosted });
+  // A route with no captured contract has no limits to check against; kie's stand in.
+  const route = first?.input ? first : model.routes.find((r) => r.provider === "kie");
+  const compiled = compileScene(scene, {
     film,
     library,
     refToken: model.promptProfile?.refToken ?? DEFAULT_REF_TOKEN,
@@ -48,6 +52,10 @@ export function compileFor(catalog, film, scene, library) {
     videoLimits: route?.input?.refLimits?.video ?? null,
     sizeOf,
   });
+  if (first && !hosted && compiled.voices?.length) {
+    compiled.problems.push(`A character's voice is sent as a web link, which Shard makes through kie.ai. Add a kie.ai key in Settings, or take the voice out of this scene.`);
+  }
+  return compiled;
 }
 
 /**

@@ -43,6 +43,7 @@ function providerView(prov) {
   return {
     name: prov.name,
     label: prov.label,
+    use: prov.use ?? null,
     keyConfigured: source !== null,
     keySource: source,
     keyEnv: prov.keyEnv,
@@ -50,6 +51,7 @@ function providerView(prov) {
     signup: prov.signup,
     keySteps: prov.keySteps ?? null,
     balanceReadable: Boolean(prov.credits),
+    balanceUnit: prov.creditUnit ?? null,
   };
 }
 
@@ -144,9 +146,9 @@ export function registerSettings(router, { catalog, deps = {} }) {
   });
 
   /**
-   * kie doctor, on request only (the page never runs it on load). Its one
-   * network call is kie.ai's balance read, a free GET; WaveSpeed has no balance
-   * endpoint. Key hints stay in the CLI: no check here names a key.
+   * kie doctor, on request only (the page never runs it on load). Its only
+   * network calls are free GETs: kie.ai's balance and OpenRouter's key check;
+   * WaveSpeed has neither. Key hints stay in the CLI: no check here names a key.
    */
   router.post("/api/settings/doctor", async () => {
     const { checks, failures } = await doctor(catalog, { credits: deps.credits ?? providerCredits });

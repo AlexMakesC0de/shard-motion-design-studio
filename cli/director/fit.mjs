@@ -1,4 +1,5 @@
-import { effectiveRoute, resolveModel, routesFor } from "../lib/models.mjs";
+import { effectiveRoute, firstRoute, resolveModel, routesFor } from "../lib/models.mjs";
+import { canHost } from "../lib/upload.mjs";
 import { planJob } from "../core/views.mjs";
 
 /** Seconds generated beyond the planned length, so the edit can drop a sluggish start. */
@@ -24,7 +25,7 @@ export function generatedLength(model, plannedS, call = null) {
 /** The image-to-video call a take is submitted on first: the first usable route, as planJob prices it. */
 function i2vCall(catalog, model) {
   const routes = routesFor(catalog, model);
-  const route = routes.find((r) => r.usable) ?? routes[0] ?? null;
+  const route = firstRoute(routes, { localFiles: !canHost(catalog) }) ?? routes[0] ?? null;
   return route ? effectiveRoute(route, true) : null;
 }
 

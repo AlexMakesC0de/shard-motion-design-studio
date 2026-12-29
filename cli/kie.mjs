@@ -12,15 +12,15 @@ import { join, resolve } from "node:path";
 import { EXIT, CliError, usage, unknown, uncertain, provider as providerError } from "./lib/errors.mjs";
 import { loadCatalog, resolveModel, validateVideoRequest, parseRef, parseParams, routesFor, isStale, catalogAgeDays } from "./lib/models.mjs";
 import { redact } from "./lib/client.mjs";
-import { getProvider, providerKey, hasKey, providerCredits } from "./lib/providers.mjs";
+import { getProvider, providerKey, hasKey, providerCredits, downloadKey } from "./lib/providers.mjs";
 import { waitForTask, download } from "./lib/poll.mjs";
 import { uploadFile } from "./lib/upload.mjs";
 import { estimateUsd, priceLabel } from "./lib/budget.mjs";
-import { runDir, landArtifact, extFromUrl, writeRecord, outPath, inPath, REPO_ROOT } from "./lib/run.mjs";
+import { runDir, landArtifact, writeRecord, outPath, inPath, REPO_ROOT } from "./lib/run.mjs";
 import * as ledger from "./lib/ledger.mjs";
 import { openJobs, resolveUncertain, uncertainMessage } from "./core/jobs.mjs";
 import { readLimits, setDailyLimit, setPerJobLimit, limitsPath, dailyPosition } from "./core/spend.mjs";
-import { submitJob, waitJob, shouldFailOver } from "./core/generate.mjs";
+import { submitJob, waitJob, shouldFailOver, resultExt } from "./core/generate.mjs";
 import { openLibrary, KINDS, heightWords } from "./core/assets.mjs";
 import { expandRefs } from "./core/refs.mjs";
 import { VIDEO_PICKS, applyVideoPicks } from "./director/video-picks.mjs";
@@ -77,14 +77,14 @@ const HELP = `kie -- the Shard command line (generation, planning and finishing 
                  [--param KEY=VALUE]... [--budget U]
                  [--pick KEY=ID]...      camera and light words added after the prompt (keys: move speed size angle lens light; ids: kie plan --menu)
                  [--look ID]             a style added after the prompt (ids: kie looks); --pick replaces its camera
-                 [--provider kie|wavespeed] [--no-wait] [--dry-run]
+                 [--provider kie|wavespeed|openrouter] [--no-wait] [--dry-run]
   kie image      --run SLUG --prompt "..." [--model M] [--resolution R]
                  [--quality Q] [--ar R] [--ref URL|ASSET:ROLE]... [--background B]
                  [--param KEY=VALUE]... [--budget U]
-                 [--provider kie|wavespeed] [--no-wait] [--dry-run]
+                 [--provider kie|wavespeed|openrouter] [--no-wait] [--dry-run]
   kie audio      --run SLUG (--music "..." | --tts-file F) [--model M]
                  [--voice V] [--budget U]
-                 [--provider kie|wavespeed] [--no-wait] [--dry-run]
+                 [--provider kie|wavespeed|openrouter] [--no-wait] [--dry-run]
 
 Director (planning only — free):
   kie brief      --run SLUG [--file BRIEF.json]          show the brief, or check and save one
@@ -320,7 +320,8 @@ async function cmdDoctor(catalog) {
   say(`\n${failures ? `${failures} check(s) failed.` : "All checks passed."}`);
   if (!checks.some((c) => c.keyOf)) {
     say(
-      "\nTo add a kie.ai key, create one at https://kie.ai, then run:\n" +
+      "\nOne key is enough; adding all of them (`kie providers` lists them) gives the best experience.\n" +
+        "To add a kie.ai key, create one at https://kie.ai, then run:\n" +
         "  mkdir -p ~/.config/kie && printf '%s' 'YOUR_KIE_KEY' > ~/.config/kie/key && chmod 600 ~/.config/kie/key",
     );
   }
@@ -525,6 +526,7 @@ async function generate(catalog, { capability, model, values, args, artifactBase
   const limits = readLimits();
   const onEvent = (e) => (e.type === "submitted" ? say(e.message) : warn(`! ${e.message}`));
   const tried = [];
+  let quotedUsd = null;
 
   for (;;) {
     const sub = await submitJob(
@@ -539,6 +541,7 @@ async function generate(catalog, { capability, model, values, args, artifactBase
         budgetUsd: num(args.budget),
         only: args.provider,
         exclude: tried,
+        quotedUsd,
         dryRun: args["dry-run"],
       },
       { store, limits, onEvent },
@@ -563,6 +566,7 @@ async function generate(catalog, { capability, model, values, args, artifactBase
     }
 
     tried.push(...sub.attempts.map((a) => a.provider));
+    quotedUsd = sub.quotedUsd;
     if (args["no-wait"]) {
       say(`not waiting. Rejoin: kie job ${sub.job.id}`);
       return EXIT.OK;
@@ -850,7 +854,8 @@ async function cmdJob(catalog, args, positionals) {
   const taskId = first;
   const prov = getProvider(catalog, args.provider ?? "kie");
   const key = providerKey(prov);
-  const family = args.family ?? Object.keys(prov.families)[0];
+  const families = Object.keys(prov.families);
+  const family = args.family ?? families.find((f) => prov.families[f].idPrefix && taskId.startsWith(prov.families[f].idPrefix)) ?? families[0];
 
   const result = await waitForTask(prov, family, taskId, {
     key,
@@ -867,7 +872,9 @@ async function cmdJob(catalog, args, positionals) {
 
   const dir = runDir(args.run);
   for (const url of result.urls) {
-    const { path } = await landArtifact(dir, "out", extFromUrl(url, ".bin"), (part) => download(url, part));
+    const { path } = await landArtifact(dir, "out", resultExt(prov, family === "images" ? "image" : "video", url), (part) =>
+      download(url, part, { within: dir, key: downloadKey(prov, url, key) }),
+    );
     say(`  → ${path}`);
   }
   ledger.append({ run: args.run, taskId, status: "success", rejoined: true, model: "(rejoined)" });
@@ -1574,7 +1581,7 @@ async function main(argv) {
         say(`  base:     ${prov.baseUrl}`);
         say(`  errors:   reported in the ${prov.errorInBody ? "response BODY (HTTP 200 + code)" : "HTTP status"}`);
         say(`  balance:  ${prov.credits ? `readable (${prov.creditUnit})` : "not exposed"}`);
-        say(`  uploads:  ${prov.upload ? "supported" : "not supported — upload elsewhere and pass the URL"}`);
+        say(`  uploads:  ${prov.upload ? "supported" : prov.inlineImages ? "pictures go inside the request; sound and video need a kie.ai key" : "not supported — upload elsewhere and pass the URL"}`);
         say(`  models:   ${models.map((m) => m.id).join(", ")}`);
         if (!hasKey(prov)) say(`  sign up:  ${prov.signup}`);
       }

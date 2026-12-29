@@ -9,7 +9,7 @@ import { budget as budgetError } from "./errors.mjs";
  */
 export function estimateUsd(route, { durationS, resolution, quality, input, inputS } = {}) {
   const pricing = route.pricing;
-  if (pricing?.per === "image") return imagePrice(route, { resolution, quality });
+  if (pricing?.per === "image") return withPictures(pricing, input, imagePrice(route, { resolution, quality }));
   if (pricing?.per === "characters") return scriptPrice(route, input);
   if (pricing?.per !== "second") return { usd: route.priceUsd ?? 0, basis: "per-job" };
 
@@ -21,12 +21,39 @@ export function estimateUsd(route, { durationS, resolution, quality, input, inpu
     return { usd: route.priceUsd ?? 0, basis: "per-job-fallback" };
   }
   const video = pricing.videoInput;
-  if (video && input?.[video.field]?.length) return videoInputPrice(video, seconds, res, inputS);
-  return outputPrice(route, pricing, seconds, res);
+  if (video && input?.[video.field]?.length) return videoInputPrice({ ...video, usdPerSecond: ratesFor(video, input) }, seconds, res, inputS);
+  return withPictures(pricing, input, outputPrice(route, { ...pricing, usdPerSecond: ratesFor(pricing, input) }, seconds, res));
 }
 
+/**
+ * Per-second rates for the shape asked for. OpenRouter bills Seedance by the
+ * pixel, so `byRatio` lists the shapes that cost more than the plain rate. An
+ * unknown shape (the clip follows its first frame) takes the dearest.
+ */
+function ratesFor({ usdPerSecond = {}, byRatio }, input) {
+  if (!byRatio) return usdPerSecond;
+  const ratio = input?.first_frame || input?.last_frame ? null : input?.aspect_ratio;
+  const out = { ...usdPerSecond };
+  for (const [shape, rates] of Object.entries(byRatio)) {
+    if (ratio && shape !== ratio) continue;
+    for (const [res, usd] of Object.entries(rates)) out[res] = Math.max(out[res] ?? 0, usd);
+  }
+  return out;
+}
+
+/** Adds the charge per picture sent, on routes that have one. */
+function withPictures(pricing, input, price) {
+  const each = pricing.perPicture;
+  const n = each ? each.fields.reduce((sum, f) => sum + [input?.[f] ?? []].flat().length, 0) : 0;
+  if (!n) return price;
+  return { usd: Math.round((price.usd + n * each.usd) * 10_000) / 10_000, basis: `${price.basis} + ${n} ${n === 1 ? "picture" : "pictures"} × $${each.usd}` };
+}
+
+/** Providers spell sizes differently (4k, 4K). */
+const rateAt = (rates = {}, res) => rates[Object.keys(rates).find((k) => k.toLowerCase() === String(res ?? "").toLowerCase())];
+
 function outputPrice(route, pricing, seconds, res) {
-  const rate = pricing.usdPerSecond?.[res];
+  const rate = rateAt(pricing.usdPerSecond, res);
   if (rate == null) {
     // The seconds are known but the resolution is not (or has no rate): the flat
     // figure would undercount a long job, so assume the dearest resolution.
@@ -51,7 +78,7 @@ function outputPrice(route, pricing, seconds, res) {
  * accepts is: the cap may overcount a short reference, never undercount a long one.
  */
 function videoInputPrice({ usdPerSecond = {}, maxInputS }, seconds, res, inputS) {
-  const known = usdPerSecond[res];
+  const known = rateAt(usdPerSecond, res);
   const rate = known ?? Math.max(...Object.values(usdPerSecond).filter(Number.isFinite));
   const given = Number.isFinite(inputS) && inputS > 0 ? Math.ceil(inputS - 1e-9) : null;
   const usd = Math.round(rate * (seconds + (given ?? maxInputS)) * 10_000) / 10_000;
@@ -81,7 +108,9 @@ function scriptPrice(route, input) {
  */
 function imagePrice(route, { resolution, quality }) {
   const { by, usd: table = {} } = route.pricing;
-  const asked = by === "quality" ? quality : resolution;
+  // A route that takes quality as a resolution (OpenRouter's Seedream) is priced by what it is sent.
+  const renamed = route.input?.rename?.quality;
+  const asked = by === "quality" ? quality : resolution ?? renamed?.values[quality];
   const value = asked ?? route.input?.defaults?.[by];
   const key = Object.keys(table).find((k) => k.toLowerCase() === String(value ?? "").toLowerCase());
   if (key) return { usd: table[key], basis: `per image at ${by} ${key}` };

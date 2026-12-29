@@ -27,6 +27,7 @@
   "providers": {
     "kie": {
       "label": "kie.ai",
+      "use": "Most of the models, and the only one for voices, music and Openjutsu. Also puts your voices and clips online for the other two.",
       "baseUrl": "https://api.kie.ai",
       "keyEnv": "KIE_API_KEY",
       "keyFile": ".config/kie/key",
@@ -61,6 +62,7 @@
     },
     "wavespeed": {
       "label": "WaveSpeed",
+      "use": "A backup for some video and picture models, and Wan 3.0.",
       "baseUrl": "https://api.wavespeed.ai",
       "keyEnv": "WAVESPEED_API_KEY",
       "keyFile": ".config/wavespeed/key",
@@ -78,6 +80,44 @@
           "idInPath": true,
           "bodyShape": "bare",
           "note": "Model is the URL path; the body IS the input object. Errors use HTTP status. Their docs warn against blindly retrying a POST -- a disconnected response may still be an accepted prediction, which is exactly the exit-5 rule."
+        }
+      }
+    },
+    "openrouter": {
+      "label": "OpenRouter",
+      "use": "Seedance, MiniMax H3, Wan 3.0, Veo 3.1, Seedream and Nano Banana 2. The same key can run the chat.",
+      "baseUrl": "https://openrouter.ai",
+      "keyEnv": "OPENROUTER_API_KEY",
+      "keyFile": ".config/openrouter/key",
+      "signup": "https://openrouter.ai/settings/keys",
+      "activity": "https://openrouter.ai/activity",
+      "keySteps": "Sign in at openrouter.ai, open Keys, create a key and copy it at once (it is shown only once). Add credit under Credits; a card top-up has a 5.5% fee.",
+      "errorInBody": false,
+      "credits": "/api/v1/key",
+      "creditsField": "limit_remaining",
+      "creditUnit": "dollars left on this key's limit",
+      "costInUsd": true,
+      "upload": null,
+      "inlineImages": true,
+      "keyedDownloads": "^/api/v1/videos/[^/]+/content$",
+      "resultExt": {
+        "video": ".mp4",
+        "image": ".png"
+      },
+      "families": {
+        "videos": {
+          "create": "/api/v1/videos",
+          "query": "/api/v1/videos/{id}",
+          "idInPath": true,
+          "bodyShape": "references"
+        },
+        "images": {
+          "create": "/api/v1/images/jobs",
+          "query": "/api/v1/images/jobs/{id}",
+          "idInPath": true,
+          "idPrefix": "gen-img-",
+          "failedIsFree": true,
+          "bodyShape": "references"
         }
       }
     }
@@ -279,6 +319,53 @@
             }
           },
           "measuredNote": "VERIFIED twice: 3s/480p/16:9 in 24s wall (15.6s inference), and the full 5.7KB kinetic-typography source prompt at 10s in 84s. Both returned 832x480 @24fps WITH native audio, hot at -10 to -12 LUFS -- run kie assemble to normalise. Far faster than the kie route (24s vs 111s for a comparable job)."
+        },
+        {
+          "provider": "openrouter",
+          "family": "videos",
+          "model": "minimax/hailuo-3",
+          "priceUsd": 0.78,
+          "pricing": {
+            "per": "second",
+            "usdPerSecond": {
+              "2K": 0.13
+            },
+            "perPicture": {
+              "usd": 0.04,
+              "fields": ["first_frame", "last_frame"]
+            },
+            "source": "openrouter.ai/api/v1/videos/models, read 2026-12-29: $0.13 a second and $0.04 a picture; frames are counted as pictures so the price is never low."
+          },
+          "priceNote": "priceUsd is 6s, the route default.",
+          "verified": false,
+          "schemaVerified": true,
+          "schemaSource": "openrouter.ai/api/v1/videos/models, read 2026-12-29",
+          "input": {
+            "required": ["prompt", "duration", "resolution"],
+            "defaults": {
+              "aspect_ratio": "16:9",
+              "duration": 6,
+              "resolution": "2K"
+            },
+            "types": {
+              "duration": "integer"
+            },
+            "enums": {
+              "aspect_ratio": ["21:9", "16:9", "4:3", "1:1", "3:4", "9:16"],
+              "resolution": ["2K"]
+            },
+            "durationRange": [5, 15],
+            "refFields": {
+              "first_frame": "first_frame",
+              "last_frame": "last_frame"
+            },
+            "refRules": {
+              "requires": {
+                "last_frame": "first_frame"
+              }
+            },
+            "frameAspectRatio": null
+          }
         }
       ]
     },
@@ -424,6 +511,91 @@
             "source": "kie.ai/seedance-2-0, Seedance 2 tab (in the page's embedded pricing; the visible default tab is Fast), read 2026-10-30 (direct page text): 19/41/102/208 credits/s without video input. With video input 11.5/25/62/128 credits/s billed on input plus output seconds (not modelled here). kie marks these beta prices."
           },
           "priceNote": "priceUsd is 5s at 720p. The earlier 1.2 could not be reproduced from the page."
+        },
+        {
+          "provider": "openrouter",
+          "family": "videos",
+          "model": "bytedance/seedance-2.0",
+          "priceUsd": 0.756,
+          "pricing": {
+            "per": "second",
+            "usdPerSecond": {
+              "480p": 0.0673,
+              "720p": 0.1512,
+              "1080p": 0.3743,
+              "4K": 0.7776
+            },
+            "byRatio": {
+              "21:9": {
+                "480p": 0.0882,
+                "720p": 0.1985,
+                "1080p": 0.4912,
+                "4K": 1.0206
+              }
+            },
+            "videoInput": {
+              "field": "reference_videos",
+              "usdPerSecond": {
+                "480p": 0.0414,
+                "720p": 0.0929,
+                "1080p": 0.2285,
+                "4K": 0.4666
+              },
+              "byRatio": {
+                "21:9": {
+                  "480p": 0.0542,
+                  "720p": 0.122,
+                  "1080p": 0.2999,
+                  "4K": 0.6124
+                }
+              },
+              "maxInputS": 15,
+              "source": "openrouter.ai/api/v1/videos/models, read 2026-12-29: a lower token price with a reference video, counted on input plus output seconds."
+            },
+            "source": "openrouter.ai/api/v1/videos/models, read 2026-12-29: billed per token (width x height x 24 / 1024 a second), turned into dollars a second at 16:9 and rounded up; byRatio holds the shapes that cost more. Leaves out OpenRouter's 5.5% fee on a top-up."
+          },
+          "priceNote": "priceUsd is 5s at 720p, 16:9.",
+          "verified": false,
+          "schemaVerified": true,
+          "schemaSource": "openrouter.ai/api/v1/videos/models, read 2026-12-29; openrouter.ai/docs/guides/overview/multimodal/video-generation",
+          "input": {
+            "required": ["prompt", "duration", "resolution"],
+            "defaults": {
+              "aspect_ratio": "9:16",
+              "duration": 5,
+              "resolution": "720p",
+              "generate_audio": true
+            },
+            "types": {
+              "duration": "integer"
+            },
+            "enums": {
+              "aspect_ratio": ["1:1", "4:3", "3:4", "16:9", "9:16", "21:9"],
+              "resolution": ["480p", "720p", "1080p", "4K"]
+            },
+            "durationRange": [4, 15],
+            "refFields": {
+              "first_frame": "first_frame",
+              "last_frame": "last_frame",
+              "identity": "reference_images",
+              "style": "reference_images"
+            },
+            "refLists": ["reference_images", "reference_videos", "reference_audios"],
+            "refRules": {
+              "exclusiveGroups": [
+                ["first_frame", "last_frame"],
+                ["identity", "style"]
+              ],
+              "requires": {
+                "last_frame": "first_frame"
+              }
+            },
+            "params": {
+              "generate_audio": {
+                "type": "boolean"
+              }
+            }
+          }
         }
       ]
     },
@@ -459,7 +631,7 @@
         "last_frame",
         "motion"
       ],
-      "notes": "Draft tier and the cheapest verified video route. WaveSpeed lists no `fast` variant, so this has no fallback.",
+      "notes": "Draft tier and the cheapest verified video route. WaveSpeed lists no `fast` variant; OpenRouter is the fallback.",
       "routes": [
         {
           "provider": "kie",
@@ -529,6 +701,83 @@
             "source": "kie.ai/seedance-2-0, Fast tab, read 2026-10-30 and 2026-11-17 (direct page text): 11.7 credits/s at 480p and 24.8 at 720p without video input. Matches the measured 46.8 credits for 4s at 480p."
           },
           "priceNote": "priceUsd is 5s at 720p (the route default)."
+        },
+        {
+          "provider": "openrouter",
+          "family": "videos",
+          "model": "bytedance/seedance-2.0-fast",
+          "priceUsd": 0.605,
+          "pricing": {
+            "per": "second",
+            "usdPerSecond": {
+              "480p": 0.0539,
+              "720p": 0.121
+            },
+            "byRatio": {
+              "21:9": {
+                "480p": 0.0706,
+                "720p": 0.1588
+              }
+            },
+            "videoInput": {
+              "field": "reference_videos",
+              "usdPerSecond": {
+                "480p": 0.0318,
+                "720p": 0.0713
+              },
+              "byRatio": {
+                "21:9": {
+                  "480p": 0.0416,
+                  "720p": 0.0936
+                }
+              },
+              "maxInputS": 15,
+              "source": "openrouter.ai/api/v1/videos/models, read 2026-12-29: a lower token price with a reference video, counted on input plus output seconds."
+            },
+            "source": "openrouter.ai/api/v1/videos/models, read 2026-12-29: billed per token (width x height x 24 / 1024 a second), turned into dollars a second at 16:9 and rounded up; byRatio holds the shapes that cost more. Leaves out OpenRouter's 5.5% fee on a top-up."
+          },
+          "priceNote": "priceUsd is 5s at 720p, 16:9.",
+          "verified": false,
+          "schemaVerified": true,
+          "schemaSource": "openrouter.ai/api/v1/videos/models, read 2026-12-29; openrouter.ai/docs/guides/overview/multimodal/video-generation",
+          "input": {
+            "required": ["prompt", "duration", "resolution"],
+            "defaults": {
+              "aspect_ratio": "16:9",
+              "duration": 5,
+              "resolution": "720p",
+              "generate_audio": true
+            },
+            "types": {
+              "duration": "integer"
+            },
+            "enums": {
+              "aspect_ratio": ["1:1", "4:3", "3:4", "16:9", "9:16", "21:9"],
+              "resolution": ["480p", "720p"]
+            },
+            "durationRange": [4, 15],
+            "refFields": {
+              "first_frame": "first_frame",
+              "last_frame": "last_frame",
+              "identity": "reference_images",
+              "motion": "reference_videos"
+            },
+            "refLists": ["reference_images", "reference_videos", "reference_audios"],
+            "refRules": {
+              "exclusiveGroups": [
+                ["first_frame", "last_frame"],
+                ["identity", "motion"]
+              ],
+              "requires": {
+                "last_frame": "first_frame"
+              }
+            },
+            "params": {
+              "generate_audio": {
+                "type": "boolean"
+              }
+            }
+          }
         }
       ]
     },
@@ -589,7 +838,7 @@
         "voicecard",
         "voiceclip"
       ],
-      "notes": "Newest Seedance; what Higgsfield's Cinema Studio 4.0 runs on. Billed per second on both routes and cheaper on kie. A first frame cannot be combined with reference images. Audio is on unless --param generate_audio=false. Draft mode (--param draft=true at 480p) previews cheaply; draftFinalize turns a draft into 1080p.",
+      "notes": "Newest Seedance; what Higgsfield's Cinema Studio 4.0 runs on. Billed per second; kie is cheaper than WaveSpeed, and OpenRouter is cheaper than kie. A first frame cannot be combined with reference images. Audio is on unless --param generate_audio=false. Draft mode (--param draft=true at 480p) previews cheaply; draftFinalize turns a draft into 1080p.",
       "routes": [
         {
           "provider": "kie",
@@ -781,6 +1030,147 @@
           "priceNote": "The earlier 0.81 was 480p for 5s at 10% off, not a per-job price. priceUsd is 5s at 720p.",
           "verified": false,
           "schemaVerified": false
+        },
+        {
+          "provider": "openrouter",
+          "family": "videos",
+          "model": "bytedance/seedance-2.5",
+          "priceUsd": 1.156,
+          "pricing": {
+            "per": "second",
+            "usdPerSecond": {
+              "480p": 0.1029,
+              "720p": 0.2312,
+              "1080p": 0.5687
+            },
+            "byRatio": {
+              "4:3": {
+                "480p": 0.1057,
+                "720p": 0.2326
+              },
+              "3:4": {
+                "480p": 0.1057,
+                "720p": 0.2326
+              },
+              "21:9": {
+                "480p": 0.1075,
+                "720p": 0.2323,
+                "1080p": 0.7464
+              }
+            },
+            "videoInput": {
+              "field": "reference_videos",
+              "usdPerSecond": {
+                "480p": 0.0615,
+                "720p": 0.1383,
+                "1080p": 0.3402
+              },
+              "byRatio": {
+                "4:3": {
+                  "480p": 0.0632,
+                  "720p": 0.1392
+                },
+                "3:4": {
+                  "480p": 0.0632,
+                  "720p": 0.1392
+                },
+                "21:9": {
+                  "480p": 0.0643,
+                  "720p": 0.139,
+                  "1080p": 0.4466
+                }
+              },
+              "maxInputS": 30,
+              "source": "openrouter.ai/api/v1/videos/models, read 2026-12-29: a lower token price with a reference video, counted on input plus output seconds."
+            },
+            "source": "openrouter.ai/api/v1/videos/models, read 2026-12-29: billed per token (width x height x 24 / 1024 a second), turned into dollars a second at 16:9 and rounded up; byRatio holds the shapes that cost more. Leaves out OpenRouter's 5.5% fee on a top-up."
+          },
+          "priceNote": "priceUsd is 5s at 720p, 16:9.",
+          "verified": false,
+          "schemaVerified": true,
+          "schemaSource": "openrouter.ai/api/v1/videos/models, read 2026-12-29; openrouter.ai/docs/guides/overview/multimodal/video-generation",
+          "input": {
+            "required": ["prompt", "duration", "resolution"],
+            "defaults": {
+              "aspect_ratio": "16:9",
+              "duration": 5,
+              "resolution": "720p",
+              "generate_audio": true,
+              "task": "generate"
+            },
+            "types": {
+              "duration": "integer"
+            },
+            "enums": {
+              "aspect_ratio": ["1:1", "4:3", "3:4", "16:9", "9:16", "21:9"],
+              "resolution": ["480p", "720p", "1080p"]
+            },
+            "durationRange": [4, 30],
+            "refFields": {
+              "first_frame": "first_frame",
+              "last_frame": "last_frame",
+              "identity": "reference_images",
+              "style": "reference_images",
+              "voice": "reference_audios",
+              "voicecard": "reference_videos",
+              "voiceclip": "reference_videos"
+            },
+            "refLists": ["reference_images", "reference_videos", "reference_audios"],
+            "refRules": {
+              "exclusiveGroups": [
+                ["first_frame", "last_frame"],
+                ["identity", "style", "voice", "voicecard", "voiceclip"]
+              ],
+              "requires": {
+                "last_frame": "first_frame"
+              },
+              "note": "Frame-to-video and reference-to-video are separate modes; for strict frame matching use frames, not reference images."
+            },
+            "frameAspectRatio": null,
+            "refLimits": {
+              "maxCount": {
+                "reference_images": 30,
+                "reference_audios": 10,
+                "reference_videos": 10
+              },
+              "video": {
+                "minS": 2,
+                "maxS": 30,
+                "maxTotalS": 30,
+                "maxBytes": 200000000,
+                "minPixels": 409600,
+                "maxPixels": 927408,
+                "fps": [24, 60],
+                "formats": "mp4, mov, mkv; 480p or 720p",
+                "source": "docs.kie.ai/market/bytedance/seedance-2-5.md, read 2026-11-19"
+              },
+              "audio": {
+                "minS": 2,
+                "maxS": 30,
+                "maxTotalS": 30,
+                "maxBytes": 15000000,
+                "formats": "wav, mp3, aac, ogg",
+                "source": "docs.kie.ai/market/bytedance/seedance-2-5.md, read 2026-11-19"
+              },
+              "image": {
+                "minSide": 300,
+                "maxSide": 6000,
+                "minAspect": 0.4,
+                "maxAspect": 2.5,
+                "maxBytes": 30000000
+              },
+              "source": "ByteDance's limits as kie.ai documents them; OpenRouter lists none."
+            },
+            "params": {
+              "generate_audio": {
+                "type": "boolean"
+              }
+            },
+            "impliedParams": {
+              "draft": [true, false],
+              "omni_reference_task_type": ["auto", "reference"]
+            }
+          }
         }
       ]
     },
@@ -905,7 +1295,7 @@
         "identity",
         "first_frame"
       ],
-      "notes": "A different model from wan-2-6, not a newer route to it. WaveSpeed only.",
+      "notes": "A different model from wan-2-6, not a newer route to it. On WaveSpeed and OpenRouter.",
       "routes": [
         {
           "provider": "wavespeed",
@@ -925,6 +1315,52 @@
             "source": "wavespeed.ai/models/alibaba/wan-3.0/text-to-video, read 2026-10-30 (direct page text): per second 480p $0.05, 720p $0.10, 1080p $0.20 (list; the playground showed 5% off), durations 2-30s."
           },
           "priceNote": "priceUsd is 5s at 720p, list price. The earlier 0.475 was the 5%-off playground figure."
+        },
+        {
+          "provider": "openrouter",
+          "family": "videos",
+          "model": "alibaba/wan-3.0",
+          "priceUsd": 0.5,
+          "pricing": {
+            "per": "second",
+            "usdPerSecond": {
+              "480p": 0.05,
+              "720p": 0.1,
+              "1080p": 0.2
+            },
+            "source": "openrouter.ai/api/v1/videos/models, read 2026-12-29"
+          },
+          "priceNote": "priceUsd is 5s at 720p.",
+          "verified": false,
+          "schemaVerified": true,
+          "schemaSource": "openrouter.ai/api/v1/videos/models, read 2026-12-29",
+          "input": {
+            "required": ["prompt", "duration", "resolution"],
+            "defaults": {
+              "aspect_ratio": "16:9",
+              "duration": 5,
+              "resolution": "720p"
+            },
+            "types": {
+              "duration": "integer"
+            },
+            "enums": {
+              "aspect_ratio": ["16:9", "4:3", "1:1", "3:4", "9:16", "21:9"],
+              "resolution": ["480p", "720p", "1080p"]
+            },
+            "durationRange": [2, 30],
+            "refFields": {
+              "identity": "reference_images",
+              "first_frame": "first_frame"
+            },
+            "refLists": ["reference_images"],
+            "refRules": {
+              "exclusiveGroups": [
+                ["first_frame"],
+                ["identity"]
+              ]
+            }
+          }
         }
       ]
     },
@@ -952,6 +1388,45 @@
           "verified": false,
           "schemaVerified": false,
           "priceNote": "kie.ai/veo-3-1, read 2026-10-30: per video, Lite 30/35/150 credits, Fast 60/65/180, Quality 250/255/370 at 720p/1080p/4K. priceUsd is Quality at 1080p, the dearest non-4K tier, because which tier this route's model id selects is not known. The docs list veo3, veo3_fast and veo3_lite; this route sends veo3_1, which may be rejected (free)."
+        },
+        {
+          "provider": "openrouter",
+          "family": "videos",
+          "model": "google/veo-3.1",
+          "priceUsd": 3.2,
+          "pricing": {
+            "per": "second",
+            "usdPerSecond": {
+              "720p": 0.4,
+              "1080p": 0.4,
+              "4K": 0.6
+            },
+            "source": "openrouter.ai/api/v1/videos/models, read 2026-12-29: with audio."
+          },
+          "priceNote": "priceUsd is 8s at 1080p with audio, over the default $3.00 video budget: raise the budget to use it.",
+          "verified": false,
+          "schemaVerified": true,
+          "schemaSource": "openrouter.ai/api/v1/videos/models, read 2026-12-29",
+          "input": {
+            "required": ["prompt", "duration", "resolution"],
+            "defaults": {
+              "aspect_ratio": "16:9",
+              "duration": 8,
+              "resolution": "1080p",
+              "generate_audio": true
+            },
+            "types": {
+              "duration": "integer"
+            },
+            "enums": {
+              "aspect_ratio": ["16:9", "9:16"],
+              "resolution": ["720p", "1080p", "4K"],
+              "duration": [4, 6, 8]
+            },
+            "refFields": {
+              "first_frame": "first_frame"
+            }
+          }
         }
       ]
     },
@@ -1025,6 +1500,48 @@
           "verified": false,
           "schemaVerified": false,
           "priceNote": "wavespeed.ai/models/bytedance/seedream-v5.0-pro, read 2026-10-30: 1k and 1.5k $0.045, 2k $0.09 (list; the playground showed 10% off). priceUsd assumes 2k."
+        },
+        {
+          "provider": "openrouter",
+          "family": "images",
+          "model": "bytedance-seed/seedream-5-0-pro",
+          "priceUsd": 0.09,
+          "pricing": {
+            "per": "image",
+            "by": "resolution",
+            "usd": {
+              "1K": 0.045,
+              "2K": 0.09
+            },
+            "source": "openrouter.ai/bytedance-seed/seedream-5-0-pro, read 2026-12-29: 1K $0.045, 2K $0.09."
+          },
+          "priceNote": "Shard's basic quality is sent as 1K and high as 2K. priceUsd is 2K.",
+          "verified": false,
+          "schemaVerified": true,
+          "schemaSource": "openrouter.ai/api/v1/images/models, read 2026-12-29",
+          "input": {
+            "required": ["prompt", "aspect_ratio", "resolution"],
+            "defaults": {
+              "aspect_ratio": "1:1",
+              "resolution": "1K",
+              "output_format": "png"
+            },
+            "types": {},
+            "enums": {
+              "aspect_ratio": ["1:1", "4:3", "3:4", "16:9", "9:16", "2:3", "3:2", "21:9"],
+              "resolution": ["1K", "2K"]
+            },
+            "rename": {
+              "quality": {
+                "field": "resolution",
+                "values": {
+                  "basic": "1K",
+                  "high": "2K"
+                }
+              }
+            },
+            "refFields": {}
+          }
         }
       ]
     },
@@ -1198,6 +1715,48 @@
             "refLimits": {
               "maxCount": {
                 "image_input": 10
+              }
+            }
+          }
+        },
+        {
+          "provider": "openrouter",
+          "family": "images",
+          "model": "google/gemini-3.1-flash-image",
+          "sameAs": "nano-banana-2",
+          "priceUsd": 0.101,
+          "pricing": {
+            "per": "image",
+            "by": "resolution",
+            "usd": {
+              "1K": 0.067,
+              "2K": 0.101,
+              "4K": 0.151
+            },
+            "source": "Google's price for Gemini 3.1 Flash Image, which OpenRouter passes on, read 2026-12-29."
+          },
+          "priceNote": "priceUsd is 2K. Nano Banana 2 is Google's name for Gemini 3.1 Flash Image.",
+          "verified": false,
+          "schemaVerified": true,
+          "schemaSource": "openrouter.ai/api/v1/images/models, read 2026-12-29",
+          "input": {
+            "required": ["prompt"],
+            "defaults": {
+              "resolution": "2K"
+            },
+            "types": {},
+            "enums": {
+              "aspect_ratio": ["1:1", "2:3", "3:2", "1:4", "4:1", "3:4", "4:3", "4:5", "5:4", "1:8", "8:1", "9:16", "16:9", "21:9"],
+              "resolution": ["1K", "2K", "4K"]
+            },
+            "refFields": {
+              "identity": "reference_images",
+              "style": "reference_images"
+            },
+            "refLists": ["reference_images"],
+            "refLimits": {
+              "maxCount": {
+                "reference_images": 14
               }
             }
           }

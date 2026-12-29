@@ -26,8 +26,8 @@ function uncertainNext(localJobId, upstreamTaskId) {
     return `${job} was submitted as ${upstreamTaskId} and its outcome is not known yet. Call wait_job with job_id "${localJobId}". Do not resubmit.`;
   }
   return (
-    `${job} may exist at kie, and there is no upstream task id to poll. Do not resubmit. ` +
-    `Ask the user to check kie's task log (kie.ai dashboard) and record the outcome with ` +
+    `${job} may exist at the provider, and there is no upstream task id to poll. Do not resubmit. ` +
+    `Ask the user to check the provider's task log (for kie.ai, its dashboard) and record the outcome with ` +
     `kie job resolve ${localJobId ?? "<local job id>"} --task <task id> (it exists) or ` +
     `kie job resolve ${localJobId ?? "<local job id>"} --not-created (it does not).`
   );

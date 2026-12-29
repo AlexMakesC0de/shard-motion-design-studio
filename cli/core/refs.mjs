@@ -1,5 +1,6 @@
 import { basename, isAbsolute, join } from "node:path";
 import { unknown } from "../lib/errors.mjs";
+import { staysLocal } from "../lib/upload.mjs";
 import { checkHttpsUrl, checkLocalFile } from "./inputs.mjs";
 
 const ASSET_REF = /^([a-z0-9][a-z0-9-]{0,80})(?:#(\d+))?$/;
@@ -29,6 +30,8 @@ const kindFromUrl = (url) =>
  */
 export async function expandRefs(refs, { catalog, library, upload, roots = null, baseDir = null, dryRun = false }) {
   const out = [];
+  // A dry run must pick the same route, so the same price, as the real one.
+  const pending = dryRun && staysLocal(catalog) ? "file:///pending-upload/" : "pending-upload:";
   for (const { source, role } of refs) {
     if (!catalog.roles.includes(role)) {
       throw unknown(`Unknown reference role "${role}". Roles: ${catalog.roles.join(", ")}.`);
@@ -47,7 +50,7 @@ export async function expandRefs(refs, { catalog, library, upload, roots = null,
       if (!asset.voice) throw unknown(`"${asset.name}" has no voice. Add one in its Voice panel first.`);
       if (!clip || clip.voiceSha256 !== asset.voice.sha256) throw unknown(`${asset.name}'s talking clip is missing or older than the voice. Make it again in the Voice panel (kie voice clip ${asset.name}).`);
       if (role !== "voiceclip") throw unknown(`${asset.name}@voiceclip is a talking clip; its role must be voiceclip, got ${role}.`);
-      const url = dryRun ? `pending-upload:${asset.name}@voiceclip` : await library.voiceClipUploadUrl(asset.name, { upload });
+      const url = dryRun ? `${pending}${asset.name}@voiceclip` : await library.voiceClipUploadUrl(asset.name, { upload });
       out.push({ url, role, label: `${asset.name}@voiceclip`, kind: "video", asset: asset.name, file: { mime: clip.mime, bytes: clip.bytes, durationS: clip.seconds, width: clip.width ?? null, height: clip.height ?? null } });
       continue;
     }
@@ -57,7 +60,7 @@ export async function expandRefs(refs, { catalog, library, upload, roots = null,
       if (!asset.voice) throw unknown(`"${asset.name}" has no voice. Add one in its Voice panel first.`);
       if (!card || card.voiceSha256 !== asset.voice.sha256) throw unknown(`${asset.name}'s voice card is missing or older than the voice. Make it again (kie voice card ${asset.name}).`);
       if (role !== "voicecard") throw unknown(`${asset.name}@voicecard is a voice card; its role must be voicecard, got ${role}.`);
-      const url = dryRun ? `pending-upload:${asset.name}@voicecard` : await library.voiceCardUploadUrl(asset.name, { upload });
+      const url = dryRun ? `${pending}${asset.name}@voicecard` : await library.voiceCardUploadUrl(asset.name, { upload });
       out.push({ url, role, label: `${asset.name}@voicecard`, kind: "video", asset: asset.name, file: { mime: card.mime, bytes: card.bytes, durationS: card.seconds, width: 1280, height: 720 } });
       continue;
     }
@@ -65,7 +68,7 @@ export async function expandRefs(refs, { catalog, library, upload, roots = null,
       const asset = library.get(voice[1]);
       if (!asset.voice) throw unknown(`"${asset.name}" has no voice. Add one in its Voice panel first.`);
       if (role !== "voice") throw unknown(`${asset.name}@voice is a voice; its role must be voice, got ${role}.`);
-      const url = dryRun ? `pending-upload:${asset.name}@voice` : await library.voiceUploadUrl(asset.name, { upload });
+      const url = dryRun ? `${pending}${asset.name}@voice` : await library.voiceUploadUrl(asset.name, { upload });
       out.push({
         url,
         role,
@@ -96,7 +99,7 @@ export async function expandRefs(refs, { catalog, library, upload, roots = null,
         );
       }
       for (const im of images) {
-        const url = dryRun ? `pending-upload:${asset.name}#${im.n}` : await library.uploadUrl(asset.name, im.n, { upload });
+        const url = dryRun ? `${pending}${asset.name}#${im.n}` : await library.uploadUrl(asset.name, im.n, { upload });
         out.push({
           url,
           role,
@@ -110,7 +113,7 @@ export async function expandRefs(refs, { catalog, library, upload, roots = null,
     }
 
     const f = checkLocalFile(baseDir && !isAbsolute(source) ? join(baseDir, source) : source, { roots });
-    const url = dryRun ? `pending-upload:${basename(f.path)}` : (await upload(f.path, { mime: f.mime })).url;
+    const url = dryRun ? `${pending}${basename(f.path)}` : (await upload(f.path, { mime: f.mime })).url;
     out.push({
       url,
       role,

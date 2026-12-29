@@ -25,7 +25,7 @@
 
 Shard는 웹 스튜디오, 명령줄 도구, MCP 서버로 이루어져 있고, 셋이 같은 영화, 같은 라이브러리, 같은 지출 한도를 함께 씁니다. 숏 단위로 직접 계획하고 생성하고 편집할 수도 있고, Claude Code나 Codex에 맡길 수도 있습니다.
 
-Shard는 생성 작업을 [kie.ai](https://kie.ai)로 보냅니다. API 키 하나로 Seedance, Kling, Veo, Wan, MiniMax, GPT Image, Nano Banana, ElevenLabs, Suno 등을 쓸 수 있습니다. Shard는 무료입니다. 생성하려면 잔액이 있는 kie.ai 계정이 필요하고, 만든 만큼 kie에 비용을 냅니다.
+Shard는 생성 작업을 [kie.ai](https://kie.ai)로 보냅니다. API 키 하나로 Seedance, Kling, Veo, Wan, MiniMax, GPT Image, Nano Banana, ElevenLabs, Suno 등을 쓸 수 있습니다. 같은 모델 중 다수는 [WaveSpeed](https://wavespeed.ai)와 [OpenRouter](https://openrouter.ai)에서도 쓸 수 있습니다. 키 하나로 시작할 수 있지만 모두 추가하면 가장 편합니다. 한 서비스가 작업을 받지 않으면 Shard가 다음 서비스를 쓰기 때문입니다. Shard는 무료입니다. 생성하려면 이 중 적어도 한 곳에 잔액이 있어야 하고, 만든 만큼 그 서비스에 비용을 냅니다.
 
 개발은 macOS에서 합니다. 테스트는 Linux에서도 실행되고, Unix 도구나 파일 링크가 필요한 일부를 빼면 Windows에서도 실행됩니다. 하지만 그곳에서 영화 한 편을 끝까지 만들었다는 소식은 아직 없습니다.
 

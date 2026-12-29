@@ -424,6 +424,8 @@ export interface LimitsView {
 export interface ProviderInfo {
   name: string;
   label: string;
+  /** What this key adds, in a sentence or two. */
+  use: string | null;
   keyConfigured: boolean;
   /** Where the key in use comes from; the saved file is read last. */
   keySource: "env" | "dotenv" | "file" | null;
@@ -434,6 +436,8 @@ export interface ProviderInfo {
   /** One or two sentences on getting the key there. */
   keySteps: string | null;
   balanceReadable: boolean;
+  /** What the balance counts, e.g. "credits". */
+  balanceUnit: string | null;
 }
 
 export interface SavedKey {
@@ -516,7 +520,8 @@ export type ChatBackend = "codex" | KeyBackend;
 export interface ChatKeyView {
   label: string;
   keySaved: boolean;
-  keySource: "env" | "file" | null;
+  /** "provider": no key of its own, so the one saved under Providers is used. */
+  keySource: "env" | "file" | "provider" | null;
   keyFile: string;
   keyEnv: string | null;
 }
@@ -526,7 +531,7 @@ export interface ChatSettingsView {
   model: string | null;
   /** The compatible service's address. */
   baseUrl?: string;
-  openai: { keySaved: boolean; keySource: "env" | "file" | null; keyFile: string; keyEnv: string };
+  openai: { keySaved: boolean; keySource: ChatKeyView["keySource"]; keyFile: string; keyEnv: string };
   keys: Record<KeyBackend, ChatKeyView>;
 }
 

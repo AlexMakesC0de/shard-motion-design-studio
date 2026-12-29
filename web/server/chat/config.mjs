@@ -4,18 +4,20 @@
 // ~/.config/kie/chat.json. Keys live in files of their own, mode 600: the
 // OpenAI key in ~/.config/kie/openai.key (or OPENAI_API_KEY), the others in
 // chat-<backend>.key beside chat.json (or their own environment variable).
+// With no chat key of its own, OpenRouter uses the one saved under Providers.
 // KIE_CHAT_FILE and KIE_OPENAI_KEY_FILE relocate the files (tests). Nothing
 // here ever returns a key to a caller outside the server.
 import { chmodSync, existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { dirname, join } from "node:path";
 import { unknown } from "../../../cli/lib/errors.mjs";
+import { providerKey } from "../../../cli/lib/providers.mjs";
 
 /** The API-key backends: who they are, where their key comes from, and where they answer. */
 export const KEY_BACKENDS = {
   openai: { label: "OpenAI", env: "OPENAI_API_KEY", baseUrl: "https://api.openai.com/v1" },
   anthropic: { label: "Anthropic (Claude)", env: "ANTHROPIC_API_KEY", baseUrl: "https://api.anthropic.com/v1" },
-  openrouter: { label: "OpenRouter", env: "OPENROUTER_API_KEY", baseUrl: "https://openrouter.ai/api/v1" },
+  openrouter: { label: "OpenRouter", env: "OPENROUTER_API_KEY", baseUrl: "https://openrouter.ai/api/v1", providerKeyFile: ".config/openrouter/key" },
   compatible: { label: "Another OpenAI-compatible service", env: null, baseUrl: null },
 };
 export const BACKENDS = ["codex", ...Object.keys(KEY_BACKENDS)];
@@ -91,12 +93,19 @@ export function writeConnection({ backend, model, baseUrl }) {
   return readConnection();
 }
 
-/** Where a backend's key comes from, without reading it out: "env", "file" or null. */
+/** The key saved for the same service under Providers, or null. */
+function sharedKey(backend) {
+  const { env, providerKeyFile } = KEY_BACKENDS[backend] ?? {};
+  return providerKeyFile ? providerKey({ keyEnv: env, keyFile: providerKeyFile }, { required: false }) || null : null;
+}
+
+/** Where a backend's key comes from, without reading it out: "env", "file", "provider" or null. */
 export function backendKeySource(backend) {
   const env = KEY_BACKENDS[backend]?.env;
   if (env && process.env[env]?.trim()) return "env";
   const file = keyPath(backend);
-  return existsSync(file) && readFileSync(file, "utf8").trim() ? "file" : null;
+  if (existsSync(file) && readFileSync(file, "utf8").trim()) return "file";
+  return sharedKey(backend) ? "provider" : null;
 }
 
 /** A backend's key, for the request to that service only. */
@@ -105,7 +114,8 @@ export function backendKey(backend) {
   const fromEnv = env ? process.env[env]?.trim() : null;
   if (fromEnv) return fromEnv;
   const file = keyPath(backend);
-  return existsSync(file) ? readFileSync(file, "utf8").trim() || null : null;
+  const own = existsSync(file) ? readFileSync(file, "utf8").trim() : "";
+  return own || sharedKey(backend);
 }
 
 /** Save a pasted key, mode 600. Checked for shape only; the model list is what proves it works. */

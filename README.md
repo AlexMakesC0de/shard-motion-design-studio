@@ -23,7 +23,7 @@
 
 Shard is a web studio, a command line tool and an MCP server that share the same films, Library and spending limits. You plan a film shot by shot, generate it and cut it yourself, or you ask Claude Code or Codex to do it.
 
-Shard sends generation jobs to [kie.ai](https://kie.ai), where one API key reaches Seedance, Kling, Veo, Wan, MiniMax, GPT Image, Nano Banana, ElevenLabs, Suno and others. Shard is free. Generating needs a kie.ai account with credit, and you pay kie for what you make.
+Shard sends generation jobs to [kie.ai](https://kie.ai), where one API key reaches Seedance, Kling, Veo, Wan, MiniMax, GPT Image, Nano Banana, ElevenLabs, Suno and others. [WaveSpeed](https://wavespeed.ai) and [OpenRouter](https://openrouter.ai) can make many of the same videos and pictures. One key is enough to start, but adding all of them is the most convenient and gives the best experience, because Shard moves to the next service when one fails to take a job. Shard is free. Generating needs credit with at least one of them, and you pay that service for what you make.
 
 It is developed on macOS. The tests also run on Linux and, apart from a few that need Unix tools or file links, on Windows, but nobody has reported making a whole film there yet.
 
@@ -89,7 +89,7 @@ These parts cost nothing:
 
 ## Quick start
 
-You need **Node 22 or newer**. A **kie.ai API key** is needed only to generate, and ffmpeg only to finish films. The studio's first page lists what is still missing and how to add it. [docs/setup.md](docs/setup.md) explains each step, with the commands for Windows, and has a troubleshooting table.
+You need **Node 22 or newer**. A **provider API key** (kie.ai is the one to start with) is needed only to generate, and ffmpeg only to finish films. The studio's first page lists what is still missing and how to add it. [docs/setup.md](docs/setup.md) explains each step, with the commands for Windows, and has a troubleshooting table.
 
 1. **Get the code and install the tools.** The installer puts `kie` on your PATH, links the skills into Claude Code, Codex and Kimi when they are installed, and registers the MCP server.
 
@@ -106,7 +106,7 @@ You need **Node 22 or newer**. A **kie.ai API key** is needed only to generate, 
    npm run studio
    ```
 
-3. **Add your kie.ai key** when you want to generate, then check it. `kie doctor` makes one free balance request and generates nothing.
+3. **Add your keys** when you want to generate, then check them. Start with kie.ai. For the best experience add OpenRouter and WaveSpeed too, under **Settings** in the studio or [with these commands](docs/setup.md#2-save-your-keys). `kie doctor` makes one free request for each key that has a balance to read, and generates nothing.
 
    ```bash
    mkdir -p ~/.config/kie
@@ -137,7 +137,8 @@ Set up Shard, the motion-design studio at https://github.com/AlexMakesC0de/shard
 3. Run `node install.mjs --dry-run`, show me what it would change, and wait for my OK. Then run `node install.mjs`.
 4. Tell me to create a kie.ai API key at https://kie.ai and save it myself with:
    mkdir -p ~/.config/kie && printf '%s' 'MY_KEY' > ~/.config/kie/key && chmod 600 ~/.config/kie/key
-   Never ask me to paste the key into this chat, and never read or print the key file.
+   Mention that adding OpenRouter and WaveSpeed keys as well, under Settings in the studio, gives the best experience, and that one key is enough to start.
+   Never ask me to paste a key into this chat, and never read or print a key file.
 5. When I say it's saved, run `kie doctor` (one free balance check, generates nothing) and show me the result.
 6. Ask me for a daily spending limit and a per-job limit, then set them with `kie limits --daily <amount> --per-job <amount>`.
 7. Run `npm --prefix web install`, then start the studio with `npm run studio` and give me the address (http://127.0.0.1:4317).
@@ -153,7 +154,7 @@ Do not generate any image, video or audio, and do not spend money at any step. F
 | Status | Features |
 |---|---|
 | **Ready** | Studio (Image, Video, films scene by scene, Library, Looks, Skills, spend), AI Influencers and character sheets, the `kie` command line, spending limits, the MCP server for Claude Code and Codex, the skill library, 17 Looks, Remotion graphics templates, the free launch video skill |
-| **Experimental** | Openjutsu (beta), WaveSpeed routes, Claude Desktop (you paste the config yourself), Linux and Windows. Joining shots and adding a title worked on the trailer. Captions, loudness and other aspect ratios pass their tests but have not been tried on a full film. |
+| **Experimental** | Openjutsu (beta), WaveSpeed and OpenRouter routes, Claude Desktop (you paste the config yourself), Linux and Windows. Joining shots and adding a title worked on the trailer. Captions, loudness and other aspect ratios pass their tests but have not been tried on a full film. |
 | **Planned** | Silent and Loop switches, Next beat and Coverage in Scenes, self-hosted Openjutsu |
 
 Prices come from each provider's page on the date in `cli/models.json` and can go out of date. The command line warns you when they are old. [ROADMAP.md](ROADMAP.md) has the details, and [CONTRIBUTING.md](CONTRIBUTING.md) explains how to help.

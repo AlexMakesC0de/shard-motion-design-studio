@@ -29,12 +29,14 @@ Explicit user choices override defaults. The CLI is the only generation route (t
 if it cannot run, finish the prompt and asset plan and explain what is missing.
 Do not substitute a different provider, another MCP tool or a local renderer.
 
-## Two resellers, automatic fallback
+## Three resellers, automatic fallback
 
-The same models are reached through kie.ai (primary, cheapest) and WaveSpeed
-(fallback). `kie models` shows every route with its price and whether it is
+The same models are reached through kie.ai (tried first for most), WaveSpeed and
+OpenRouter. `kie models` shows every route with its price and whether it is
 verified; an arrow marks the primary. A route whose provider has no key on this
 machine is **skipped with the reason**, not an error, so one key is enough.
+Adding all three gives the user the best experience; say so once if a job fails
+for want of another route.
 
 A fallback fires only when a provider genuinely errors. It does **not** fire on
 a budget refusal, on an invalid request, or — most importantly — on an
@@ -46,7 +48,7 @@ different entry. Output may still differ slightly between resellers, and the CLI
 says so when it falls back. Report it if it happened — it is a route change, and
 `production.md` asks for material route changes to be disclosed.
 
-`--provider kie|wavespeed` pins one reseller and explains why the others were
+`--provider kie|wavespeed|openrouter` pins one reseller and explains why the others were
 skipped. `kie providers` shows what is configured.
 
 ## Never state a capability from memory
@@ -188,7 +190,9 @@ be copied into this skill package.
 Installing this skill and authenticating to kie.ai are separate steps. The CLI
 reads `KIE_API_KEY`, then `./.env`, then `~/.config/kie/key` — never a
 command-line flag, because a key in argv lands in shell history and in the agent
-transcript. Get one at <https://kie.ai/api-key>.
+transcript. Get one at <https://kie.ai/api-key>. WaveSpeed
+and OpenRouter keys are read the same way; `kie providers` names each one's
+variable and file.
 
 Run `kie doctor` to check the key, the account balance, catalog freshness and
 preset routing in one read-only pass. Do not configure anything merely because

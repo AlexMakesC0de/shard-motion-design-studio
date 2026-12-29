@@ -1,5 +1,5 @@
 import { routesFor, buildInput, effectiveRoute } from "../lib/models.mjs";
-import { getProvider, providerKey, canFailOver, taskCost } from "../lib/providers.mjs";
+import { getProvider, providerKey, canFailOver, taskCost, downloadKey } from "../lib/providers.mjs";
 import { preflight as realPreflight, creditsAfter as realCreditsAfter } from "../lib/budget.mjs";
 import { createTask as realCreateTask } from "../lib/client.mjs";
 import { waitForTask as realWaitForTask, download as realDownload } from "../lib/poll.mjs";
@@ -7,7 +7,7 @@ import { rmSync } from "node:fs";
 import { runDir, landArtifact, extFromUrl, writeRecord } from "../lib/run.mjs";
 import * as ledger from "../lib/ledger.mjs";
 import { redact } from "../lib/redact.mjs";
-import { EXIT, unknown, usage, uncertain } from "../lib/errors.mjs";
+import { EXIT, unknown, usage, uncertain, budget as budgetError } from "../lib/errors.mjs";
 import { UNSETTLED, uncertainMessage } from "./jobs.mjs";
 import { reserve } from "./spend.mjs";
 
@@ -18,6 +18,9 @@ const REAL = {
   download: realDownload,
   creditsAfter: realCreditsAfter,
 };
+
+/** A job moved to another provider may cost up to this many times the first price shown. */
+const MAX_PRICE_JUMP = 2;
 
 const ledgerEntry = (job, status) => ({
   run: job.run,
@@ -43,14 +46,17 @@ const ledgerEntry = (job, status) => ({
  * for minutes (an MCP tool) gets its local job id back at once.
  *
  * Routes are tried in order. Falling over to the next reseller happens only
- * on a clean rejection at create time (code 4); see canFailOver. Every attempt
+ * on a clean rejection at create time (code 4) or an empty balance; see
+ * canFailOver. A next route that costs far more than the first is refused:
+ * nobody saw that price. `req.quotedUsd` is that first price when an earlier
+ * call already tried a route. Every attempt
  * that reaches the network has its own job record. `req.record` holds extra
  * fields for the job record, such as the reference mapping. `req.claim` is
  * passed to reserve(): a last check under the spend lock that may refuse.
  */
 export async function submitJob(catalog, req, { store, limits, deps = {}, onEvent = () => {} }) {
   const d = { ...REAL, ...deps };
-  const { capability, model, values, run, artifactBase, budgetUsd, only, exclude = [], dryRun = false, record = {}, claim = null } = req;
+  const { capability, model, values, run, artifactBase, budgetUsd, only, exclude = [], dryRun = false, record = {}, claim = null, quotedUsd = null } = req;
   runDir(run); // validates the slug before anything else happens
 
   const routes = routesFor(catalog, model, { only });
@@ -75,6 +81,7 @@ export async function submitJob(catalog, req, { store, limits, deps = {}, onEven
   const { _useI2v, _durationS, _inputS, ...inputValues } = values;
   const attempts = [];
   let lastError = null;
+  let quoted = quotedUsd;
   const refusals = []; // each route's own refusal, so the final error names them all
 
   for (const [i, route] of usable.entries()) {
@@ -114,17 +121,39 @@ export async function submitJob(catalog, req, { store, limits, deps = {}, onEven
     }
 
     const key = providerKey(route.prov);
-    const pre = await d.preflight(catalog, callRoute, {
-      budgetUsd,
-      key,
-      modelId: model.id,
-      capability,
-      durationS: built.input.duration ?? _durationS,
-      inputS: _inputS,
-      resolution: built.input.resolution,
-      quality: built.input.quality,
-      input: built.input,
-    });
+    let pre;
+    try {
+      pre = await d.preflight(catalog, callRoute, {
+        budgetUsd,
+        key,
+        modelId: model.id,
+        capability,
+        durationS: built.input.duration ?? _durationS,
+        inputS: _inputS,
+        resolution: built.input.resolution,
+        quality: built.input.quality,
+        input: built.input,
+      });
+    } catch (err) {
+      if (typeof err.balance !== "number") throw err;
+      quoted ??= err.estimatedUsd;
+      lastError = err;
+      refusals.push(err);
+      attempts.push({ provider: route.provider, outcome: "no-credit" });
+      continue;
+    }
+    if (quoted != null && pre.estimatedUsd > quoted * MAX_PRICE_JUMP + 1e-9) {
+      lastError = budgetError(
+        `${lastError ? `${lastError.message.split("\n")[0]}\n` : ""}` +
+          `${label} would cost $${pre.estimatedUsd.toFixed(2)} instead of $${quoted.toFixed(2)}, so it was not sent there. ` +
+          `To use it anyway, choose ${route.prov.label} yourself.`,
+        { estimatedUsd: pre.estimatedUsd, quotedUsd: quoted },
+      );
+      refusals.splice(0, refusals.length, lastError);
+      attempts.push({ provider: route.provider, outcome: "costs-more" });
+      continue;
+    }
+    quoted ??= pre.estimatedUsd;
     const plan = {
       route: { provider: route.provider, family: route.family, model: callRoute.model },
       label,
@@ -154,7 +183,7 @@ export async function submitJob(catalog, req, { store, limits, deps = {}, onEven
         artifactBase,
         estimateUsd: pre.estimatedUsd,
         basis: pre.basis,
-        creditsBefore: pre.creditsBefore ?? null,
+        creditsBefore: route.prov.costInUsd ? null : (pre.creditsBefore ?? null),
         failedOver: i > 0,
         input: built.input,
       },
@@ -167,7 +196,7 @@ export async function submitJob(catalog, req, { store, limits, deps = {}, onEven
       job = store.transition(job.id, "submitted", { upstreamTaskId: created.taskId });
       attempts.push({ provider: route.provider, outcome: "submitted", localJobId: job.id });
       onEvent({ type: "submitted", message: `submitted ${created.taskId} (${label}) as ${job.id}` });
-      return { dryRun: false, job, ...plan, attempts };
+      return { dryRun: false, job, ...plan, quotedUsd: quoted, attempts };
     } catch (err) {
       if (err.code === EXIT.PROVIDER && canFailOver(err)) {
         job = store.transition(job.id, "failed-confirmed-free", {
@@ -193,7 +222,10 @@ export async function submitJob(catalog, req, { store, limits, deps = {}, onEven
       });
     }
   }
-  if (refusals.length > 1 && refusals.at(-1) === lastError) throw unknown(refusals.map((e) => e.message).join("\n"));
+  if (refusals.length > 1 && refusals.at(-1) === lastError) {
+    const all = refusals.map((e) => e.message).join("\n");
+    throw lastError.code === EXIT.BUDGET ? budgetError(all) : unknown(all);
+  }
   throw lastError ?? usage(`No route produced a result for ${model.id}.`);
 }
 
@@ -223,6 +255,14 @@ function settle(store, id, state, patch) {
     if (!UNSETTLED.has(store.get(id).state)) return null;
     throw err;
   }
+}
+
+const MEDIA_EXT = /^\.(mp4|mov|webm|png|jpe?g|webp|mp3|wav|m4a|ogg|aac)$/i;
+
+/** The file ending for a result. OpenRouter's links carry none, so the catalogue says what each kind is. */
+export function resultExt(prov, capability, url) {
+  const ext = extFromUrl(url, ".bin");
+  return prov.resultExt && !MEDIA_EXT.test(ext) ? (prov.resultExt[capability] ?? ext) : ext;
 }
 
 const removeAll = (paths) => paths.forEach((p) => rmSync(p, { force: true }));
@@ -292,7 +332,7 @@ export async function waitJob(catalog, store, id, { timeoutMs = 20 * 60_000, onT
           `The raw payload is in runs/${job.run}/job.json. It must not be resubmitted.`,
       };
     }
-    const cost = taskCost(prov, err.data);
+    const cost = taskCost(prov, err.data) ?? (prov.families[job.family]?.failedIsFree ? { usd: 0 } : null);
     const state = cost == null ? "failed-unconfirmed" : cost.usd === 0 ? "failed-confirmed-free" : "failed-charged";
     const settled = settle(store, job.id, state, {
       actualUsd: cost?.usd ?? null,
@@ -312,8 +352,8 @@ export async function waitJob(catalog, store, id, { timeoutMs = 20 * 60_000, onT
       // Downloaded to a .part file, then moved to a take name chosen at that
       // moment, so a second waiter or an interrupted download never leaves a
       // clobbered or truncated out.mp4.
-      const { path } = await landArtifact(dir, job.artifactBase ?? "out", extFromUrl(url, ".bin"), (part) =>
-        d.download(url, part, { within: dir }),
+      const { path } = await landArtifact(dir, job.artifactBase ?? "out", resultExt(prov, job.capability, url), (part) =>
+        d.download(url, part, { within: dir, key: downloadKey(prov, url, key) }),
       );
       artifacts.push(path);
     }
