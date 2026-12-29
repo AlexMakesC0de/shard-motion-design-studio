@@ -9,7 +9,9 @@ The [Quick start](../README.md#quick-start) is the short version. This page expl
 - **ffmpeg**, only to finish films (music, captions, other aspect ratios). On macOS: `brew install ffmpeg`.
 - **Python 3.10+**, only to run `npm run validate` on the Ad templates.
 
-Shard is developed on macOS. Linux and Windows have not been tested as places to run it.
+Shard is developed on macOS. On Windows, only the launch video skill has been run. Linux is untested.
+
+Only want a launch video? The [launch video skill](../README.md#try-it-free) installs with one command and needs none of the steps below.
 
 ## 1. Get the code and run the installer
 

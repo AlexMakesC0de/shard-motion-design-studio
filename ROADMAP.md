@@ -13,7 +13,8 @@ These are built, covered by the test suites and used day to day.
 - **The MCP server** (`mcp/`): the studio's tools in Claude Code and Codex, which `node install.mjs` registers for you. Claude Desktop works by pasting the config shown on the studio's MCP page.
 - **Skill library** (`skills/`): skills linked into Claude Code, Codex and Kimi, usable as slash commands, MCP prompts and in the studio.
 - **17 Looks**: camera, light, colour, pacing and sound in one pick, on any video model.
-- **Exact graphics** (`render/`): ten Remotion templates (captions, kinetic type, logo reveal, lower third, stat reveal, UI demo, highlight line, focus type, bar stack, title cards) drawn in code instead of generated.
+- **Exact graphics** (`render/`): eleven Remotion templates (captions, kinetic type, logo reveal, lower third, stat reveal, UI demo, highlight line, focus type, bar stack, title cards, launch film) drawn in code instead of generated.
+- **Launch video skill** (`skills/launch-video`): one command adds it to an agent, which then makes a whole launch video from a list of scenes, with no key and no cost.
 
 ## Experimental
 
@@ -24,7 +25,7 @@ These work, but have known limits or have not been checked end to end.
 - **Finishing with ffmpeg**: `kie assemble`, captions, loudness and `kie variants` (other aspect ratios) are built and unit-tested, but not yet verified on a complete film.
 - **WaveSpeed as a second provider**: used only for some routes (MiniMax H3, Seedance 2.0 and 2.5) and only when you have a WaveSpeed key.
 - **Prices**: read from the providers' pages on the date in `cli/models.json`. The CLI warns when the catalog is older than its `staleAfterDays`; check the provider's page before a large job.
-- **Platforms**: developed and used on macOS. Linux and Windows are untested as places to run the studio.
+- **Platforms**: developed and used on macOS. The launch video skill has been run on Windows. Linux and Windows are untested as places to run the studio.
 - **Translated READMEs**: the six translations are older than the English README.
 - **The Ad templates**: ten prompts from Chase's original skill. Their licence is unresolved; see [ATTRIBUTION.md](ATTRIBUTION.md).
 

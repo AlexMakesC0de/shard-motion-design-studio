@@ -98,6 +98,24 @@ export const TEMPLATE_FIELDS = {
       { name: "background", type: "choice", label: "Background", choices: ["plain", "dots", "grid", "circles"] },
     ],
   },
+  "launch-film": {
+    durationS: 16,
+    fields: [
+      {
+        name: "scenes",
+        type: "json",
+        label: "Scenes",
+        required: true,
+        hint: "A list of { type, seconds?, tone?, ... }. Types: highlight { lines, highlight, mark? }, focus { lines, effect? }, stack { lines, bar? }, numbers { title?, stats }, screens { steps, title?, frameStyle? }, logo { wordmark, tagline?, logo? }.",
+        example: [
+          { type: "highlight", lines: ["Know the price", "before you press go"], highlight: "the price" },
+          { type: "stack", lines: ["Plan it", "Price it", "Film it"] },
+          { type: "logo", wordmark: "Shard", tagline: "Films from your coding agent" },
+        ],
+      },
+      { name: "transition", type: "choice", label: "Transition", choices: ["dots", "circle", "pixels"] },
+    ],
+  },
 };
 
 /** Core's templates, each with its description, default length and fields. */

@@ -11,6 +11,7 @@ import { HighlightLine, highlightLineDefaults, type HighlightLineProps } from ".
 import { FocusType, focusTypeDefaults, type FocusTypeProps } from "./templates/FocusType";
 import { BarStack, barStackDefaults, type BarStackProps } from "./templates/BarStack";
 import { TitleCards, titleCardsDefaults, type TitleCardsProps } from "./templates/TitleCards";
+import { LaunchFilm, LaunchFilmStills, filmSeconds, launchFilmDefaults, type LaunchFilmProps } from "./templates/LaunchFilm";
 import { Captions, captionsDefaults, type CaptionsProps } from "./templates/Captions";
 
 /**
@@ -22,6 +23,9 @@ import { Captions, captionsDefaults, type CaptionsProps } from "./templates/Capt
  * stable; they appear in run records.
  */
 const calc = ({ props }: { props: BaseProps }) => metadataFrom(props);
+
+// Without a length, so a film runs as long as its scenes unless one is asked for.
+const { durationS: _length, ...launchFilmProps }: LaunchFilmProps = launchFilmDefaults;
 
 export const Root: React.FC = () => (
   <>
@@ -124,6 +128,26 @@ export const Root: React.FC = () => (
       height={1080}
       fps={30}
       durationInFrames={210}
+    />
+    <Composition
+      id="launch-film"
+      component={LaunchFilm}
+      defaultProps={launchFilmProps}
+      calculateMetadata={({ props }) => metadataFrom({ ...props, durationS: props.durationS ?? filmSeconds(props.scenes) })}
+      width={1920}
+      height={1080}
+      fps={30}
+      durationInFrames={480}
+    />
+    <Composition
+      id="launch-film-stills"
+      component={LaunchFilmStills}
+      defaultProps={launchFilmProps}
+      calculateMetadata={({ props }) => metadataFrom({ ...props, durationS: props.durationS ?? filmSeconds(props.scenes) })}
+      width={1920}
+      height={1080}
+      fps={30}
+      durationInFrames={480}
     />
   </>
 );
