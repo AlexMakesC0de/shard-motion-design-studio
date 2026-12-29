@@ -4,7 +4,7 @@
 
 # Shard
 
-**Your coding agent makes the film, and shows you the price first.**
+**A free studio for making films with AI video models. It runs on your computer and shows the price before it generates anything.**
 
 [![CI](https://github.com/AlexMakesC0de/shard-motion-design-studio/actions/workflows/ci.yml/badge.svg)](https://github.com/AlexMakesC0de/shard-motion-design-studio/actions/workflows/ci.yml)
 [![AlexMakesC0de/shard-motion-design-studio MCP server](https://glama.ai/mcp/servers/AlexMakesC0de/shard-motion-design-studio/badges/score.svg)](https://glama.ai/mcp/servers/AlexMakesC0de/shard-motion-design-studio)
@@ -15,11 +15,17 @@
 
 **English** · [简体中文](README.zh-CN.md) · [Español](README.es.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Português (Brasil)](README.pt-BR.md) · [Deutsch](README.de.md) <sub>(translations may lag behind English)</sub>
 
-[Website](https://alexmakesc0de.github.io/shard-motion-design-studio/) · [Try it free](#try-it-free) · [Trailer](#demo) · [A look around](#a-look-around) · [Feature status](#feature-status) · [Quick start](#quick-start) · [Set up with an agent](#set-it-up-with-an-ai-agent) · [Credits](#credits) · [The CLI](cli/README.md) · [The MCP server](mcp/README.md) · [The studio](web/README.md)
+[Website](https://alexmakesc0de.github.io/shard-motion-design-studio/) · [Try it free](#try-it-free) · [What costs money](#what-is-free-and-what-costs-money) · [Quick start](#quick-start) · [Feature status](#feature-status)
 
 </div>
 
-<p align="center"><a href="docs/images/product/trailer.mp4"><img src="docs/images/product/trailer.webp" alt="The Shard trailer: a painter in a meadow, a ninja, a blacksmith and a pilot each say part of one sentence, then the Shard logo and wordmark appear over the clouds as a jet flies at the camera" width="100%"></a><br><sub><b><a href="docs/images/product/trailer.mp4">Click to watch it with sound (19s)</a></b>. Made in Shard: four Seedance 2.5 shots, cut and titled in the studio's Edit step.</sub></p>
+<p align="center"><a href="https://alexmakesc0de.github.io/shard-motion-design-studio/#trailer"><img src="docs/images/product/trailer.webp" alt="The Shard trailer: a painter in a meadow, a ninja, a blacksmith and a pilot each say part of one sentence, then the Shard logo and wordmark appear over the clouds as a jet flies at the camera" width="100%"></a><br><sub><b><a href="https://alexmakesc0de.github.io/shard-motion-design-studio/#trailer">Watch it with sound (19 seconds)</a></b>. Made in Shard from four Seedance 2.5 shots. The four takes in the cut cost $4.48, or $6.72 with the drafts that were left out.</sub></p>
+
+Shard is a web studio, a command line tool and an MCP server that share the same films, Library and spending limits. You plan a film shot by shot, generate it and cut it yourself, or you ask Claude Code or Codex to do it.
+
+Shard sends generation jobs to [kie.ai](https://kie.ai), where one API key reaches Seedance, Kling, Veo, Wan, MiniMax, GPT Image, Nano Banana, ElevenLabs, Suno and others. Shard is free. Generating needs a kie.ai account with credit, and you pay kie for what you make.
+
+It is developed on macOS. On Windows the free skill below has been run and the studio opens, but generating is untested. Linux is untested.
 
 ## Try it free
 
@@ -37,24 +43,9 @@ The agent reads the project, writes the scenes, shows you a picture of each one,
 
 <p align="center"><img src="docs/images/product/launch-video.webp" alt="A launch video for Shard made with the skill: two lines of text, the studio's Video page, what the trailer cost, the words Plan it, Price it, Film it, and the Shard logo" width="100%"><br><sub>Shard's own launch video, made with this skill from six scenes. It cost nothing.</sub></p>
 
-The first run downloads the renderer, which takes a few minutes and about 700 MB. The renderer uses [Remotion](https://www.remotion.dev/docs/license), which is free for individuals and companies of up to three people. The skill has been run on Windows.
+The first run downloads the renderer, which takes a few minutes and about 700 MB. The renderer uses [Remotion](https://www.remotion.dev/docs/license), which is free for individuals and companies of up to three people.
 
 To make films with AI video models as well, set up [the whole studio](#quick-start).
-
----
-
-## What it is
-
-Shard is an open-source motion-design studio that runs on your computer. Plan a film shot by shot, generate it and finish it, from the web studio, the terminal, or by asking Claude Code or Codex. It sends generation jobs to [kie.ai](https://kie.ai), one API key for many video, image and audio models (Seedance, Kling, Veo, Wan, MiniMax, GPT Image, Nano Banana, ElevenLabs, Suno and more). You bring the key and pay kie for what you generate; Shard itself is free.
-
-It is for people who want to make short films, ads and social clips with AI models without losing track of the plan, the characters or the bill:
-
-- **Direct a film, not a prompt.** Agree a brief, plan the shots with real camera terms, make a storyboard of stills, film each shot, review the takes and cut the result.
-- **Keep people consistent.** Save characters, products and places in a Library, and build character sheets so the same face comes back in every shot.
-- **Know the cost first.** Every paid job is priced before it is sent and checked against your daily and per-job limits.
-- **Work where you like.** The same tools are in the web studio, the `kie` command line and an MCP server for coding agents.
-
-Shard started as a fork of [Chase's motion-design skill](https://github.com/cth9191/motion-design), whose ten styles live on here as the Ad templates. See [Credits](#credits).
 
 ## A look around
 
@@ -62,73 +53,43 @@ Shard started as a fork of [Chase's motion-design skill](https://github.com/cth9
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/images/product/video.jpg" alt="Video: add a look and references, see the price, generate"><br><b>Video.</b> Pick a look, add references from your Library, see the price before you generate.</td>
-    <td width="50%"><img src="docs/images/product/looks.jpg" alt="Looks: 17 styles with camera, pacing and sound"><br><b>Looks.</b> 17 styles that set camera, colour, pacing and sound, on any model.</td>
-  </tr>
-  <tr>
-    <td><img src="docs/images/product/openjutsu.jpg" alt="Openjutsu: swap a character into a clip"><br><b>Openjutsu</b> (beta). Swap a person, outfit, object or background into a clip, from your own Motion Library.</td>
-    <td><img src="docs/images/product/ai-influencers.jpg" alt="AI Influencers: build a face, then a character sheet"><br><b>AI Influencers.</b> Build a face from a few choices, then a character sheet that keeps them the same everywhere.</td>
-  </tr>
-  <tr>
-    <td><img src="docs/images/product/image.jpg" alt="Image: conversations of image takes"><br><b>Image.</b> Pictures grouped into conversations, on GPT Image, Nano Banana and more.</td>
-    <td><img src="docs/images/product/mcp.jpg" alt="MCP: generate from Claude Code, Codex or Claude Desktop"><br><b>MCP.</b> The same tools in Claude Code and Codex, registered by the installer, and in Claude Desktop with a pasted config.</td>
+    <td width="50%"><img src="docs/images/product/video.jpg" alt="Video: add a look and references, see the price, generate"><br><b>Video.</b> Pick a look, add references from your Library, and see the price before you generate.</td>
+    <td width="50%"><img src="docs/images/product/ai-influencers.jpg" alt="AI Influencers: build a face, then a character sheet"><br><b>AI Influencers.</b> Build a face from a few choices, then a character sheet that keeps the same person in every shot.</td>
   </tr>
 </table>
 
-## What's inside
+- **Films.** Write a brief, plan the shots, make a storyboard of stills, film each shot, review the takes and cut the result.
+- **Library.** Save characters, products and places, and reuse them in any shot.
+- **Openjutsu** (beta). Swap a person, outfit, object or background into a clip.
+- **Skills.** Keep your favourite agent skills in one place and use them as slash commands, as MCP prompts or in the studio.
+- **Graphics.** Titles, logos and numbers are drawn in code with Remotion, so they come out exactly as written.
 
-| Part | What it does |
-|---|---|
-| **Studio** (`web/`) | A local web app: the Studio page, where an AI you connect (your ChatGPT subscription or an API key) plans a take and fills the prompt bar while you press Generate, Image and Video pages, films planned scene by scene, **Openjutsu** (beta: swap a person, outfit, object or background into any clip), **AI Influencers** with three-panel character sheets, a Library of characters, products and places, Looks, your skills, spend and settings. |
-| **`kie` CLI** (`cli/`) | Generates video, images and audio through [kie.ai](https://kie.ai) (WaveSpeed is an optional second route for some models), prices every job first, and keeps a record of each one. |
-| **MCP server** (`mcp/`) | Gives Claude Code and Codex (and Claude Desktop, with a pasted config) the same tools as the studio, so you can make films by asking. |
-| **Render and finish** (`render/`, `cli/`) | Draws exact graphics in code (titles, logos, numbers) with Remotion, and finishes films with ffmpeg: music, captions, loudness, other aspect ratios. |
-| **Skill library** (`skills/`) | Your favourite agent skills, each usable as a `/slash-command`, as an MCP prompt and in the studio. `motion-design` holds the Ad templates and the film-making guides. `launch-video` makes a launch video for free. |
+There are 17 Looks. Each one sets the camera, light, colour, pacing and sound for a shot, on any video model.
 
-**Spending is guarded everywhere.** Every paid job is priced before it is sent and checked against a daily cap and an optional per-job limit, whether it comes from the studio, the CLI or an agent. Looking things up, planning and pricing are free.
+<p align="center">
+  <img src="docs/images/looks/fashion-editorial.jpg" alt="Fashion editorial look" width="24%">
+  <img src="docs/images/looks/claymation.jpg" alt="Claymation look" width="24%">
+  <img src="docs/images/looks/golden-hour-drama.jpg" alt="Golden hour drama look" width="24%">
+  <img src="docs/images/looks/anime-cel.jpg" alt="Anime cel look" width="24%">
+</p>
 
-### Using Shard for free
+[See all 17 previews](docs/images/looks). Shard also includes ten Ad templates from Chase's original skill, which have [their own terms](#licence).
 
-Only images, videos and ElevenLabs voice samples made through kie cost money, and each of those buttons shows its price. Everything else runs on your computer for free:
+## What is free and what costs money
 
-- **Planning:** briefs, shot plans, the checker, scene prompts and price quotes.
-- **The Studio's AI:** your ChatGPT subscription through Codex, or a free model on your computer through Ollama or LM Studio. (An API key bills that provider for each message.)
-- **Character sheets:** the Library's sheet maker writes a ChatGPT prompt; make the image there and drop it back in.
-- **Character voices:** your own recording, or [VoiceStudio](https://github.com/debpalash/VoiceStudio), a free voice app you run on your own computer. In a character's Voice panel, the free tabs come first.
-- **Finishing:** joining shots, music, captions, loudness, other aspect ratios and code-drawn graphics (ffmpeg and Remotion).
+Images, videos, music and ElevenLabs voices are made by paid models through kie. Shard prices each job before sending it and checks it against your daily cap and your optional limit per job. This applies in the studio, on the command line and when an agent asks.
 
-## Feature status
+These parts cost nothing:
 
-| Status | Features |
-|---|---|
-| **Ready** | Studio (Image, Video, films scene by scene, Library, Looks, Skills, spend), AI Influencers and character sheets, the `kie` CLI, spending limits, the MCP server for Claude Code and Codex, the skill library, 17 Looks, Remotion graphics templates, the free launch video skill |
-| **Experimental** | Openjutsu (beta character swap), ffmpeg finishing (built and unit-tested, not yet verified on a full film), WaveSpeed routes, Claude Desktop (manual config), Linux and Windows (the launch video skill has been run on Windows, the rest is untested) |
-| **Planned** | ffmpeg check at startup, Silent and Loop switches, take comparison and Retry, Next beat and Coverage in Scenes, self-hosted Openjutsu |
-
-Prices come from each provider's page on the date in `cli/models.json` and can go stale; the CLI warns when they are old. [ROADMAP.md](ROADMAP.md) has the details.
-
-## Demo
-
-The trailer at the top was made in Shard from one sentence split across four people: a painter, a ninja, a blacksmith and a pilot. Each shot is a Seedance 2.5 draft at 480p, written from text alone with no reference pictures except a still for the painter. The cut, the trims and the Shard title were done in the studio's Edit step, which renders the title with the logo template and joins the clips with ffmpeg on your own computer.
-
-What it cost, as Shard recorded it: $4.48 for the four takes in the cut, and $6.72 with the drafts that didn't make it. The [video file](docs/images/product/trailer.mp4) is the exported cut as it came out of Shard.
-
-The walkthrough under [A look around](#a-look-around) is the studio itself, recorded with no generations in it and nothing spent.
-
-You can walk through most of the workflow without spending anything:
-
-```bash
-kie looks                                        # the 17 Looks
-kie plan --menu                                  # every shot size, lens, move and light the planner knows
-kie preflight --model seedance-2-5 --duration 10 # what a 10-second shot would cost, without generating
-kie video --run try --model seedance-2-5 --duration 5 --look neo-noir --prompt-file idea.txt --dry-run   # the prompt with the Look's words; sends nothing
-```
-
-In the studio, planning a film (brief, shot plan, checker) is free, and every Generate button shows its price before anything is sent.
+- **Planning.** Briefs, shot plans, the checker, scene prompts and price quotes.
+- **The studio's planning AI.** Use your ChatGPT subscription through Codex, or a model on your computer through Ollama or LM Studio. With an API key instead, that provider bills you for each message.
+- **Character sheets.** The Library writes a ChatGPT prompt. You make the image there and drop it back in.
+- **Character voices.** Use your own recording, or [VoiceStudio](https://github.com/debpalash/VoiceStudio), a free voice app that runs on your computer.
+- **Finishing.** Joining shots, music mixing, captions, loudness, other aspect ratios and code-drawn graphics, with ffmpeg and Remotion.
 
 ## Quick start
 
-You need **Node 22+** and a **kie.ai API key**. ffmpeg is needed only for finishing, and Python 3.10+ only to check the Ad templates. [docs/setup.md](docs/setup.md) explains each step and has a troubleshooting table.
+You need **Node 22 or newer**. A **kie.ai API key** is needed only to generate, and ffmpeg only to finish films. The commands are for macOS. [docs/setup.md](docs/setup.md) explains each step and has a troubleshooting table.
 
 1. **Get the code and install the tools.** The installer puts `kie` on your PATH, links the skills into Claude Code, Codex and Kimi when they are installed, and registers the MCP server.
 
@@ -138,7 +99,14 @@ You need **Node 22+** and a **kie.ai API key**. ffmpeg is needed only for finish
    node install.mjs            # --dry-run shows what it would change first
    ```
 
-2. **Add your kie.ai key**, readable only by you, then check the setup. `kie doctor` makes one free balance request and generates nothing.
+2. **Open the studio.** It runs on http://127.0.0.1:4317 and only answers your own machine. You can look around and plan a film without a key.
+
+   ```bash
+   npm --prefix web install
+   npm run studio
+   ```
+
+3. **Add your kie.ai key** when you want to generate, then check it. `kie doctor` makes one free balance request and generates nothing.
 
    ```bash
    mkdir -p ~/.config/kie
@@ -146,24 +114,20 @@ You need **Node 22+** and a **kie.ai API key**. ffmpeg is needed only for finish
    kie doctor
    ```
 
-3. **Set a budget.** For example, at most $25 a day and $2 per job:
+4. **Set a budget.** For example, at most $25 a day and $2 per job:
 
    ```bash
    kie limits --daily 25 --per-job 2
    ```
 
-4. **Open the studio.** It runs on http://127.0.0.1:4317 and only answers your own machine.
-
-   ```bash
-   npm --prefix web install
-   npm run studio
-   ```
-
 5. **Or ask an agent.** Restart Claude Code or Codex and try: *"Plan a 15-second product film for my app, show me the price, and don't generate anything yet."* The MCP page in the studio has the exact setup command for each app.
 
-## Set it up with an AI agent
+Your films, takes and spend records stay in `runs/`, and saved references in `library/`. Git ignores both. The [command line guide](cli/README.md#examples) has examples you can run without spending anything.
 
-Paste this into Claude Code, Codex or another coding agent with terminal access. It installs everything, checks it and opens the studio, and it is told not to spend anything.
+<details>
+<summary><b>Let your coding agent set it up</b></summary>
+
+Paste this into Claude Code, Codex or another coding agent with terminal access. It is told to ask before installing and not to spend anything.
 
 ```text
 Set up Shard, the motion-design studio at https://github.com/AlexMakesC0de/shard-motion-design-studio, on this computer.
@@ -182,55 +146,17 @@ Set up Shard, the motion-design studio at https://github.com/AlexMakesC0de/shard
 Do not generate any image, video or audio, and do not spend money at any step. Finish with a short summary of what was installed and what I can try first.
 ```
 
-## Make something from the terminal
+</details>
 
-```bash
-kie looks                                          # the 17 Looks
-kie presets                                        # the ten Ad templates
-kie preflight --model seedance-2-5 --duration 10   # what a job would cost, without spending
-kie video    --run launch --preset kinetic-typography --duration 10
-kie render   --run launch --template logo-reveal --props brand.json
-kie assemble --run launch --shot out.mp4 --shot logo-reveal.mp4 --transition fade:0.5
-kie variants --run launch --video film.mp4 --ratios 9:16,1:1
-```
+## Feature status
 
-`kie render` needs Remotion, installed once with `npm --prefix render install`. `kie assemble`, `kie caption` and `kie variants` need ffmpeg.
+| Status | Features |
+|---|---|
+| **Ready** | Studio (Image, Video, films scene by scene, Library, Looks, Skills, spend), AI Influencers and character sheets, the `kie` command line, spending limits, the MCP server for Claude Code and Codex, the skill library, 17 Looks, Remotion graphics templates, the free launch video skill |
+| **Experimental** | Openjutsu (beta), WaveSpeed routes, Claude Desktop (you paste the config yourself), Linux and Windows. Joining shots and adding a title worked on the trailer. Captions, loudness and other aspect ratios pass their tests but have not been tried on a full film. |
+| **Planned** | ffmpeg check at startup, Silent and Loop switches, take comparison and Retry, Next beat and Coverage in Scenes, self-hosted Openjutsu |
 
-Generated video is photographic: it invents plausible pixels. Anything that has to be exactly right, like a headline, a logo or a price, is better drawn by `kie render` and laid over the film. [graphic-motion.md](skills/motion-design/references/graphic-motion.md) explains when to use which.
-
-Your films, takes and spend records stay in `runs/`, and saved references in `library/`. Both are ignored by git.
-
-## The Looks
-
-A Look sets the camera, light, colour, pacing and sound for a shot in one pick, on any video model. Shard ships 17, listed by `kie looks`, in the studio's Looks page and through MCP. The previews below were made for Shard.
-
-<table>
-  <tr>
-    <td width="16%" valign="top"><img src="docs/images/looks/golden-hour-drama.jpg" alt="Golden hour drama look preview" width="160"><br><sub>Golden hour drama</sub></td>
-    <td width="16%" valign="top"><img src="docs/images/looks/neo-noir.jpg" alt="Neo-noir night look preview" width="160"><br><sub>Neo-noir night</sub></td>
-    <td width="16%" valign="top"><img src="docs/images/looks/epic-scale.jpg" alt="Epic scale look preview" width="160"><br><sub>Epic scale</sub></td>
-    <td width="16%" valign="top"><img src="docs/images/looks/studio-hero.jpg" alt="Studio hero look preview" width="160"><br><sub>Studio hero</sub></td>
-    <td width="16%" valign="top"><img src="docs/images/looks/clean-tech.jpg" alt="Clean tech look preview" width="160"><br><sub>Clean tech</sub></td>
-    <td width="16%" valign="top"><img src="docs/images/looks/appetite-macro.jpg" alt="Appetite macro look preview" width="160"><br><sub>Appetite macro</sub></td>
-  </tr>
-  <tr>
-    <td width="16%" valign="top"><img src="docs/images/looks/hyper-promo.jpg" alt="Hyper promo look preview" width="160"><br><sub>Hyper promo</sub></td>
-    <td width="16%" valign="top"><img src="docs/images/looks/phone-selfie.jpg" alt="Phone selfie look preview" width="160"><br><sub>Phone selfie</sub></td>
-    <td width="16%" valign="top"><img src="docs/images/looks/sunny-lifestyle.jpg" alt="Sunny lifestyle look preview" width="160"><br><sub>Sunny lifestyle</sub></td>
-    <td width="16%" valign="top"><img src="docs/images/looks/verite.jpg" alt="Vérité look preview" width="160"><br><sub>Vérité</sub></td>
-    <td width="16%" valign="top"><img src="docs/images/looks/fashion-editorial.jpg" alt="Fashion editorial look preview" width="160"><br><sub>Fashion editorial</sub></td>
-    <td width="16%" valign="top"><img src="docs/images/looks/intimate-portrait.jpg" alt="Intimate portrait look preview" width="160"><br><sub>Intimate portrait</sub></td>
-  </tr>
-  <tr>
-    <td width="16%" valign="top"><img src="docs/images/looks/claymation.jpg" alt="Claymation look preview" width="160"><br><sub>Claymation</sub></td>
-    <td width="16%" valign="top"><img src="docs/images/looks/anime-cel.jpg" alt="Anime cel look preview" width="160"><br><sub>Anime cel</sub></td>
-    <td width="16%" valign="top"><img src="docs/images/looks/soft-3d-toon.jpg" alt="Soft 3D toon look preview" width="160"><br><sub>Soft 3D toon</sub></td>
-    <td width="16%" valign="top"><img src="docs/images/looks/vintage-16mm.jpg" alt="Vintage 16mm look preview" width="160"><br><sub>Vintage 16mm</sub></td>
-    <td width="16%" valign="top"><img src="docs/images/looks/retro-camcorder.jpg" alt="Retro camcorder look preview" width="160"><br><sub>Retro camcorder</sub></td>
-  </tr>
-</table>
-
-Shard also keeps the ten **Ad templates** from Chase's original skill (`kie presets`): full source prompts with adaptation guides, for example a glass UI launch or an exploded product. They are his work and are not under the MIT licence; see [Licence](#licence).
+Prices come from each provider's page on the date in `cli/models.json` and can go out of date. The command line warns you when they are old. [ROADMAP.md](ROADMAP.md) has the details, and [CONTRIBUTING.md](CONTRIBUTING.md) explains how to help.
 
 ## Credits
 
@@ -248,12 +174,3 @@ Shard's own code and docs are under the [MIT licence](LICENSE): the studio, the 
 The Ad templates and the other files from Chase's repo are **not** covered by the MIT licence. His repo has no licence, so they are his, included here with credit until he grants permission or they are replaced. [ATTRIBUTION.md](ATTRIBUTION.md) lists them. If you redistribute Shard, leave them out or ask him first.
 
 `kie render` uses [Remotion](https://www.remotion.dev), which you install separately and which has its own licence. It is free for individuals and for companies of up to three people. Larger companies need a [paid Remotion licence](https://www.remotion.dev/docs/license).
-
-## Tests
-
-```bash
-npm test             # CLI
-npm run test:mcp     # MCP server
-npm run test:web     # studio
-npm run validate     # the Ad templates: source hashes, templates and gallery
-```

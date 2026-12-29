@@ -122,7 +122,9 @@ if (!argv.has("--no-mcp")) {
     if (DRY) {
       log("  would run npm install in mcp/");
     } else {
-      const r = spawnSync("npm", ["install", "--prefix", join(ROOT, "mcp")], { stdio: "inherit" });
+      // npm is a .cmd file on Windows, which only starts through a shell.
+      const win = process.platform === "win32";
+      const r = spawnSync(win ? "npm install" : "npm", win ? [] : ["install"], { cwd: join(ROOT, "mcp"), stdio: "inherit", shell: win });
       log(r.status === 0 ? "  installed mcp/ dependencies" : "  FAIL     npm install in mcp/; run it by hand: npm --prefix mcp install");
     }
   }

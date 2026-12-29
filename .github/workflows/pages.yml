@@ -9,6 +9,7 @@ on:
       - "site/**"
       - "web/public/brand/**"
       - "docs/images/looks/**"
+      - "docs/images/product/trailer*"
       - ".github/workflows/pages.yml"
   workflow_dispatch:
 
@@ -31,9 +32,10 @@ jobs:
       - uses: actions/checkout@v7
       - name: Assemble the site
         run: |
-          mkdir -p _site/assets/brand _site/assets/looks
+          mkdir -p _site/assets/brand _site/assets/looks _site/assets/product
           cp site/index.html _site/
           cp web/public/brand/shard-icon.svg web/public/brand/shard-mark.svg _site/assets/brand/
+          cp docs/images/product/trailer.mp4 docs/images/product/trailer-poster.jpg _site/assets/product/
           cp docs/images/looks/*.jpg _site/assets/looks/
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
