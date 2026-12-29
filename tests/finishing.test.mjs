@@ -354,7 +354,7 @@ describe("run: an AbortSignal stops the child and everything it started", () => 
   test("aborting kills the child and its descendants, and rejects", async () => {
     const ac = new AbortController();
     let grandchild;
-    const done = run("sh", ["-c", "sleep 30 & echo $! >&2; wait"], {
+    const done = run(process.execPath, ["-e", 'console.error(require("node:child_process").spawn(process.execPath, ["-e", "setTimeout(() => {}, 30000)"]).pid)'], {
       signal: ac.signal,
       onLine: (text) => {
         grandchild ??= Number(text.trim());
@@ -369,7 +369,7 @@ describe("run: an AbortSignal stops the child and everything it started", () => 
   test("a child that ignores the polite stop is killed after the grace period", async () => {
     const ac = new AbortController();
     let pid;
-    const done = run("sh", ["-c", 'trap "" TERM; echo $$ >&2; sleep 30'], {
+    const done = run(process.execPath, ["-e", 'process.on("SIGTERM", () => {}); setTimeout(() => {}, 30000); console.error(process.pid)'], {
       signal: ac.signal,
       killGraceMs: 100,
       onLine: (text) => {
@@ -383,16 +383,16 @@ describe("run: an AbortSignal stops the child and everything it started", () => 
 
   test("a signal that is already aborted starts nothing", async () => {
     const marker = join(mkdtempSync(join(tmpdir(), "kie-run-")), "ran");
-    await assert.rejects(run("sh", ["-c", 'touch "$1"', "sh", marker], { signal: AbortSignal.abort() }), /stopped/);
+    await assert.rejects(run(process.execPath, ["-e", 'require("node:fs").writeFileSync(process.argv[1], "")', marker], { signal: AbortSignal.abort() }), /stopped/);
     assert.equal(existsSync(marker), false);
   });
 
   test("without an abort, a signal changes nothing; without a signal, nothing changes at all", async () => {
     const ac = new AbortController();
     for (const opts of [{ signal: ac.signal }, {}]) {
-      const ok = await run("sh", ["-c", "echo out; echo err >&2"], opts);
+      const ok = await run(process.execPath, ["-e", 'console.log("out"); console.error("err")'], opts);
       assert.deepEqual([ok.stdout, ok.stderr], ["out\n", "err\n"]);
-      await assert.rejects(run("sh", ["-c", "echo boom >&2; exit 3"], opts), { code: EXIT.PROVIDER, message: /sh exited 3:\nboom/ });
+      await assert.rejects(run(process.execPath, ["-e", 'console.error("boom"); process.exitCode = 3'], opts), { code: EXIT.PROVIDER, message: / exited 3:\nboom/ });
     }
   });
 });
