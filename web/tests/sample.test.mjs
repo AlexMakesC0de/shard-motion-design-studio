@@ -2,6 +2,7 @@ import { RUNS, KEY, deps, req, tmp } from "./helpers.mjs";
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, mkdirSync, writeFileSync } from "node:fs";
+import { spawnSync } from "node:child_process";
 import { join } from "node:path";
 
 const { createApp } = await import("../server/app.mjs");
@@ -40,4 +41,19 @@ test("the sample film is four finished, starred shots that cost nothing, beside 
 test("asking again opens the same copy", async () => {
   assert.deepEqual((await add()).json, { film: "sample-film-2", added: false });
   assert.equal(existsSync(join(RUNS, "sample-film-3")), false);
+});
+
+test("the sample's videos are in the repository, and an unreadable copy does not block a new one", async () => {
+  const tracked = spawnSync("git", ["ls-files", "docs/samples/first-film"], { cwd: join(import.meta.dirname, "..", ".."), encoding: "utf8" }).stdout;
+  if (tracked) assert.equal(tracked.match(/\.mp4$/gm)?.length, 4);
+  writeFileSync(join(RUNS, "sample-film-2", "scenes.json"), "{");
+  assert.deepEqual((await add()).json, { film: "sample-film-3", added: true });
+});
+
+test("a new film cannot take the name of a page's own folder", async () => {
+  for (const slug of ["create", "looks"]) {
+    const r = await req(port, `/api/films/${slug}/idea`, { method: "PUT", body: { idea: { text: "Looks" }, create: true } });
+    assert.equal(r.status, 409, r.text);
+    assert.equal(r.json.error.exists, true);
+  }
 });

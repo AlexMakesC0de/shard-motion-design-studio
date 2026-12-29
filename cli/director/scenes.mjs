@@ -2,7 +2,7 @@
 // One scene is one Seedance 2.5 reference-to-video generation.
 import { mkdirSync, rmSync } from "node:fs";
 import { readFilmJson, withFilmLock, writeFilmJson } from "./files.mjs";
-import { RUNS_DIR, runDir } from "../lib/run.mjs";
+import { SIDE_RUNS, RUNS_DIR, runDir } from "../lib/run.mjs";
 import { unknown, usage } from "../lib/errors.mjs";
 import { MAX_REFS, attachLibraryMentions, emptyCards } from "./mentions.mjs";
 import { RATIOS, DURATION } from "./scene-shape.mjs";
@@ -167,7 +167,7 @@ function cleanIdea(idea) {
   const ratio = idea.ratio ?? null;
   if (ratio !== null && !RATIOS.includes(ratio)) throw bad("ratio", `ratio must be one of ${RATIOS.join(", ")}.`);
   const lengthS = idea.lengthS ?? null;
-  if (lengthS !== null && (!Number.isInteger(lengthS) || lengthS < 1 || lengthS > 600)) throw bad("lengthS", "lengthS is whole seconds, 1 to 600.");
+  if (lengthS !== null && (!Number.isInteger(lengthS) || lengthS < 1 || lengthS > MAX_FILM_S)) throw bad("lengthS", `lengthS is whole seconds, 1 to ${MAX_FILM_S}.`);
   if (idea.look) findLook(idea.look);
   return { text: t, ratio, lengthS, ...(idea.look ? { look: idea.look } : {}) };
 }
@@ -176,13 +176,16 @@ function cleanIdea(idea) {
 const newScene = (entry, idea) => withFilmLook(attachLibraryMentions(clean({ title: entry.title, durationS: entry.durationS, ratio: idea.ratio ?? "16:9", refs: entry.refs, cards: entry.cards && { ...emptyCards(), ...entry.cards } })), idea);
 
 export const MAX_PLANNED_SHOTS = 24;
+const MAX_FILM_S = 600;
 
 /** A whole film as saveIdea would write it, checked but not written: Studio's chat proposes one, the user makes it. */
 export function planFilm(input, shots) {
   if (!shots.length || shots.length > MAX_PLANNED_SHOTS) throw bad("shots", `Plan 1 to ${MAX_PLANNED_SHOTS} shots.`);
   const idea = cleanIdea(input);
   const scenes = shots.map((s) => newScene(s, idea));
-  return { idea: { ...idea, lengthS: scenes.reduce((n, s) => n + s.durationS, 0) }, scenes };
+  const lengthS = scenes.reduce((n, s) => n + s.durationS, 0);
+  if (lengthS > MAX_FILM_S) throw bad("shots", `A film is at most ${MAX_FILM_S} seconds; these shots add up to ${lengthS}.`);
+  return { idea: { ...idea, lengthS }, scenes };
 }
 
 /**
@@ -190,18 +193,20 @@ export function planFilm(input, shots) {
  * or re-times that scene (the length only when it has no stages), one without
  * adds a scene at the idea's ratio, with the cards and refs it carries. Scenes not listed are left alone.
  * An idea sent without `look` keeps the one it has; `look: null` takes it off.
- * With `create`, runs/<film> must not exist yet (refused with `exists: true`).
+ * With `create`, runs/<film> must not exist yet or be a page's own workspace (refused with `exists: true`).
  */
 export function saveIdea(film, input, { scenes = null, create = false } = {}) {
   const idea = cleanIdea(input);
   if (scenes !== null && !Array.isArray(scenes)) throw bad("scenes", "scenes must be a list of { id?, title, durationS }.");
   if (create) {
+    const taken = () => usage(`runs/${film} already exists; a new film needs a name of its own.`, { exists: true });
+    if (SIDE_RUNS.has(film)) throw taken();
     const dir = runDir(film, { create: false });
     mkdirSync(RUNS_DIR, { recursive: true });
     try {
       mkdirSync(dir); // not recursive: fails if anything is already at runs/<film>
     } catch (err) {
-      if (err.code === "EEXIST") throw usage(`runs/${film} already exists; a new film needs a name of its own.`, { exists: true });
+      if (err.code === "EEXIST") throw taken();
       throw err;
     }
   }

@@ -49,7 +49,7 @@ export function registerScenes(router, { catalog, deps = {}, follower, maxUpload
   /** The idea and, optionally, a scene list (titles and lengths). With create, Home starts a film: 409 when the name is taken. */
   router.put("/api/films/:slug/idea", ({ params, body = {} }) => {
     const slug = slugOf(params);
-    if (slug === SCRATCH_RUN) throw f.invalid("slug", "Create's scratch scenes have no idea; save a scene into a film first.");
+    if (slug === SCRATCH_RUN && body.create !== true) throw f.invalid("slug", "Create's scratch scenes have no idea; save a scene into a film first.");
     let data;
     try {
       data = saveIdea(slug, body.idea, { scenes: body.scenes ?? null, create: body.create === true });

@@ -358,6 +358,14 @@ describe("Explore", () => {
     await waitFor(() => expect(window.location.hash).toBe("#/films/night-courier-2/idea"));
     expect(JSON.parse(String((calls(f, "/api/films/night-courier-2/idea", "PUT")[0][1] as RequestInit).body))).toEqual({ idea: plan.idea, scenes: plan.shots, create: true });
     expect(posts(f, "/api/generate")).toHaveLength(0);
+    // Back in the conversation, the same plan opens the film it made.
+    cleanup();
+    page({
+      entries: [toolLine({ id: "t-film", name: "propose_film", state: "done", result: "Showed the plan", filmPlan: plan })],
+      more: { "/api/films": () => [{ run: "night-courier-2" }] },
+    });
+    expect(await screen.findByRole("link", { name: "Open the film" })).toHaveAttribute("href", "#/films/night-courier-2/idea");
+    localStorage.removeItem("shard.explore.madeFilm.t-film");
   });
 
   test("Film with an AI asks it for a plan, telling it the shape and length", async () => {

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Install the skill into every agent host that can read it, plus put `kie` on
-// PATH (a small kie.cmd on Windows). Links, not copies: editing the skill here must change what every
+// PATH (two small launchers on Windows). Links, not copies: editing the skill here must change what every
 // agent sees, or the three hosts drift and you debug a stale copy.
 //
 //   node install.mjs            # install everywhere detected
@@ -15,6 +15,7 @@ import { fileURLToPath } from "node:url";
 import { spawnSync } from "node:child_process";
 import { serverCommand, applyClaude, applyCodex, claudeConfigs } from "./mcp/register.mjs";
 import { linkFolder, listSkills } from "./cli/core/skills.mjs";
+import { kieLaunchers } from "./cli/lib/launchers.mjs";
 
 const ROOT = dirname(fileURLToPath(import.meta.url));
 const CLI_SRC = join(ROOT, "cli", "kie.mjs");
@@ -68,22 +69,23 @@ function linkInto(dir, name, target, hostName, link = symlinkSync) {
   log(`  linked   ${hostName}: ${dest}`);
 }
 
-/** Windows runs a .cmd file by name, where a link to a .mjs file would only open it. */
-function writeKieCmd(dir) {
-  const dest = join(dir, "kie.cmd");
-  const text = `@rem Shard\r\n@node "${CLI_SRC}" %*\r\n`;
-  const now = existsSync(dest) ? readFileSync(dest, "utf8") : null;
-  if (now !== null && !now.startsWith("@rem Shard")) {
-    if (!UNINSTALL) log(`  SKIP     ${dest} exists and is not Shard's; move it aside first.`);
-    return;
+/** Windows starts these by name, where a link to a .mjs file would only open it. */
+function writeLaunchers(dir) {
+  for (const { name, mark, text } of kieLaunchers(dir, CLI_SRC)) {
+    const dest = join(dir, name);
+    const now = existsSync(dest) ? readFileSync(dest, "utf8") : null;
+    if (now !== null && !now.startsWith(mark)) {
+      if (!UNINSTALL) log(`  SKIP     ${dest} exists and is not Shard's; move it aside first.`);
+      continue;
+    }
+    if (UNINSTALL ? now === null : now === text) {
+      if (!UNINSTALL) log(`  ok       ${name}: already installed`);
+      continue;
+    }
+    if (!DRY) UNINSTALL ? unlinkSync(dest) : writeFileSync(dest, text);
+    changed += 1;
+    log(UNINSTALL ? `  removed  ${dest}` : `  wrote    kie: ${dest}`);
   }
-  if (UNINSTALL ? now === null : now === text) {
-    if (!UNINSTALL) log("  ok       kie: already installed");
-    return;
-  }
-  if (!DRY) UNINSTALL ? unlinkSync(dest) : writeFileSync(dest, text);
-  changed += 1;
-  log(UNINSTALL ? `  removed  ${dest}` : `  wrote    kie: ${dest}`);
 }
 
 log(`${UNINSTALL ? "Uninstalling" : "Installing"} Shard${DRY ? " (dry run)" : ""}\n`);
@@ -114,7 +116,7 @@ if (!existsSync(binDir) && !UNINSTALL) {
   if (!DRY) mkdirSync(binDir, { recursive: true });
   log(`  created  ${binDir}`);
 }
-if (WINDOWS) writeKieCmd(binDir);
+if (WINDOWS) writeLaunchers(binDir);
 else linkInto(binDir, "kie", CLI_SRC, "kie");
 
 if (!UNINSTALL) {

@@ -27,7 +27,7 @@ Shard는 웹 스튜디오, 명령줄 도구, MCP 서버로 이루어져 있고, 
 
 Shard는 생성 작업을 [kie.ai](https://kie.ai)로 보냅니다. API 키 하나로 Seedance, Kling, Veo, Wan, MiniMax, GPT Image, Nano Banana, ElevenLabs, Suno 등을 쓸 수 있습니다. Shard는 무료입니다. 생성하려면 잔액이 있는 kie.ai 계정이 필요하고, 만든 만큼 kie에 비용을 냅니다.
 
-개발은 macOS에서 합니다. 모든 테스트는 Windows와 Linux에서도 실행되지만, 그곳에서 영화 한 편을 끝까지 만들었다는 소식은 아직 없습니다.
+개발은 macOS에서 합니다. 테스트는 Linux에서도 실행되고, Unix 도구나 파일 링크가 필요한 일부를 빼면 Windows에서도 실행됩니다. 하지만 그곳에서 영화 한 편을 끝까지 만들었다는 소식은 아직 없습니다.
 
 ## 무료로 써 보기
 

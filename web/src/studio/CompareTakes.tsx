@@ -4,6 +4,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Icon } from "../app/icons";
 import { isVideo } from "./format";
+import { keepTabInside } from "./keepTabInside";
 import "./compare.css";
 
 export interface ComparedTake {
@@ -25,17 +26,17 @@ export function CompareTakes({ takes, first, starred, onStar, onClose }: {
   const [sides, setSides] = useState(() => [first, (takes.find((t) => t.id !== first) ?? takes[0]).id]);
   const videos = useRef<(HTMLVideoElement | null)[]>([]);
   const closeRef = useRef<HTMLButtonElement>(null);
+  const panel = useRef<HTMLDivElement>(null);
   const onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
 
   useEffect(() => {
     const before = document.activeElement as HTMLElement | null;
     closeRef.current?.focus();
-    // Capture phase, and stopped here: Escape closes this and leaves the viewer under it open.
     const onKey = (e: KeyboardEvent) => {
+      keepTabInside(e, panel.current);
       if (e.key !== "Escape" || e.defaultPrevented) return;
       e.preventDefault();
-      e.stopImmediatePropagation();
       onCloseRef.current();
     };
     window.addEventListener("keydown", onKey, true);
@@ -56,7 +57,7 @@ export function CompareTakes({ takes, first, starred, onStar, onClose }: {
 
   return (
     <div className="viewer compare" role="dialog" aria-modal="true" aria-label="Compare two takes" onClick={(e) => e.target === e.currentTarget && onClose()}>
-      <div className="compare__panel">
+      <div className="compare__panel" ref={panel}>
         <header className="compare__head">
           <h2>Compare</h2>
           {shown.some((t) => isVideo(t.media)) && (

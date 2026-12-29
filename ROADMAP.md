@@ -25,7 +25,7 @@ These work, but have known limits or have not been checked end to end.
 - **Finishing with ffmpeg**: `kie assemble`, captions, loudness and `kie variants` (other aspect ratios) are built and unit-tested. Joining shots and adding a title worked on the trailer; the rest has not been tried on a complete film.
 - **WaveSpeed as a second provider**: used only for some routes (MiniMax H3, Seedance 2.0 and 2.5) and only when you have a WaveSpeed key.
 - **Prices**: read from the providers' pages on the date in `cli/models.json`. The CLI warns when the catalog is older than its `staleAfterDays`; check the provider's page before a large job.
-- **Platforms**: developed and used on macOS. CI runs every test on Linux and Windows too. Making a whole film on either has not been reported yet.
+- **Platforms**: developed and used on macOS. CI runs the tests on Linux and, apart from a few that need Unix tools or file links, on Windows too. Making a whole film on either has not been reported yet.
 - **Translated READMEs**: the six translations follow the English README, without its feature table and agent setup prompt. No native speaker has checked them.
 - **The Ad templates**: ten prompts from Chase's original skill. Their licence is unresolved; see [ATTRIBUTION.md](ATTRIBUTION.md).
 

@@ -27,7 +27,7 @@ Shard es un estudio web, una herramienta de línea de comandos y un servidor MCP
 
 Shard envía los trabajos a [kie.ai](https://kie.ai), donde una sola clave de API da acceso a Seedance, Kling, Veo, Wan, MiniMax, GPT Image, Nano Banana, ElevenLabs, Suno y otros. Shard es gratis. Para generar necesitas una cuenta de kie.ai con saldo, y pagas a kie por lo que haces.
 
-Se desarrolla en macOS. Todas las pruebas se ejecutan también en Windows y Linux, pero nadie ha contado todavía que haya hecho una película entera allí.
+Se desarrolla en macOS. Las pruebas se ejecutan también en Linux y, salvo algunas que necesitan herramientas de Unix o enlaces a archivos, en Windows, pero nadie ha contado todavía que haya hecho una película entera allí.
 
 ## Pruébalo gratis
 

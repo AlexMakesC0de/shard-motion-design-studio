@@ -9,9 +9,9 @@ The [Quick start](../README.md#quick-start) is the short version. This page expl
 - **ffmpeg**, only to finish films (music, captions, other aspect ratios). On macOS: `brew install ffmpeg`. On Windows: `winget install Gyan.FFmpeg`. On Ubuntu or Debian: `sudo apt install ffmpeg`. Open a new terminal afterwards. The studio says so on its first page when it cannot find ffmpeg.
 - **Python 3.10+**, only to run `npm run validate` on the Ad templates.
 
-Shard is developed on macOS. Every test also runs on Windows and Linux, but nobody has reported making a whole film there yet.
+Shard is developed on macOS. The tests also run on Linux and, apart from a few that need Unix tools or file links, on Windows, but nobody has reported making a whole film there yet.
 
-On Windows, run the commands on this page in PowerShell. Two things differ: the installer writes `kie.cmd` to `%USERPROFILE%\.local\bin` and tells you if that folder is not on your PATH, and you save the kie.ai key by pasting it in the studio under Settings instead of using `mkdir`, `printf` and `chmod`.
+On Windows, run the commands on this page in PowerShell. Two things differ: the installer writes `kie.cmd`, and `kie` for Git Bash, to `%USERPROFILE%\.local\bin` and tells you if that folder is not on your PATH, and you save the kie.ai key by pasting it in the studio under Settings instead of using `mkdir`, `printf` and `chmod`.
 
 Only want a launch video? The [launch video skill](../README.md#try-it-free) installs with one command and needs none of the steps below.
 

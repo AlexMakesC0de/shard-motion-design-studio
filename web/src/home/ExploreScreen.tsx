@@ -13,7 +13,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, typ
 import menu from "../../../cli/director/menu.json";
 import { RATIOS } from "../../../cli/director/scene-shape.mjs";
 import { api, ApiError } from "../api/client";
-import type { AssetSummary, ChatEntry, ChatSettingsView, FilmPlan, JobView, LookInfo, ModelInfo, Proposal } from "../api/types";
+import type { AssetSummary, ChatEntry, ChatSettingsView, FilmPlan, FilmSummary, JobView, LookInfo, ModelInfo, Proposal } from "../api/types";
 import { Icon } from "../app/icons";
 import { filmHref } from "../app/route";
 import { modelName, sortModels } from "../app/modelMeta";
@@ -34,7 +34,7 @@ import { CameraPopup, CameraScene, MOVE_IDS, tagOf } from "./CameraPopup";
 import { ColourPopup, bands, usePalettes } from "./ColourPopup";
 import { findMoveTags } from "../../../cli/director/picks.mjs";
 import { MentionLayer } from "./MentionLayer";
-import { clearWantsFilm, FILM_LENGTHS, makeFilm, wantsFilm } from "./makeFilm";
+import { clearWantsFilm, FILM_LENGTHS, madeFilm, makeFilm, rememberFilm, wantsFilm } from "./makeFilm";
 import { typicalSeconds, usd } from "../studio/format";
 import { addRef, fitToModel, getDraft, setDraft, type RefDraft, type VideoPicks } from "../studio/promptStore";
 import { TakeTile } from "../studio/TakeTile";
@@ -216,7 +216,16 @@ function RefFaces({ refs, assets }: { refs: RefDraft[]; assets: AssetSummary[] }
 }
 
 /** A whole film the AI planned: its shots and what they would cost, and the button that writes it. */
-function FilmPlanCard({ plan }: { plan: FilmPlan }) {
+function FilmPlanCard({ id, plan }: { id: string; plan: FilmPlan }) {
+  const [made, setMade] = useState<string | null>(null);
+  // The film made from this plan before, if it is still there.
+  useEffect(() => {
+    const film = madeFilm(id);
+    if (!film) return;
+    api<FilmSummary[]>("/api/films")
+      .then((films) => films.some((f) => f.run === film) && setMade(film))
+      .catch(() => {});
+  }, [id]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const n = plan.shots.length;
@@ -224,7 +233,9 @@ function FilmPlanCard({ plan }: { plan: FilmPlan }) {
     setBusy(true);
     setError(null);
     try {
-      window.location.hash = filmHref(await makeFilm(plan.idea, plan.shots, plan.name), "idea");
+      const film = await makeFilm(plan.idea, plan.shots, plan.name);
+      rememberFilm(id, film);
+      window.location.hash = filmHref(film, "idea");
     } catch (e) {
       setError(e instanceof ApiError ? e.message : String(e));
       setBusy(false);
@@ -250,9 +261,15 @@ function FilmPlanCard({ plan }: { plan: FilmPlan }) {
       </ol>
       {plan.problems.length > 0 && <p className="xthread__plan-problem">{plan.problems.join(" ")}</p>}
       <footer className="xfilm__foot">
-        <button type="button" className="button button--light" disabled={busy} onClick={() => void make()}>
-          {busy ? "Making the film…" : "Make this film"}
-        </button>
+        {made ? (
+          <a className="button button--light" href={filmHref(made, "idea")}>
+            Open the film
+          </a>
+        ) : (
+          <button type="button" className="button button--light" disabled={busy} onClick={() => void make()}>
+            {busy ? "Making the film…" : "Make this film"}
+          </button>
+        )}
         <span className="xfilm__note">
           Free. You choose which shots to generate
           {plan.draftsUsd != null && (
@@ -286,7 +303,7 @@ function ThreadEntry({ entry }: { entry: ChatEntry }) {
       if (entry.filmPlan) {
         return (
           <li>
-            <FilmPlanCard plan={entry.filmPlan} />
+            <FilmPlanCard id={entry.id} plan={entry.filmPlan} />
           </li>
         );
       }
@@ -1096,7 +1113,7 @@ export function ExploreScreen() {
           </div>
         </div>
       </section>
-      {open && <TakeViewer job={open} others={takes} kinds={vocab.kinds} now={now} onClose={() => setOpenId(null)} />}
+      {open && <TakeViewer job={open} others={takes} kinds={vocab.kinds} now={now} onReuse={retry} onClose={() => setOpenId(null)} />}
     </div>
   );
 }

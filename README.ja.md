@@ -27,7 +27,7 @@ Shard は、ウェブスタジオ、コマンドラインツール、MCP サー�
 
 Shard は生成ジョブを [kie.ai](https://kie.ai) に送ります。API キー 1 つで Seedance, Kling, Veo, Wan, MiniMax, GPT Image, Nano Banana, ElevenLabs, Suno などを使えます。Shard 自体は無料です。生成には残高のある kie.ai アカウントが必要で、作った分の料金を kie に支払います。
 
-開発は macOS で行っています。すべてのテストは Windows と Linux でも実行していますが、そこで作品を最後まで作ったという報告はまだありません。
+開発は macOS で行っています。テストは Linux でも実行し、Unix のツールやファイルリンクが必要な一部を除いて Windows でも実行していますが、これらの環境で作品を最後まで作ったという報告はまだありません。
 
 ## 無料で試す
 

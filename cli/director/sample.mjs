@@ -14,7 +14,13 @@ const jobOf = (shot) => `sample-${shot.file.replace(/\.mp4$/, "")}`;
 /** Adds the sample film and returns { film, added }. A sample already in runs/ is reused, and a film of yours is never written over. */
 export function addSampleFilm() {
   const { idea, madeAt, prompt, shots } = JSON.parse(readFileSync(join(SAMPLE_DIR, "film.json"), "utf8"));
-  const isSample = (film) => readScenes(film).scenes.some((s) => s.versions.some((v) => v.job === jobOf(shots[0])));
+  const isSample = (film) => {
+    try {
+      return readScenes(film).scenes.some((s) => s.versions.some((v) => v.job === jobOf(shots[0])));
+    } catch {
+      return false; // unreadable: leave it alone and use the next name
+    }
+  };
   let film = NAME;
   for (let n = 2; existsSync(runDir(film, { create: false })); n += 1) {
     if (isSample(film)) return { film, added: false };

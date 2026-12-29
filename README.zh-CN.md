@@ -27,7 +27,7 @@ Shard 包含网页工作室、命令行工具和 MCP 服务器，三者共用同
 
 Shard 把生成任务发送到 [kie.ai](https://kie.ai)，只需一个 API 密钥就能使用 Seedance, Kling, Veo, Wan, MiniMax, GPT Image, Nano Banana, ElevenLabs, Suno 等模型。Shard 本身免费。生成内容需要有余额的 kie.ai 账户，费用由你直接付给 kie。
 
-Shard 在 macOS 上开发。所有测试也会在 Windows 和 Linux 上运行，但目前还没有人反馈在这两个系统上做完过一整部影片。
+Shard 在 macOS 上开发。测试也会在 Linux 上运行；除少数需要 Unix 工具或文件链接的测试外，也会在 Windows 上运行。但目前还没有人反馈在这两个系统上做完过一整部影片。
 
 ## 免费试用
 

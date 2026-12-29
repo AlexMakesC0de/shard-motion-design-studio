@@ -6,7 +6,7 @@
 import { copyFileSync, existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import { homedir } from "node:os";
-import { join } from "node:path";
+import { delimiter, join } from "node:path";
 
 export const NAME = "motion-design";
 export const BEGIN = `# >>> ${NAME} >>>`;
@@ -84,7 +84,12 @@ export function runClaude(args, configDir = null) {
   const env = { ...process.env };
   if (configDir) env.CLAUDE_CONFIG_DIR = configDir;
   else delete env.CLAUDE_CONFIG_DIR;
-  const r = spawnSync("claude", args, { encoding: "utf8", env });
+  let r = spawnSync("claude", args, { encoding: "utf8", env });
+  if (r.error?.code === "ENOENT" && process.platform === "win32") {
+    // npm installs claude as a .cmd file, which only starts through a shell.
+    const cmd = (process.env.PATH ?? "").split(delimiter).filter(Boolean).map((d) => join(d, "claude.cmd")).find((f) => existsSync(f));
+    if (cmd) r = spawnSync([cmd, ...args].map((a) => `"${a}"`).join(" "), { encoding: "utf8", env, shell: true });
+  }
   if (r.error?.code === "ENOENT") return { missing: true };
   return { status: r.status, stdout: r.stdout ?? "" };
 }

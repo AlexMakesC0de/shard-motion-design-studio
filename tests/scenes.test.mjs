@@ -166,6 +166,7 @@ describe("ideas, Library names and copying a scene", () => {
     assert.deepEqual(saved.scenes[0].cards, s.cards);
     assert.deepEqual([saved.scenes[0].id, saved.scenes[0].versions], ["s1", []]);
     assert.throws(() => planFilm({ text: "Rain" }, []), /1 to 24 shots/);
+    assert.throws(() => planFilm({ text: "Rain" }, Array(21).fill({ title: "x", durationS: 30 })), /at most 600 seconds; these shots add up to 630/);
     assert.throws(() => planFilm({ text: "Rain" }, [{ title: "x", cards: { stages: [{ ...stages[0], seconds: 2 }] } }]), /4 to 30/);
   });
 
@@ -173,6 +174,7 @@ describe("ideas, Library names and copying a scene", () => {
     const { saveIdea } = await import("../cli/director/scenes.mjs");
     saveIdea("i2", { text: "A fox" }, { create: true });
     assert.throws(() => saveIdea("i2", { text: "Again" }, { create: true }), (e) => e.exists === true);
+    assert.throws(() => saveIdea("library", { text: "A page's own folder" }, { create: true }), (e) => e.exists === true);
     assert.throws(() => saveIdea("i3", { text: "x" }, { create: true, scenes: [{ title: "bad", durationS: 1 }] }), /4 to 30/);
     assert.equal(existsSync(join(process.env.KIE_RUNS_DIR, "i3")), false);
   });

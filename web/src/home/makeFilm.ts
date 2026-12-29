@@ -20,6 +20,23 @@ export async function makeFilm(idea: FilmIdeaDraft, shots: FilmShotDraft[] = [],
   }
 }
 
+// Which film each plan in a conversation was made into, so its card opens that film.
+const madeKey = (plan: string) => `shard.explore.madeFilm.${plan}`;
+export function madeFilm(plan: string): string | null {
+  try {
+    return localStorage.getItem(madeKey(plan));
+  } catch {
+    return null;
+  }
+}
+export function rememberFilm(plan: string, film: string) {
+  try {
+    localStorage.setItem(madeKey(plan), film);
+  } catch {
+    // Storage blocked: the card offers to make the film again.
+  }
+}
+
 // Films' "New film" opens Studio with Film chosen. Read once, so a later visit opens as usual.
 let filmNext = false;
 export const startWithFilm = () => {
