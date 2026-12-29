@@ -218,6 +218,15 @@ describe("the template registry and the Remotion root agree", () => {
   });
 });
 
+describe("the pieces copied from Cinetic", () => {
+  test("keep their licence, and ATTRIBUTION.md names them", () => {
+    const licence = readFileSync(join(RENDER_DIR, "src", "cinetic", "LICENSE"), "utf8");
+    assert.match(licence, /MIT License/);
+    assert.match(licence, /Leonxlnx/);
+    assert.match(readFileSync(join(RENDER_DIR, "..", "ATTRIBUTION.md"), "utf8"), /render\/src\/cinetic\/LICENSE/);
+  });
+});
+
 describe("the brand kit is real and complete", () => {
   test("the default kit carries every token the templates read", () => {
     const b = loadBrand();

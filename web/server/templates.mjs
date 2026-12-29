@@ -68,6 +68,36 @@ export const TEMPLATE_FIELDS = {
       { name: "frameStyle", type: "choice", label: "Frame", choices: ["browser", "phone", "none"] },
     ],
   },
+  "highlight-line": {
+    durationS: 4,
+    fields: [
+      { name: "lines", type: "lines", label: "Lines", required: true, hint: "One line per row." },
+      { name: "highlight", type: "text", label: "Words to mark", hint: "Copy them from one of the lines." },
+      { name: "mark", type: "choice", label: "Mark", choices: ["highlight", "underline"] },
+    ],
+  },
+  "focus-type": {
+    durationS: 5,
+    fields: [
+      { name: "lines", type: "lines", label: "Lines", required: true, hint: "One line per row." },
+      { name: "effect", type: "choice", label: "Effect", choices: ["blur", "color"] },
+    ],
+  },
+  "bar-stack": {
+    durationS: 3,
+    fields: [
+      { name: "lines", type: "lines", label: "Lines", required: true, hint: "Two or three rows of one or two words." },
+      { name: "bar", type: "choice", label: "Line on the bar", choices: ["first", "middle", "last"] },
+    ],
+  },
+  "title-cards": {
+    durationS: 7,
+    fields: [
+      { name: "cards", type: "lines", label: "Cards", required: true, hint: "One short statement per row. Allow about two seconds each." },
+      { name: "transition", type: "choice", label: "Transition", choices: ["dots", "circle", "pixels"] },
+      { name: "background", type: "choice", label: "Background", choices: ["plain", "dots", "grid", "circles"] },
+    ],
+  },
 };
 
 /** Core's templates, each with its description, default length and fields. */

@@ -218,15 +218,18 @@ Shard also keeps the ten **Ad templates** from Chase's original skill (`kie pres
 
 - **Chase ([@cth9191](https://github.com/cth9191))** made the original [motion-design](https://github.com/cth9191/motion-design) skill this project grew out of: the ten Ad templates, their source prompts and the adaptation guides. If you like them, give his repo a star.
 - The Ad templates' source prompts first appeared in a [Higgsfield Marketing Studio article](https://higgsfield.ai/@adilinthewildtempo/blogs/claude-fable-5-1-higgsfield-marketing-studio-300-day).
+- **[Cinetic](https://github.com/Leonxlnx/cinetic) by Leonxlnx** (MIT) made the text, transition and background pieces behind four of the graphics templates: `highlight-line`, `focus-type`, `bar-stack` and `title-cards`.
 - The Claude and OpenAI icons on the MCP page are from [LobeHub Icons](https://github.com/lobehub/lobe-icons) (MIT).
 
-[ATTRIBUTION.md](ATTRIBUTION.md) lists exactly which files came from Chase's repo.
+[ATTRIBUTION.md](ATTRIBUTION.md) lists exactly which files came from Chase's repo and from Cinetic.
 
 ## Licence
 
 Shard's own code and docs are under the [MIT licence](LICENSE): the studio, the `kie` CLI, the MCP server, the render and finishing engines, the installer, the Looks and their previews, the director guides, the tests and the docs.
 
 The Ad templates and the other files from Chase's repo are **not** covered by the MIT licence. His repo has no licence, so they are his, included here with credit until he grants permission or they are replaced. [ATTRIBUTION.md](ATTRIBUTION.md) lists them. If you redistribute Shard, leave them out or ask him first.
+
+`kie render` uses [Remotion](https://www.remotion.dev), which you install separately and which has its own licence. It is free for individuals and for companies of up to three people. Larger companies need a [paid Remotion licence](https://www.remotion.dev/docs/license).
 
 ## Tests
 

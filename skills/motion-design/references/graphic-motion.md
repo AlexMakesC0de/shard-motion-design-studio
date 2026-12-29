@@ -23,6 +23,10 @@ that a generated illustration is not benchmark evidence.
 | The shot contains | Engine | Because |
 |---|---|---|
 | Headline or body copy that must read exactly | `kie render kinetic-type` | The string is the string |
+| A line where one phrase must stand out | `kie render highlight-line` | The mark follows the measured words |
+| One calm statement | `kie render focus-type` | The string is the string |
+| Two or three big words | `kie render bar-stack` | The string is the string |
+| A few statements in a row, with transitions | `kie render title-cards` | One template holds the whole sequence |
 | Your actual logo | `kie render logo-reveal` | The file is composited unaltered |
 | Real numbers, prices, chart bars | `kie render stat-reveal` | Values come from props |
 | A real product screenshot | `kie render ui-demo` | Actual pixels, not a re-drawing |

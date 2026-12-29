@@ -13,7 +13,7 @@ These are built, covered by the test suites and used day to day.
 - **The MCP server** (`mcp/`): the studio's tools in Claude Code and Codex, which `node install.mjs` registers for you. Claude Desktop works by pasting the config shown on the studio's MCP page.
 - **Skill library** (`skills/`): skills linked into Claude Code, Codex and Kimi, usable as slash commands, MCP prompts and in the studio.
 - **17 Looks**: camera, light, colour, pacing and sound in one pick, on any video model.
-- **Exact graphics** (`render/`): six Remotion templates (captions, kinetic type, logo reveal, lower third, stat reveal, UI demo) drawn in code instead of generated.
+- **Exact graphics** (`render/`): ten Remotion templates (captions, kinetic type, logo reveal, lower third, stat reveal, UI demo, highlight line, focus type, bar stack, title cards) drawn in code instead of generated.
 
 ## Experimental
 
