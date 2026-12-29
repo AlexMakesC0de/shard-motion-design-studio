@@ -169,7 +169,7 @@ describe("runTurn", () => {
       const log = createTurnLog(() => {});
       log.toolStart("k", "generate_video", args);
       assert.deepEqual(log.toolDone("k", "generate_video", r)?.code, 5);
-      await new Promise((r) => setTimeout(r, 400));
+      for (let waited = 0; !slow.calls.create.length && waited < 200; waited++) await new Promise((r) => setTimeout(r, 25));
       assert.equal(slow.calls.create.length, 1, "the submit the chat stopped waiting for still happened once: hence uncertain, never retried");
     } finally {
       await short.close();

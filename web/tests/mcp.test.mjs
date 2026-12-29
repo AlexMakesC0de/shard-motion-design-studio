@@ -29,7 +29,7 @@ describe("mcp api", () => {
     assert.ok(j.claudeCode.includes(j.server.args[0]));
     assert.match(j.codexToml, /^\[mcp_servers\.motion-design\]\ncommand = ".*"\nargs = \[.*\]\ntool_timeout_sec = 300$/);
     assert.deepEqual(Object.keys(JSON.parse(j.claudeDesktopJson).mcpServers), ["motion-design"]);
-    assert.match(j.install, /^node .*install\.mjs$/);
+    assert.match(j.install, /^node .*install\.mjs["']?$/);
     assert.equal(j.cli, "kie --help");
     assert.deepEqual(j.registered, { claudeCode: false, codex: false });
   });

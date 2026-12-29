@@ -102,7 +102,7 @@ describe("connecting with an API key", () => {
     assert.equal(r.status, 200, r.text);
     assert.equal(r.json.openai.keySaved, true);
     assert.equal(r.json.openai.keySource, "file");
-    assert.equal(statSync(process.env.KIE_OPENAI_KEY_FILE).mode & 0o777, 0o600);
+    if (process.platform !== "win32") assert.equal(statSync(process.env.KIE_OPENAI_KEY_FILE).mode & 0o777, 0o600);
     const bad = await call("/api/chat-settings/openai-key", { method: "PUT", body: { key: "nope" } });
     assert.equal(bad.status, 400);
     assert.equal(bad.json.error.field, "key");

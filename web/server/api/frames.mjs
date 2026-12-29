@@ -4,8 +4,8 @@
 // path inside runs/ (or an absolute path), and it must sit in an allowed root.
 import { createHash } from "node:crypto";
 import { mkdirSync, realpathSync } from "node:fs";
-import { basename, dirname, extname, isAbsolute, join, relative } from "node:path";
-import { RUNS_DIR, runDir, isInside } from "../../../cli/lib/run.mjs";
+import { basename, dirname, extname, isAbsolute, join, relative, sep } from "node:path";
+import { RUNS_DIR, runDir, hasFolder, isInside } from "../../../cli/lib/run.mjs";
 import { confinePath } from "../../../cli/core/inputs.mjs";
 import { extractFrames } from "../../../cli/lib/frames.mjs";
 import { context } from "../state.mjs";
@@ -32,7 +32,7 @@ export function registerFrames(router) {
     const video = f.text(body, "video", { required: true });
     const dir = runDir(run, { create: false });
     const { roots } = context();
-    const named = video.includes("/") || isAbsolute(video) ? (isAbsolute(video) ? video : join(RUNS_DIR, video)) : join(dir, video);
+    const named = hasFolder(video) || isAbsolute(video) ? (isAbsolute(video) ? video : join(RUNS_DIR, video)) : join(dir, video);
     let path;
     try {
       path = confinePath(named, roots);
@@ -40,13 +40,14 @@ export function registerFrames(router) {
       throw f.invalid("video", err.message);
     }
     const r = await extractFrames(path, { outDir: framesDir(path, dir) });
+    const inRuns = (p) => relative(realpathSync(RUNS_DIR), p).split(sep).join("/");
     return {
       sheet: mediaUrl(r.sheet),
       first: mediaUrl(r.first),
       last: mediaUrl(r.last),
       // Paths inside runs/, the form POST /api/library takes to save a frame as an asset.
-      firstPath: relative(realpathSync(RUNS_DIR), r.first),
-      lastPath: relative(realpathSync(RUNS_DIR), r.last),
+      firstPath: inRuns(r.first),
+      lastPath: inRuns(r.last),
       times: r.times,
       durationS: r.durationS,
     };

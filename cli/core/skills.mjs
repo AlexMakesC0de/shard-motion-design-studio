@@ -105,6 +105,9 @@ export function readSkillFile(name, file) {
   return buf.toString("utf8");
 }
 
+/** Link a folder. Windows lets everyone make a junction, and only some accounts a symlink; other systems ignore the type. */
+export const linkFolder = (target, dest) => symlinkSync(target, dest, "junction");
+
 const isOurLink = (dir, name) => {
   try {
     const dest = join(dir, name);
@@ -135,7 +138,7 @@ export function linkSkill(name, { dry = false } = {}) {
     if (taken) return { host, state: "taken", path: dest };
     if (!dry) {
       mkdirSync(dir, { recursive: true });
-      symlinkSync(target, dest);
+      linkFolder(target, dest);
     }
     return { host, state: "linked", path: dest };
   });

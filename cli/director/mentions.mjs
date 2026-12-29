@@ -27,7 +27,7 @@ export function nextRefId(refs) {
 export function refLabel(ref) {
   if (!ref?.source) return "empty";
   if (ref.source.startsWith("library:")) return ref.source.slice("library:".length);
-  return ref.source.split("/").pop();
+  return ref.source.split(/[\\/]/).pop();
 }
 
 export function toDisplay(stored, refs) {

@@ -266,7 +266,7 @@ describe("Anthropic", () => {
     const r = await call("/api/chat-settings/keys/anthropic", { method: "PUT", body: { key: ANTHROPIC_KEY } });
     assert.equal(r.status, 200, r.text);
     assert.equal(r.json.keys.anthropic.keySaved, true);
-    assert.equal(statSync(join(tmp, "chat-anthropic.key")).mode & 0o777, 0o600);
+    if (process.platform !== "win32") assert.equal(statSync(join(tmp, "chat-anthropic.key")).mode & 0o777, 0o600);
     assert.equal((await call("/api/chat-settings/keys/nobody", { method: "PUT", body: { key: ANTHROPIC_KEY } })).status, 404);
   });
 

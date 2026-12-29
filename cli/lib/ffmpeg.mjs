@@ -355,13 +355,13 @@ export function parseLoudnorm(text) {
 }
 
 /**
- * The subtitles filter parses its argument, so a path containing a colon,
- * comma, bracket or quote silently becomes a different filter. On macOS an
- * absolute path always contains at least one colon-free segment but a run slug
- * or a drive-style path can still break it, so escape unconditionally.
+ * A path as a filter option. ffmpeg reads a filter twice, first splitting the
+ * chain and then the options, so each reading gets its own escapes. Windows
+ * paths use forward slashes, which ffmpeg takes there too.
  */
-export function escapeFilterPath(path) {
-  return path.replace(/\\/g, "\\\\").replace(/:/g, "\\:").replace(/'/g, "\\'").replace(/,/g, "\\,").replace(/\[/g, "\\[").replace(/\]/g, "\\]");
+export function escapeFilterPath(path, platform = process.platform) {
+  const plain = platform === "win32" ? path.replace(/\\/g, "/") : path;
+  return plain.replace(/[\\':]/g, "\\$&").replace(/[\\'[\],;]/g, "\\$&");
 }
 
 export const RATIOS = {

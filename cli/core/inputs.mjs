@@ -87,6 +87,10 @@ export function allowedRoots(limits) {
  * machine as surely as an image once it is burned into a video and uploaded.
  */
 export function confinePath(path, roots) {
+  // Opening \\host\share signs in to that host, so a network path is refused before it is touched.
+  if (process.platform === "win32" && /^[\\/]{2}/.test(path) && !roots.some((r) => isInside(resolve(path), r))) {
+    throw unknown(`${path} is outside the folders files may be read from: it is on another computer.`);
+  }
   let real;
   try {
     real = realpathSync(resolve(path));
@@ -110,6 +114,8 @@ const IMAGE_PATH = /\.(png|jpe?g|webp|gif|svg)$/i;
 const IMAGE_KEY = /image|img|logo|src|icon|photo|picture|poster|avatar|thumb|background|url|href|uri|path|file/i;
 // A scheme with something after the colon: "ftp://host/x", "blob:https://h/1". "NEW:" or "Note: read this" is text.
 const URL_SCHEME = /^[a-z][a-z0-9+.-]*:\S/i;
+// C:\pictures\logo.png, on the system where that is a file.
+const isDrivePath = (text) => process.platform === "win32" && /^[a-z]:[\\/]/i.test(text);
 const REMOTE =
   "render props may only name local files in the allowed folders; remote URLs would be fetched from this machine.";
 
@@ -129,7 +135,7 @@ const REMOTE =
 function isRemote(text, key) {
   const probe = text.replace(/[\t\n\r]/g, "").replace(/^[\x00-\x20]+/, "");
   if (/^[\\/]{2}\S/.test(probe.replace(/\\/g, "/"))) return true;
-  if (!URL_SCHEME.test(probe) || /^data:/i.test(probe)) return false;
+  if (!URL_SCHEME.test(probe) || /^data:/i.test(probe) || isDrivePath(probe)) return false;
   return IMAGE_KEY.test(key) || !/\s/.test(text.trim());
 }
 

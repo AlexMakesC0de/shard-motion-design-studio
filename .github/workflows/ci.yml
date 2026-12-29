@@ -53,12 +53,46 @@ jobs:
         run: |
           npm --prefix web ci
           npm --prefix mcp ci
+      - name: Type check
+        run: npm run typecheck
       - name: CLI tests
         run: npm test
       - name: Studio tests
         run: npm run test:web
       - name: MCP server tests
         run: npm run test:mcp
+
+  windows:
+    name: Tests (Windows)
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: |
+            web/package-lock.json
+            mcp/package-lock.json
+      - name: Install ffmpeg (for the finishing tests)
+        timeout-minutes: 6
+        continue-on-error: true
+        run: choco install ffmpeg --no-progress -y
+      - name: Install studio and MCP dependencies
+        run: |
+          npm --prefix web ci
+          npm --prefix mcp ci
+      - name: CLI tests
+        run: npm test
+      - name: Studio tests
+        run: npm run test:web
+      - name: MCP server tests
+        run: npm run test:mcp
+      - name: Build the studio
+        run: npm --prefix web run build
+      - name: Installer, without changing anything
+        run: node install.mjs --dry-run
 
   templates:
     name: Ad templates

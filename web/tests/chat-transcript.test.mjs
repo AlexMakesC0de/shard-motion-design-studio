@@ -3,6 +3,7 @@ import { test, describe } from "node:test";
 import assert from "node:assert/strict";
 import { appendFileSync, existsSync, mkdirSync, readFileSync, statSync, symlinkSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { NO_FILE_LINKS } from "../../tests/fixtures/links.mjs";
 
 const t = await import("../server/chat/transcript.mjs");
 
@@ -100,7 +101,7 @@ describe("chat.jsonl", () => {
     assert.equal(t.readChat("chat-tail").codexThread, null);
   });
 
-  test("a bad film name is refused, and a chat.jsonl that links elsewhere is never written through", () => {
+  test("a bad film name is refused, and a chat.jsonl that links elsewhere is never written through", { skip: NO_FILE_LINKS }, () => {
     assert.throws(() => t.appendChat("../escape", [t.userEntry("x")]), { code: 1 });
     mkdirSync(join(RUNS, "chat-link"), { recursive: true });
     writeFileSync(join(tmp, "outside.jsonl"), "");
@@ -109,7 +110,7 @@ describe("chat.jsonl", () => {
     assert.equal(readFileSync(join(tmp, "outside.jsonl"), "utf8"), "");
   });
 
-  test("a chat.jsonl that links to a missing file is refused, and nothing is created outside runs/", () => {
+  test("a chat.jsonl that links to a missing file is refused, and nothing is created outside runs/", { skip: NO_FILE_LINKS }, () => {
     mkdirSync(join(RUNS, "chat-dangling"), { recursive: true });
     const target = join(tmp, "dangling-target.jsonl");
     symlinkSync(target, join(RUNS, "chat-dangling", "chat.jsonl"));
@@ -120,12 +121,12 @@ describe("chat.jsonl", () => {
 
   test("a film folder that is a link is refused, wherever it points", () => {
     mkdirSync(join(tmp, "elsewhere"), { recursive: true });
-    symlinkSync(join(tmp, "elsewhere"), join(RUNS, "chat-dirlink"));
+    symlinkSync(join(tmp, "elsewhere"), join(RUNS, "chat-dirlink"), "junction");
     assert.throws(() => t.appendChat("chat-dirlink", [t.userEntry("x")]), { code: 3 });
     assert.throws(() => t.readChat("chat-dirlink"), { code: 3 });
     assert.equal(existsSync(join(tmp, "elsewhere", "chat.jsonl")), false);
 
-    symlinkSync(join(tmp, "missing-dir"), join(RUNS, "chat-dirlink-dangling"));
+    symlinkSync(join(tmp, "missing-dir"), join(RUNS, "chat-dirlink-dangling"), "junction");
     assert.throws(() => t.appendChat("chat-dirlink-dangling", [t.userEntry("x")]), { code: 3 });
     assert.equal(existsSync(join(tmp, "missing-dir")), false);
   });

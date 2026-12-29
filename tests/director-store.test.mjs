@@ -4,6 +4,7 @@ import { existsSync, linkSync, mkdirSync, mkdtempSync, readdirSync, readFileSync
 import { spawn } from "node:child_process";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { NO_FILE_LINKS } from "./fixtures/links.mjs";
 
 const tmp = realpathSync(mkdtempSync(join(tmpdir(), "kie-director-store-")));
 const RUNS = join(tmp, "runs");
@@ -43,10 +44,13 @@ describe("film files", () => {
     assert.equal(readdirSync(join(RUNS, "f2", ".history")).length, 2);
   });
 
-  test("refuses a film folder or a file that is a link", () => {
+  test("refuses a film folder that is a link", () => {
     mkdirSync(join(tmp, "elsewhere"));
-    symlinkSync(join(tmp, "elsewhere"), join(RUNS, "linked"));
+    symlinkSync(join(tmp, "elsewhere"), join(RUNS, "linked"), "junction");
     assert.throws(() => writeFilmJson("linked", "brief.json", {}), { code: EXIT.UNKNOWN, message: /runs\/linked is a link/ });
+  });
+
+  test("refuses a file that is a link", { skip: NO_FILE_LINKS }, () => {
     mkdirSync(join(RUNS, "f3"));
     symlinkSync(join(tmp, "missing.json"), join(RUNS, "f3", "shots.json"));
     assert.throws(() => writeFilmJson("f3", "shots.json", {}), { message: /runs\/f3\/shots\.json is a link/ });

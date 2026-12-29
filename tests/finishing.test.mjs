@@ -2,7 +2,7 @@ import { test, describe } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, mkdirSync, readFileSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
 
 import { EXIT } from "../cli/lib/errors.mjs";
 import { assemble, crossfadePlan } from "../cli/lib/assemble.mjs";
@@ -154,7 +154,7 @@ describe("output paths land where the run record says they do", () => {
   const dir = "/runs/demo";
 
   test("a bare name belongs to the run directory, not the shell's cwd", () => {
-    assert.equal(outPath(dir, "film.mp4", "film", ".mp4"), "/runs/demo/film.mp4");
+    assert.equal(outPath(dir, "film.mp4", "film", ".mp4"), join(dir, "film.mp4"));
   });
 
   test("an absolute path is honoured", () => {
@@ -162,8 +162,8 @@ describe("output paths land where the run record says they do", () => {
   });
 
   test("a name with a separator is an explicit location", () => {
-    assert.match(outPath(dir, "out/x.mp4", "film", ".mp4"), /out\/x\.mp4$/);
-    assert.ok(!outPath(dir, "out/x.mp4", "film", ".mp4").startsWith("/runs/demo"));
+    assert.equal(outPath(dir, "out/x.mp4", "film", ".mp4"), resolve("out/x.mp4"));
+    assert.equal(outPath(dir, join("out", "x.mp4"), "film", ".mp4"), resolve("out/x.mp4"));
   });
 
   test("no --out falls through to non-destructive numbering", () => {
@@ -244,11 +244,15 @@ describe("the brand kit is real and complete", () => {
 
 describe("filter paths are escaped before they reach ffmpeg", () => {
   test("a colon is escaped, since it separates filter options", () => {
-    assert.equal(escapeFilterPath("/a/b:c.srt"), "/a/b\\:c.srt");
+    assert.equal(escapeFilterPath("/a/b:c.srt"), "/a/b\\\\:c.srt");
   });
 
   test("a comma is escaped, since it separates filters", () => {
     assert.equal(escapeFilterPath("/a/b,c.srt"), "/a/b\\,c.srt");
+  });
+
+  test("a Windows path takes forward slashes, with its drive colon escaped", () => {
+    assert.equal(escapeFilterPath("C:\\Windows\\Fonts\\arial.ttf", "win32"), "C\\\\:/Windows/Fonts/arial.ttf");
   });
 
   test("an ordinary path is unchanged", () => {
@@ -393,6 +397,7 @@ describe("run: an AbortSignal stops the child and everything it started", () => 
  * 2 s 1920x1080 clip with no audio. ffmpeg and npx write their output file
  * half-way, note their pid, then wait to be killed.
  */
+const noStandIns = process.platform === "win32" && "the stand-in ffmpeg is a shell script";
 function standIns() {
   const dir = mkdtempSync(join(tmpdir(), "kie-bin-"));
   const bin = join(dir, "bin");
@@ -438,11 +443,11 @@ describe("finishing functions hand the signal to what they start, and remove the
     }
   }
 
-  test("assemble", async () => {
+  test("assemble", { skip: noStandIns }, async () => {
     await stopped((t, signal) => assemble({ shots: [t.video], out: join(t.dir, "film.mp4"), width: 1920, height: 1080, signal }), (t) => join(t.dir, "film.mp4"));
   });
 
-  test("makeVariants", async () => {
+  test("makeVariants", { skip: noStandIns }, async () => {
     await stopped((t, signal) => makeVariants({ video: t.video, ratios: ["9:16"], outDir: t.dir, signal }), (t) => join(t.dir, "clip-9x16.mp4"));
   });
 

@@ -2,7 +2,7 @@ import { test, describe } from "node:test";
 import assert from "node:assert/strict";
 import { mkdirSync, mkdtempSync, realpathSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { basename, join } from "node:path";
 
 const tmp = realpathSync(mkdtempSync(join(tmpdir(), "kie-film-")));
 const RUNS = join(tmp, "runs");
@@ -52,7 +52,7 @@ function ctx(film, extra = {}) {
     store: openJobs(mkdtempSync(join(tmpdir(), "kie-film-store-"))),
     limits: LIMITS,
     library,
-    upload: async (path) => ({ url: `https://files.test/${path.split("/").pop()}` }),
+    upload: async (path) => ({ url: `https://files.test/${basename(path)}` }),
     deps: { preflight, createTask: async (prov, fam, m, input) => (calls.push({ m, input }), { taskId: `t-${calls.length}` }) },
     lastFrame: async (video, out) => (frames.push([video, out]), writeFileSync(out, PNG), out),
     via: "test",

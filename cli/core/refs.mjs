@@ -9,7 +9,8 @@ const ASSET_REF = /^([a-z0-9][a-z0-9-]{0,80})(?:#(\d+))?$/;
  * the card's words in that voice.
  */
 const ASSET_VOICE = /^([a-z0-9][a-z0-9-]{0,80})@voice(card|clip)?$/;
-const SCHEME = /^[a-z][a-z0-9+.-]*:/i;
+// Two letters or more: C:\ is a Windows drive.
+const SCHEME = /^[a-z][a-z0-9+.-]+:/i;
 const SINGLE = new Set(["first_frame", "last_frame"]);
 const LABEL = { image: "Image", video: "Video", audio: "Audio" };
 

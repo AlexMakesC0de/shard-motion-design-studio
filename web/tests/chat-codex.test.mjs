@@ -87,7 +87,7 @@ describe("how Codex is started", () => {
     const c = args.filter((_, i) => args[i - 1] === "-c");
     assert.deepEqual(c.filter((x) => x.endsWith(".enabled=false")), ["mcp_servers.context7.enabled=false", "mcp_servers.Atlassian.enabled=false", "mcp_servers.figma.enabled=false"]);
     assert.ok(c.includes('mcp_servers.motion-design.command="/bin/node"'));
-    assert.ok(c.includes('mcp_servers.motion-design.args=["/repo/mcp/server.mjs"]'));
+    assert.ok(c.includes(`mcp_servers.motion-design.args=${JSON.stringify([join("/repo", "mcp", "server.mjs")])}`));
     assert.ok(c.includes(`mcp_servers.motion-design.env={KIE_RUNS_DIR=${JSON.stringify(RUNS)},KIE_LIBRARY_DIR=${JSON.stringify(LIBRARY)},KIE_LIMITS_FILE="/l.json"}`));
     assert.ok(c.includes('mcp_servers.motion-design.env_vars=["KIE_API_KEY","WAVESPEED_API_KEY"]'));
     assert.ok(c.includes('mcp_servers.motion-design.default_tools_approval_mode="approve"'));
@@ -462,13 +462,13 @@ describe("a Codex turn", () => {
   });
 
   test("a request Codex never answers times out: the status check and a message both end", { timeout: 10_000 }, async () => {
-    const stuck = fakeCodex({ noAnswer: ["account/read"] }, { requestTimeoutMs: 200 });
+    const stuck = fakeCodex({ noAnswer: ["account/read"] }, { requestTimeoutMs: 2000 });
     const s = await stuck.backend.status();
     assert.equal(s.loggedIn, false);
     assert.match(s.message, /^Codex did not answer/);
 
     writeConnection({ backend: "codex", model: null });
-    const { backend } = fakeCodex({ noAnswer: ["thread/start"] }, { requestTimeoutMs: 200 });
+    const { backend } = fakeCodex({ noAnswer: ["thread/start"] }, { requestTimeoutMs: 2000 });
     const chat = chatWith(backend);
     await chat.send("cx-stuck", "hi");
     await chat.idle("cx-stuck");
