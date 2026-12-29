@@ -6,3 +6,6 @@ contact_links:
   - name: Good first contributions
     url: https://github.com/AlexMakesC0de/shard-motion-design-studio/blob/main/docs/good-first-issues.md
     about: Small, well-defined tasks to start with.
+  - name: Report a security problem privately
+    url: https://github.com/AlexMakesC0de/shard-motion-design-studio/security/advisories/new
+    about: Please don't open a public issue for this. SECURITY.md says what to include.

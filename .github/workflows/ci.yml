@@ -32,6 +32,7 @@ jobs:
           cache-dependency-path: |
             web/package-lock.json
             mcp/package-lock.json
+            render/package-lock.json
       # The runner's Azure mirror can stall mid-download, so apt gives up on a
       # stalled fetch and the last try uses the main Ubuntu mirror. The
       # finishing tests still skip themselves if ffmpeg never arrives.
@@ -55,6 +56,10 @@ jobs:
           npm --prefix mcp ci
       - name: Type check
         run: npm run typecheck
+      - name: Type check the graphics templates
+        run: |
+          npm --prefix render ci
+          npm --prefix render run typecheck
       - name: CLI tests
         run: npm test
       - name: Studio tests
@@ -62,10 +67,20 @@ jobs:
       - name: MCP server tests
         run: npm run test:mcp
 
-  windows:
-    name: Tests (Windows)
-    runs-on: windows-latest
+  desktop:
+    name: Tests (${{ matrix.name }})
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Windows
+            os: windows-latest
+            ffmpeg: choco install ffmpeg --no-progress -y
+          - name: macOS
+            os: macos-latest
+            ffmpeg: brew install ffmpeg
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -78,7 +93,7 @@ jobs:
       - name: Install ffmpeg (for the finishing tests)
         timeout-minutes: 6
         continue-on-error: true
-        run: choco install ffmpeg --no-progress -y
+        run: ${{ matrix.ffmpeg }}
       - name: Install studio and MCP dependencies
         run: |
           npm --prefix web ci

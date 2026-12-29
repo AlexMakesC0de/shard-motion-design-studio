@@ -6,6 +6,7 @@ Ideas, bug reports, new Looks, docs fixes and pull requests are all welcome. You
 
 - **Found a bug or have an idea?** Open an [issue](https://github.com/AlexMakesC0de/shard-motion-design-studio/issues/new/choose). The forms ask for what we need.
 - **Want something to work on?** [docs/good-first-issues.md](docs/good-first-issues.md) lists small, well-defined tasks. [ROADMAP.md](ROADMAP.md) and [docs/improvements.md](docs/improvements.md) have the bigger ones.
+- **Found a security problem?** Report it privately. [SECURITY.md](SECURITY.md) says how.
 - **Anything bigger than a small fix:** open an issue first so we can agree on the approach before you spend time on it.
 
 ## Setting up
