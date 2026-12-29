@@ -7,7 +7,11 @@
   <meta name="description" content="Shard is an open-source motion-design studio, CLI and MCP server for AI video and images. Plan films, swap characters into clips, keep characters consistent, and price every job before it runs. Works with Claude Code and Codex.">
   <meta property="og:title" content="Shard: a local motion-design studio for AI video and images">
   <meta property="og:description" content="Open source. Plan films, swap characters into clips, keep characters consistent, and price every job first. Studio, CLI and MCP server.">
-  <meta property="og:image" content="assets/looks/fashion-editorial.jpg">
+  <meta property="og:url" content="https://alexmakesc0de.github.io/shard-motion-design-studio/">
+  <meta property="og:image" content="https://alexmakesc0de.github.io/shard-motion-design-studio/assets/product/trailer-poster.jpg">
+  <meta property="og:image:width" content="854">
+  <meta property="og:image:height" content="480">
+  <meta property="og:image:alt" content="The Shard logo over the clouds, from the trailer">
   <meta property="og:type" content="website">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="assets/brand/shard-icon.svg" type="image/svg+xml">
@@ -27,10 +31,10 @@
     header.bar { display: flex; align-items: center; gap: 12px; padding: 20px 0; }
     header.bar img { width: 32px; height: 32px; }
     header.bar strong { font-size: 18px; }
-    header.bar nav { margin-left: auto; display: flex; gap: 20px; font-size: 15px; }
+    header.bar nav { margin-left: auto; display: flex; flex-wrap: wrap; gap: 4px 20px; font-size: 15px; }
     header.bar nav a { color: var(--text-2); text-decoration: none; }
     header.bar nav a:hover { color: var(--text); }
-    .hero { padding: 72px 0 56px; max-width: 760px; }
+    .hero { padding: 56px 0 40px; max-width: 760px; }
     .hero h1 { margin: 0 0 16px; font-size: 40px; line-height: 1.15; font-weight: 600; letter-spacing: -0.01em; }
     .hero p { margin: 0 0 28px; color: var(--text-2); font-size: 18px; }
     .actions { display: flex; flex-wrap: wrap; gap: 12px; }
@@ -42,6 +46,8 @@
     .looks figure { margin: 0; position: relative; aspect-ratio: 3 / 4; overflow: hidden; border-radius: 14px; background: var(--surface-2); }
     .looks img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .looks figcaption { position: absolute; left: 8px; bottom: 8px; padding: 2px 8px; border-radius: 6px; background: rgb(0 0 0 / 0.6); font: 12px var(--mono); color: var(--text); }
+    .trailer { margin: 0 0 64px; scroll-margin-top: 16px; }
+    .trailer video { display: block; width: 100%; aspect-ratio: 854 / 480; border-radius: 16px; background: var(--surface-1); }
     h2 { margin: 0 0 20px; font-size: 24px; font-weight: 600; }
     section { padding: 0 0 64px; }
     .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
@@ -50,6 +56,10 @@
     .card p { margin: 0; color: var(--text-2); font-size: 15px; }
     .tag { padding: 0 6px; border-radius: 5px; font: 500 12px/18px var(--sans); box-shadow: inset 0 0 0 1px var(--line); color: var(--text-2); }
     pre { margin: 0; padding: 20px; overflow-x: auto; border: 1px solid var(--line); border-radius: 16px; background: var(--surface-1); font: 14px/1.7 var(--mono); color: var(--text-2); }
+    .steps { margin: 0; padding: 0; list-style: none; display: grid; gap: 20px; }
+    .steps > li > p { margin: 0 0 8px; }
+    .steps > li { min-width: 0; }
+    code { font-family: var(--mono); font-size: 0.92em; }
     pre b { color: var(--text); font-weight: 500; }
     .note { margin-top: 12px; color: var(--text-3); font-size: 14px; }
     .ideas { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
@@ -59,7 +69,10 @@
       .looks { grid-template-columns: repeat(3, 1fr); }
       .grid, .ideas { grid-template-columns: 1fr; }
       .hero h1 { font-size: 30px; }
-      header.bar nav { display: none; }
+      header.bar { flex-wrap: wrap; }
+      header.bar nav { margin-left: 0; width: 100%; }
+      header.bar nav a { padding: 6px 0; }
+      pre { padding: 16px; font-size: 13px; white-space: pre-wrap; overflow-wrap: anywhere; }
     }
   </style>
 </head>
@@ -69,6 +82,7 @@
       <img src="assets/brand/shard-icon.svg" alt="">
       <strong>Shard</strong>
       <nav aria-label="Site">
+        <a href="#free">Try it free</a>
         <a href="#features">Features</a>
         <a href="#start">Quick start</a>
         <a href="#ideas">Help shape it</a>
@@ -77,13 +91,29 @@
     </header>
 
     <div class="hero">
-      <h1>A motion-design studio for AI video and images, on your own computer.</h1>
-      <p>Plan a film scene by scene, swap a character into any clip, keep the same face across every shot, and see the price of every job before it runs. Use the web studio, the terminal, or just ask Claude Code or Codex.</p>
+      <h1>A free studio for making films with AI video models, on your own computer.</h1>
+      <p>Plan a film scene by scene, swap a character into any clip, keep the same face across every shot, and see the price of every job before it runs. Use the web studio, the terminal, or ask Claude Code or Codex. Shard is free. Generating uses paid models through your own kie.ai account.</p>
       <div class="actions">
-        <a class="btn btn--light" href="https://github.com/AlexMakesC0de/shard-motion-design-studio">Star it on GitHub</a>
+        <a class="btn btn--light" href="#free">Try it free</a>
         <a class="btn" href="#start">Quick start</a>
+        <a class="btn" href="https://github.com/AlexMakesC0de/shard-motion-design-studio">Star it on GitHub</a>
       </div>
     </div>
+
+    <div class="trailer" id="trailer">
+      <video controls playsinline preload="none" poster="assets/product/trailer-poster.jpg" aria-label="The Shard trailer: a painter, a ninja, a blacksmith and a pilot each say part of one sentence, then the Shard logo appears over the clouds">
+        <source src="assets/product/trailer.mp4" type="video/mp4">
+      </video>
+      <p class="note">The trailer, 19 seconds with sound. Made in Shard from four Seedance 2.5 shots. The takes in the cut cost $4.48, or $6.72 with the drafts that were left out.</p>
+    </div>
+
+    <section id="free">
+      <h2>Try it free</h2>
+      <p>Make a launch video for your project from your coding agent. It needs no API key and costs nothing. Add the skill:</p>
+<pre><b>npx skills add AlexMakesC0de/shard-motion-design-studio --skill launch-video</b></pre>
+      <p>Then open your project in Claude Code or Codex and ask: "Make a launch video for this project."</p>
+      <p class="note">Needs Node 22 or newer and git. The first run downloads about 700 MB for the renderer, <a href="https://www.remotion.dev/docs/license">Remotion</a>, which is free for individuals and companies of up to three people.</p>
+    </section>
 
     <div class="looks" aria-label="Some of the Looks">
       <figure><img src="assets/looks/fashion-editorial.jpg" alt="Fashion editorial look" loading="lazy"><figcaption>fashion editorial</figcaption></figure>
@@ -108,12 +138,19 @@
 
     <section id="start">
       <h2>Quick start</h2>
-<pre><b>git clone https://github.com/AlexMakesC0de/shard-motion-design-studio.git</b>
+<ol class="steps">
+        <li><p>1. Get the code and install the tools.</p>
+<pre><b>git clone https://github.com/AlexMakesC0de/shard-motion-design-studio.git
 cd shard-motion-design-studio
-<b>node install.mjs</b>            # --dry-run shows what it would change first
-kie doctor                  # one free balance check, generates nothing
-<b>npm --prefix web install && npm run studio</b>   # http://127.0.0.1:4317</pre>
-      <p class="note">Needs Node 22+ and a kie.ai API key. Runs on your machine and only answers your machine. MIT licensed.</p>
+node install.mjs</b></pre></li>
+        <li><p>2. Open the studio at http://127.0.0.1:4317. You can look around and plan a film without a key.</p>
+<pre><b>npm --prefix web install
+npm run studio</b></pre></li>
+        <li><p>3. To generate, <a href="https://github.com/AlexMakesC0de/shard-motion-design-studio/blob/main/docs/setup.md#2-save-your-kieai-key">save your kie.ai key</a>, then check it and set a budget. This example allows $25 a day and $2 per job.</p>
+<pre><b>kie doctor
+kie limits --daily 25 --per-job 2</b></pre></li>
+      </ol>
+      <p class="note">Needs Node 22 or newer. Developed on macOS. On Windows the free launch video skill has been run and the studio opens, but generating is untested. Linux is untested.</p>
     </section>
 
     <section id="ideas">
@@ -125,7 +162,7 @@ kie doctor                  # one free balance check, generates nothing
     </section>
 
     <footer>
-      Shard started as a fork of <a href="https://github.com/cth9191/motion-design">Chase's motion-design skill</a>; his ten Ad templates live on in it. Built by <a href="https://github.com/AlexMakesC0de">AlexMakesC0de</a>. MIT License.
+      Shard started as a fork of <a href="https://github.com/cth9191/motion-design">Chase's motion-design skill</a>; his ten Ad templates live on in it. Built by <a href="https://github.com/AlexMakesC0de">AlexMakesC0de</a>. Shard's own code is under the MIT licence. The Ad templates are <a href="https://github.com/AlexMakesC0de/shard-motion-design-studio#licence">not covered by it</a>.
     </footer>
   </div>
 </body>

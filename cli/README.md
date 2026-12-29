@@ -3,6 +3,34 @@
 The studio, an agent or a skill decides **what** film to make. This decides **how** it reaches
 kie.ai, what it costs, and where the record lands.
 
+## Examples
+
+These spend nothing:
+
+```bash
+kie looks                                        # the 17 Looks
+kie presets                                      # the ten Ad templates
+kie plan --menu                                  # every shot size, lens, move and light the planner knows
+kie preflight --model seedance-2-5 --duration 10 # what a 10-second shot would cost
+kie video --run try --model seedance-2-5 --duration 5 --look neo-noir --prompt-file idea.txt --dry-run   # the full prompt; sends nothing
+```
+
+A short film, from a paid shot to the finished cut. Only `kie video` costs money:
+
+```bash
+kie video    --run launch --preset kinetic-typography --duration 10
+kie render   --run launch --template logo-reveal --props brand.json
+kie assemble --run launch --shot out.mp4 --shot logo-reveal.mp4 --transition fade:0.5
+kie variants --run launch --video film.mp4 --ratios 9:16,1:1
+```
+
+`kie render` needs Remotion, installed once with `npm --prefix render install`. `kie assemble`,
+`kie caption` and `kie variants` need ffmpeg.
+
+Video models invent plausible pixels. Draw anything that has to be exact, like a headline, a logo
+or a price, with `kie render` and lay it over the film.
+[graphic-motion.md](../skills/motion-design/references/graphic-motion.md) explains when to use which.
+
 ## The one structural rule
 
 **No provider model id, endpoint or price appears anywhere in the skill prose.**
