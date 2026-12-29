@@ -101,7 +101,7 @@ Du brauchst **Node 22 oder neuer**. Einen **kie.ai-API-Schlüssel** brauchst du 
    node install.mjs            # --dry-run zeigt vorab, was geändert würde
    ```
 
-2. **Öffne das Studio.** Es läuft auf http://127.0.0.1:4317 und antwortet nur deinem eigenen Rechner. Ohne Schlüssel kannst du dich umsehen und einen Film planen. **Add the sample film** legt einen kleinen fertigen Film mit vier Takes an, die du abspielen, vergleichen und schneiden kannst.
+2. **Öffne das Studio.** Es läuft auf http://127.0.0.1:4317 und antwortet nur deinem eigenen Rechner. Ohne Schlüssel kannst du dich umsehen und einen Film planen. **Open the sample film** legt einen kleinen fertigen Film mit vier Takes an, die du abspielen und schneiden kannst.
 
    ```bash
    npm --prefix web install

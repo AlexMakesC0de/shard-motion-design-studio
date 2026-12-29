@@ -101,7 +101,7 @@ Necesitas **Node 22 o posterior**. La **clave de API de kie.ai** solo hace falta
    node install.mjs            # --dry-run muestra antes qué cambiaría
    ```
 
-2. **Abre el estudio.** Funciona en http://127.0.0.1:4317 y solo responde a tu propio equipo. Sin clave puedes mirar y planificar una película. **Add the sample film** añade una pequeña película terminada, con cuatro tomas para reproducir, comparar y montar.
+2. **Abre el estudio.** Funciona en http://127.0.0.1:4317 y solo responde a tu propio equipo. Sin clave puedes mirar y planificar una película. **Open the sample film** añade una pequeña película terminada, con cuatro tomas para reproducir y montar.
 
    ```bash
    npm --prefix web install

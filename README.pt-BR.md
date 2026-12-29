@@ -101,7 +101,7 @@ Você precisa do **Node 22 ou mais novo**. A **chave de API do kie.ai** só é n
    node install.mjs            # --dry-run mostra antes o que mudaria
    ```
 
-2. **Abra o estúdio.** Ele roda em http://127.0.0.1:4317 e só responde ao seu próprio computador. Sem chave, você pode explorar e planejar um filme. **Add the sample film** adiciona um pequeno filme pronto, com quatro tomadas para reproduzir, comparar e montar.
+2. **Abra o estúdio.** Ele roda em http://127.0.0.1:4317 e só responde ao seu próprio computador. Sem chave, você pode explorar e planejar um filme. **Open the sample film** adiciona um pequeno filme pronto, com quatro tomadas para reproduzir e montar.
 
    ```bash
    npm --prefix web install

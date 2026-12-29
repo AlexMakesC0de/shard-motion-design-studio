@@ -101,7 +101,7 @@ npx skills add AlexMakesC0de/shard-motion-design-studio --skill launch-video
    node install.mjs            # --dry-run 先显示会改动什么
    ```
 
-2. **打开工作室。** 它运行在 http://127.0.0.1:4317，只响应你自己的电脑。没有密钥也可以四处看看并规划影片。点击 **Add the sample film** 会添加一部已完成的小影片，其中有四条素材可以播放、对比和剪辑。
+2. **打开工作室。** 它运行在 http://127.0.0.1:4317，只响应你自己的电脑。没有密钥也可以四处看看并规划影片。点击 **Open the sample film** 会添加一部已完成的小影片，其中有四条素材可以播放和剪辑。
 
    ```bash
    npm --prefix web install

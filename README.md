@@ -99,7 +99,7 @@ You need **Node 22 or newer**. A **kie.ai API key** is needed only to generate, 
    node install.mjs            # --dry-run shows what it would change first
    ```
 
-2. **Open the studio.** It runs on http://127.0.0.1:4317 and only answers your own machine. You can look around and plan a film without a key. **Add the sample film** puts a small finished film in your projects, with four takes to play, compare and cut.
+2. **Open the studio.** It runs on http://127.0.0.1:4317 and only answers your own machine. You can look around and plan a film without a key. **Open the sample film** puts a small finished film in your projects, with four takes to play and cut.
 
    ```bash
    npm --prefix web install
