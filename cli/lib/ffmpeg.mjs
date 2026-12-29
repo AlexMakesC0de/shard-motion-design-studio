@@ -361,8 +361,10 @@ export function parseLoudnorm(text) {
  */
 export function escapeFilterPath(path, platform = process.platform) {
   const plain = platform === "win32" ? path.replace(/\\/g, "/") : path;
-  return plain.replace(/[\\':]/g, "\\$&").replace(/[\\'[\],;]/g, "\\$&");
+  return plain.replace(/[\\':[\],;]/g, (c) => FILTER_ESCAPES[c] ?? `\\${c}`);
 }
+
+const FILTER_ESCAPES = { "\\": "\\\\\\\\", "'": "\\\\\\'", ":": "\\\\:" };
 
 export const RATIOS = {
   "16:9": [1920, 1080],

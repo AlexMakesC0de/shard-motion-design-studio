@@ -25,7 +25,8 @@ describe("needsBuild", () => {
     utimesSync(join(web, "src", "a.tsx"), old, old);
     utimesSync(join(web, "index.html"), old, old);
     assert.equal(needsBuild(web), false);
-    writeFileSync(join(web, "src", "a.tsx"), "y");
+    const later = new Date(Date.now() + 60_000);
+    utimesSync(join(web, "src", "a.tsx"), later, later);
     assert.equal(needsBuild(web), true);
   });
 });

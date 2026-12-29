@@ -251,6 +251,11 @@ describe("filter paths are escaped before they reach ffmpeg", () => {
     assert.equal(escapeFilterPath("/a/b,c.srt"), "/a/b\\,c.srt");
   });
 
+  test("a quote and a backslash are escaped for both readings", () => {
+    assert.equal(escapeFilterPath("/a/it's.srt", "linux"), "/a/it\\\\\\'s.srt");
+    assert.equal(escapeFilterPath("/a\\b.srt", "linux"), "/a\\\\\\\\b.srt");
+  });
+
   test("a Windows path takes forward slashes, with its drive colon escaped", () => {
     assert.equal(escapeFilterPath("C:\\Windows\\Fonts\\arial.ttf", "win32"), "C\\\\:/Windows/Fonts/arial.ttf");
   });
@@ -378,7 +383,7 @@ describe("run: an AbortSignal stops the child and everything it started", () => 
 
   test("a signal that is already aborted starts nothing", async () => {
     const marker = join(mkdtempSync(join(tmpdir(), "kie-run-")), "ran");
-    await assert.rejects(run("sh", ["-c", `touch ${marker}`], { signal: AbortSignal.abort() }), /stopped/);
+    await assert.rejects(run("sh", ["-c", 'touch "$1"', "sh", marker], { signal: AbortSignal.abort() }), /stopped/);
     assert.equal(existsSync(marker), false);
   });
 
