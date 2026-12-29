@@ -27,6 +27,7 @@ that a generated illustration is not benchmark evidence.
 | One calm statement | `kie render focus-type` | The string is the string |
 | Two or three big words | `kie render bar-stack` | The string is the string |
 | A few statements in a row, with transitions | `kie render title-cards` | One template holds the whole sequence |
+| A whole launch video: text, numbers, screenshots, logo | `kie render launch-film`, or the `launch-video` skill | One list of scenes, joined by transitions |
 | Your actual logo | `kie render logo-reveal` | The file is composited unaltered |
 | Real numbers, prices, chart bars | `kie render stat-reveal` | Values come from props |
 | A real product screenshot | `kie render ui-demo` | Actual pixels, not a re-drawing |

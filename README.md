@@ -4,9 +4,7 @@
 
 # Shard
 
-**A motion-design studio for AI video and images, on your own computer.**
-
-Plan a film shot by shot, generate it on today's video and image models, and finish it, from a web studio, the terminal, or by asking Claude Code or Codex. Every paid job shows its price first.
+**Your coding agent makes the film, and shows you the price first.**
 
 [![CI](https://github.com/AlexMakesC0de/shard-motion-design-studio/actions/workflows/ci.yml/badge.svg)](https://github.com/AlexMakesC0de/shard-motion-design-studio/actions/workflows/ci.yml)
 [![AlexMakesC0de/shard-motion-design-studio MCP server](https://glama.ai/mcp/servers/AlexMakesC0de/shard-motion-design-studio/badges/score.svg)](https://glama.ai/mcp/servers/AlexMakesC0de/shard-motion-design-studio)
@@ -17,17 +15,37 @@ Plan a film shot by shot, generate it on today's video and image models, and fin
 
 **English** · [简体中文](README.zh-CN.md) · [Español](README.es.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Português (Brasil)](README.pt-BR.md) · [Deutsch](README.de.md) <sub>(translations may lag behind English)</sub>
 
-[Website](https://alexmakesc0de.github.io/shard-motion-design-studio/) · [Trailer](#demo) · [A look around](#a-look-around) · [Feature status](#feature-status) · [Quick start](#quick-start) · [Set up with an agent](#set-it-up-with-an-ai-agent) · [Credits](#credits) · [The CLI](cli/README.md) · [The MCP server](mcp/README.md) · [The studio](web/README.md)
+[Website](https://alexmakesc0de.github.io/shard-motion-design-studio/) · [Try it free](#try-it-free) · [Trailer](#demo) · [A look around](#a-look-around) · [Feature status](#feature-status) · [Quick start](#quick-start) · [Set up with an agent](#set-it-up-with-an-ai-agent) · [Credits](#credits) · [The CLI](cli/README.md) · [The MCP server](mcp/README.md) · [The studio](web/README.md)
 
 </div>
 
 <p align="center"><a href="docs/images/product/trailer.mp4"><img src="docs/images/product/trailer.webp" alt="The Shard trailer: a painter in a meadow, a ninja, a blacksmith and a pilot each say part of one sentence, then the Shard logo and wordmark appear over the clouds as a jet flies at the camera" width="100%"></a><br><sub><b><a href="docs/images/product/trailer.mp4">Click to watch it with sound (19s)</a></b>. Made in Shard: four Seedance 2.5 shots, cut and titled in the studio's Edit step.</sub></p>
 
+## Try it free
+
+One command adds Shard's launch video skill to Claude Code, Codex or another agent. It needs Node 22 or newer and git. There is no API key, and it costs nothing.
+
+```bash
+npx skills add AlexMakesC0de/shard-motion-design-studio --skill launch-video
+```
+
+Open your project in the agent and ask:
+
+> Make a launch video for this project.
+
+The agent reads the project, writes the scenes, shows you a picture of each one, and renders an MP4 on your computer. The words, numbers, screenshots and logo are drawn in code, so they come out exactly as you gave them.
+
+<p align="center"><img src="docs/images/product/launch-video.webp" alt="A launch video for Shard made with the skill: two lines of text, the studio's Video page, what the trailer cost, the words Plan it, Price it, Film it, and the Shard logo" width="100%"><br><sub>Shard's own launch video, made with this skill from six scenes. It cost nothing.</sub></p>
+
+The first run downloads the renderer, which takes a few minutes and about 700 MB. The renderer uses [Remotion](https://www.remotion.dev/docs/license), which is free for individuals and companies of up to three people. The skill has been run on Windows.
+
+To make films with AI video models as well, set up [the whole studio](#quick-start).
+
 ---
 
 ## What it is
 
-Shard is an open-source studio that runs on your computer and sends generation jobs to [kie.ai](https://kie.ai), one API key for many video, image and audio models (Seedance, Kling, Veo, Wan, MiniMax, GPT Image, Nano Banana, ElevenLabs, Suno and more). You bring the key and pay kie for what you generate; Shard itself is free.
+Shard is an open-source motion-design studio that runs on your computer. Plan a film shot by shot, generate it and finish it, from the web studio, the terminal, or by asking Claude Code or Codex. It sends generation jobs to [kie.ai](https://kie.ai), one API key for many video, image and audio models (Seedance, Kling, Veo, Wan, MiniMax, GPT Image, Nano Banana, ElevenLabs, Suno and more). You bring the key and pay kie for what you generate; Shard itself is free.
 
 It is for people who want to make short films, ads and social clips with AI models without losing track of the plan, the characters or the bill:
 
@@ -65,7 +83,7 @@ Shard started as a fork of [Chase's motion-design skill](https://github.com/cth9
 | **`kie` CLI** (`cli/`) | Generates video, images and audio through [kie.ai](https://kie.ai) (WaveSpeed is an optional second route for some models), prices every job first, and keeps a record of each one. |
 | **MCP server** (`mcp/`) | Gives Claude Code and Codex (and Claude Desktop, with a pasted config) the same tools as the studio, so you can make films by asking. |
 | **Render and finish** (`render/`, `cli/`) | Draws exact graphics in code (titles, logos, numbers) with Remotion, and finishes films with ffmpeg: music, captions, loudness, other aspect ratios. |
-| **Skill library** (`skills/`) | Your favourite agent skills, each usable as a `/slash-command`, as an MCP prompt and in the studio. `motion-design` holds the Ad templates and the film-making guides. |
+| **Skill library** (`skills/`) | Your favourite agent skills, each usable as a `/slash-command`, as an MCP prompt and in the studio. `motion-design` holds the Ad templates and the film-making guides. `launch-video` makes a launch video for free. |
 
 **Spending is guarded everywhere.** Every paid job is priced before it is sent and checked against a daily cap and an optional per-job limit, whether it comes from the studio, the CLI or an agent. Looking things up, planning and pricing are free.
 
@@ -83,8 +101,8 @@ Only images, videos and ElevenLabs voice samples made through kie cost money, an
 
 | Status | Features |
 |---|---|
-| **Ready** | Studio (Image, Video, films scene by scene, Library, Looks, Skills, spend), AI Influencers and character sheets, the `kie` CLI, spending limits, the MCP server for Claude Code and Codex, the skill library, 17 Looks, Remotion graphics templates |
-| **Experimental** | Openjutsu (beta character swap), ffmpeg finishing (built and unit-tested, not yet verified on a full film), WaveSpeed routes, Claude Desktop (manual config), Linux and Windows (untested) |
+| **Ready** | Studio (Image, Video, films scene by scene, Library, Looks, Skills, spend), AI Influencers and character sheets, the `kie` CLI, spending limits, the MCP server for Claude Code and Codex, the skill library, 17 Looks, Remotion graphics templates, the free launch video skill |
+| **Experimental** | Openjutsu (beta character swap), ffmpeg finishing (built and unit-tested, not yet verified on a full film), WaveSpeed routes, Claude Desktop (manual config), Linux and Windows (the launch video skill has been run on Windows, the rest is untested) |
 | **Planned** | ffmpeg check at startup, Silent and Loop switches, take comparison and Retry, Next beat and Coverage in Scenes, self-hosted Openjutsu |
 
 Prices come from each provider's page on the date in `cli/models.json` and can go stale; the CLI warns when they are old. [ROADMAP.md](ROADMAP.md) has the details.
@@ -218,7 +236,7 @@ Shard also keeps the ten **Ad templates** from Chase's original skill (`kie pres
 
 - **Chase ([@cth9191](https://github.com/cth9191))** made the original [motion-design](https://github.com/cth9191/motion-design) skill this project grew out of: the ten Ad templates, their source prompts and the adaptation guides. If you like them, give his repo a star.
 - The Ad templates' source prompts first appeared in a [Higgsfield Marketing Studio article](https://higgsfield.ai/@adilinthewildtempo/blogs/claude-fable-5-1-higgsfield-marketing-studio-300-day).
-- **[Cinetic](https://github.com/Leonxlnx/cinetic) by Leonxlnx** (MIT) made the text, transition and background pieces behind four of the graphics templates: `highlight-line`, `focus-type`, `bar-stack` and `title-cards`.
+- **[Cinetic](https://github.com/Leonxlnx/cinetic) by Leonxlnx** (MIT) made the text, transition and background pieces behind five of the graphics templates: `highlight-line`, `focus-type`, `bar-stack`, `title-cards` and `launch-film`.
 - The Claude and OpenAI icons on the MCP page are from [LobeHub Icons](https://github.com/lobehub/lobe-icons) (MIT).
 
 [ATTRIBUTION.md](ATTRIBUTION.md) lists exactly which files came from Chase's repo and from Cinetic.

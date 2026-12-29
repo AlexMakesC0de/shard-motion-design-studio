@@ -1,7 +1,7 @@
-import { existsSync, readFileSync, rmSync } from "node:fs";
+import { copyFileSync, existsSync, mkdtempSync, readFileSync, readdirSync, rmSync } from "node:fs";
 import { writeFile, mkdtemp } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { join, resolve, isAbsolute } from "node:path";
+import { basename, extname, join, resolve, isAbsolute } from "node:path";
 import { run } from "./ffmpeg.mjs";
 import { REPO_ROOT } from "./run.mjs";
 import { usage, provider } from "./errors.mjs";
@@ -20,6 +20,7 @@ export const TEMPLATES = {
   "focus-type": "A calm line that sharpens, or takes your accent colour, letter by letter.",
   "bar-stack": "Two or three big short lines slide in, one of them on a solid bar.",
   "title-cards": "One short statement per card, joined by a dot, circle or pixel transition.",
+  "launch-film": "A whole launch video from a list of scenes: text, numbers, screenshots and your logo.",
 };
 
 /**
@@ -30,6 +31,7 @@ export const TEMPLATES = {
  */
 export const INTERNAL_TEMPLATES = {
   captions: "Caption overlay on alpha. Used by `kie caption`.",
+  "launch-film-stills": "One picture per scene of a launch film. Used by the launch-video skill.",
 };
 
 const ALL_TEMPLATES = { ...TEMPLATES, ...INTERNAL_TEMPLATES };
@@ -98,16 +100,27 @@ function resolveAssets(value, seen = []) {
   return value;
 }
 
+const AUDIO = { ".mp3": "audio/mpeg", ".wav": "audio/wav", ".m4a": "audio/mp4", ".aac": "audio/aac", ".ogg": "audio/ogg" };
+
+function audioData(path) {
+  const mime = AUDIO[extname(path).toLowerCase()];
+  if (!mime) throw usage(`Music must be one of ${Object.keys(AUDIO).join(", ")}: ${path}`);
+  if (!existsSync(path)) throw usage(`No such music file: ${path}`);
+  return `data:${mime};base64,${readFileSync(path).toString("base64")}`;
+}
+
 /**
  * The props the renderer is given: the caller's props, then the composition's
  * own size, frame rate and length. Those four come from the ratio, fps and
  * duration asked for and are never read from props (an MCP client or a studio
  * form could otherwise ask for a ten-hour or a 100000-pixel render and skip
  * the limits checked on the real arguments). With no duration asked for, none
- * is passed and the template's own length applies.
+ * is passed and the template's own length applies. `music` is a file path from
+ * the caller and is dropped from props, so a client that only sends props cannot
+ * name an audio file.
  */
-export function compositionProps(props, { brand, width, height, fps, durationS }) {
-  const { width: _w, height: _h, fps: _f, durationS: _d, ...rest } = props;
+export function compositionProps(props, { brand, width, height, fps, durationS, music }) {
+  const { width: _w, height: _h, fps: _f, durationS: _d, music: _m, ...rest } = props;
   return {
     ...rest,
     brand: { ...brand, ...(props.brand ?? {}) },
@@ -115,6 +128,7 @@ export function compositionProps(props, { brand, width, height, fps, durationS }
     height,
     fps,
     ...(durationS ? { durationS } : {}),
+    ...(music ? { music: audioData(music) } : {}),
   };
 }
 
@@ -126,6 +140,9 @@ export async function render({
   fps = 30,
   durationS,
   brand: brandName,
+  music,
+  /** Write the first N frames as PNGs into the folder `out` instead of a video. */
+  pictures = 0,
   alpha = false,
   onLine,
   signal,
@@ -152,21 +169,26 @@ export async function render({
 
   const [width, height] = dimsFor(ratio);
   const assets = [];
-  const merged = resolveAssets(compositionProps(props, { brand: loadBrand(brandName), width, height, fps, durationS }), assets);
+  const merged = resolveAssets(compositionProps(props, { brand: loadBrand(brandName), width, height, fps, durationS, music }), assets);
 
   const dir = await mkdtemp(join(tmpdir(), "kie-render-"));
   const propsFile = join(dir, "props.json");
   await writeFile(propsFile, JSON.stringify(merged, null, 2));
 
+  // Remotion reads a dot anywhere in the folder's path as a file extension, so
+  // pictures are drawn into a folder named relative to render/, then copied.
+  const pictureDir = pictures ? mkdtempSync(join(RENDER_DIR, "node_modules", "pictures-")) : null;
+
   const args = [
-    "remotion",
     "render",
     "src/index.ts",
     template,
-    resolve(out),
+    pictures ? `node_modules/${basename(pictureDir)}` : resolve(out),
     `--props=${propsFile}`,
     "--log=error",
   ];
+
+  if (pictures) args.push("--sequence", "--image-format=png", `--frames=0-${pictures - 1}`);
 
   if (alpha) {
     if (!/\.(mov|webm)$/i.test(out)) {
@@ -188,14 +210,19 @@ export async function render({
   }
 
   try {
-    await run("npx", args.map(String), { onLine, cwd: RENDER_DIR, signal });
+    // Node cannot start npx.cmd directly on Windows, so Remotion's own script runs there.
+    const [bin, first] = process.platform === "win32" ? [process.execPath, join(RENDER_DIR, "node_modules", "@remotion", "cli", "remotion-cli.js")] : ["npx", "remotion"];
+    await run(bin, [first, ...args.map(String)], { onLine, cwd: RENDER_DIR, signal });
+    if (pictures) for (const name of readdirSync(pictureDir)) copyFileSync(join(pictureDir, name), join(resolve(out), name));
   } catch (err) {
     // Stopped on purpose: not a render failure, and no half-written file is left.
     if (signal?.aborted) {
-      rmSync(resolve(out), { force: true });
+      if (!pictures) rmSync(resolve(out), { force: true });
       throw err;
     }
     throw provider(`Remotion render failed.\n${err.message}`);
+  } finally {
+    if (pictureDir) rmSync(pictureDir, { recursive: true, force: true });
   }
 
   return {

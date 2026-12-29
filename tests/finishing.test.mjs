@@ -9,7 +9,7 @@ import { assemble, crossfadePlan } from "../cli/lib/assemble.mjs";
 import { burnCaptions, parseSrt } from "../cli/lib/caption.mjs";
 import { MODES, captionOrderWarning, makeVariants } from "../cli/lib/variants.mjs";
 import { dimsFor, RATIOS, escapeFilterPath, run } from "../cli/lib/ffmpeg.mjs";
-import { TEMPLATES, INTERNAL_TEMPLATES, RENDER_DIR, loadBrand, render } from "../cli/lib/render.mjs";
+import { TEMPLATES, INTERNAL_TEMPLATES, RENDER_DIR, compositionProps, loadBrand, render } from "../cli/lib/render.mjs";
 import { outPath, inPath } from "../cli/lib/run.mjs";
 
 describe("crossfade timing is arithmetic, not vibes", () => {
@@ -256,7 +256,8 @@ describe("filter paths are escaped before they reach ffmpeg", () => {
   });
 });
 
-const hasRemotion = existsSync(join(RENDER_DIR, "node_modules", "remotion"));
+// The stand-in npx is a shell script. On Windows render() starts Remotion itself, so these would open a real browser.
+const hasRemotion = process.platform !== "win32" && existsSync(join(RENDER_DIR, "node_modules", "remotion"));
 
 /**
  * Runs core's render() with a stand-in `npx` first on PATH that copies the
@@ -286,18 +287,27 @@ async function propsHandedToRenderer(props, options) {
 describe("render: the composition's size, rate and length come from the call, never from props", () => {
   const sneaky = { lines: ["Exactly"], durationS: 36000, width: 1, height: 1, fps: 1 };
 
-  test("width, height and fps follow the ratio and fps asked for, and durationS the duration asked for", { skip: !hasRemotion && "render/ is not installed" }, async () => {
+  test("width, height and fps follow the ratio and fps asked for, and durationS the duration asked for", { skip: !hasRemotion && "needs render/ installed, and not Windows" }, async () => {
     const { seen, result } = await propsHandedToRenderer(sneaky, { ratio: "9:16", fps: 24, durationS: 5 });
     assert.deepEqual([seen.width, seen.height, seen.fps, seen.durationS], [1080, 1920, 24, 5]);
     assert.deepEqual(seen.lines, ["Exactly"], "the other props are untouched");
     assert.deepEqual([result.width, result.height, result.fps, result.durationS], [1080, 1920, 24, 5]);
   });
 
-  test("with no duration asked for, a durationS in props is dropped, so the template's own length applies", { skip: !hasRemotion && "render/ is not installed" }, async () => {
+  test("with no duration asked for, a durationS in props is dropped, so the template's own length applies", { skip: !hasRemotion && "needs render/ installed, and not Windows" }, async () => {
     const { seen, result } = await propsHandedToRenderer(sneaky, {});
     assert.deepEqual([seen.width, seen.height, seen.fps], [1920, 1080, 30]);
     assert.equal("durationS" in seen, false);
     assert.equal(result.durationS, null);
+  });
+
+  test("music comes only from the music argument, never from props", () => {
+    const size = { width: 1920, height: 1080, fps: 30 };
+    assert.equal("music" in compositionProps({ ...sneaky, music: "/etc/passwd" }, size), false);
+    const track = join(mkdtempSync(join(tmpdir(), "kie-music-")), "track.mp3");
+    writeFileSync(track, "tune");
+    assert.equal(compositionProps(sneaky, { ...size, music: track }).music, `data:audio/mpeg;base64,${Buffer.from("tune").toString("base64")}`);
+    assert.throws(() => compositionProps(sneaky, { ...size, music: "notes.txt" }), { code: EXIT.USAGE, message: /Music must be one of/ });
   });
 });
 
@@ -308,7 +318,7 @@ describe("a ratio or template named like an Object.prototype key is unknown", ()
     }
   });
 
-  test("render", { skip: !hasRemotion && "render/ is not installed" }, async () => {
+  test("render", { skip: !hasRemotion && "needs render/ installed, and not Windows" }, async () => {
     for (const name of ["constructor", "__proto__", "toString"]) {
       await assert.rejects(render({ template: name, out: "/tmp/never.mp4" }), { code: EXIT.USAGE, message: /Unknown template/ }, name);
     }
@@ -436,11 +446,11 @@ describe("finishing functions hand the signal to what they start, and remove the
     await stopped((t, signal) => makeVariants({ video: t.video, ratios: ["9:16"], outDir: t.dir, signal }), (t) => join(t.dir, "clip-9x16.mp4"));
   });
 
-  test("render", { skip: !hasRemotion && "render/ is not installed" }, async () => {
+  test("render", { skip: !hasRemotion && "needs render/ installed, and not Windows" }, async () => {
     await stopped((t, signal) => render({ template: "kinetic-type", out: join(t.dir, "card.mp4"), signal }), (t) => join(t.dir, "card.mp4"));
   });
 
-  test("burnCaptions, in its render step", { skip: !hasRemotion && "render/ is not installed" }, async () => {
+  test("burnCaptions, in its render step", { skip: !hasRemotion && "needs render/ installed, and not Windows" }, async () => {
     await stopped((t, signal) => {
       const srt = join(t.dir, "c.srt");
       writeFileSync(srt, "1\n00:00:00,000 --> 00:00:01,000\nHello\n");
@@ -448,7 +458,7 @@ describe("finishing functions hand the signal to what they start, and remove the
     }, (t) => join(t.dir, "captioned.mp4"));
   });
 
-  test("an aborted render is not reported as a render failure", { skip: !hasRemotion && "render/ is not installed" }, async () => {
+  test("an aborted render is not reported as a render failure", { skip: !hasRemotion && "needs render/ installed, and not Windows" }, async () => {
     const t = standIns();
     const ac = new AbortController();
     try {

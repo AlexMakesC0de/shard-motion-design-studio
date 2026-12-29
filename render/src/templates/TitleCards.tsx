@@ -3,22 +3,20 @@ import { AbsoluteFill, Sequence, useCurrentFrame, useVideoConfig } from "remotio
 import { withBrand, type BaseProps, type Brand } from "../lib/brand";
 import { inkOn } from "../lib/color";
 import { fitWrapped } from "../lib/fit";
+import { TEXT_DELAY, Turn, type Transition } from "../lib/turn";
 import { live } from "../cinetic/motion";
 import { mixColor } from "../cinetic/type";
 import { DotLattice } from "../cinetic/library/grounds/DotLattice";
 import { HairlineGrid } from "../cinetic/library/grounds/HairlineGrid";
 import { OrbitLines } from "../cinetic/library/grounds/OrbitLines";
-import { DotReveal } from "../cinetic/library/turns/DotReveal";
-import { GrowIris } from "../cinetic/library/turns/GrowIris";
-import { PixelStair } from "../cinetic/library/turns/PixelStair";
 import { RiseLine } from "../cinetic/library/type/RiseLine";
 
-type Transition = "dots" | "circle" | "pixels";
 type Background = "plain" | "dots" | "grid" | "circles";
 
 export type TitleCardsProps = BaseProps & {
   /** One short statement per card, in order. */
   cards: string[];
+  /** "dots", "circle" or "pixels". */
   transition?: Transition;
   background?: Background;
 };
@@ -29,9 +27,6 @@ export const titleCardsDefaults: TitleCardsProps = {
   background: "grid",
   durationS: 7,
 };
-
-/** Frames at 30 fps before the next card is readable, so its words rise once they can be seen. */
-const TEXT_DELAY: Record<Transition, number> = { dots: 20, circle: 3, pixels: 12 };
 
 const Ground: React.FC<{ kind: Background; ground: string; line: string }> = ({ kind, ground, line }) => {
   if (kind === "dots") return <DotLattice ground={ground} color={line} pitch={0.022} size={0.3} shape="round" base={0.35} lit={0.4} />;
@@ -64,7 +59,7 @@ export const TitleCards: React.FC<TitleCardsProps> = (props) => {
   const cards = props.cards.map((card) => card.trim()).filter(Boolean);
   const brand = withBrand(props.brand);
   const frame = useCurrentFrame();
-  const { fps, width, height, durationInFrames } = useVideoConfig();
+  const { fps, durationInFrames } = useVideoConfig();
   const k = fps / 30;
 
   const each = durationInFrames / Math.max(1, cards.length);
@@ -80,8 +75,5 @@ export const TitleCards: React.FC<TitleCardsProps> = (props) => {
   while (current + 1 < cards.length && frame >= startOf(current + 1)) current += 1;
   if (current === 0) return <AbsoluteFill>{scene(0)}</AbsoluteFill>;
 
-  const turn = { from: scene(current - 1), to: scene(current), at: startOf(current), speed: 1 / k };
-  if (transition === "circle") return <GrowIris {...turn} x={width / 2} y={height / 2} r0={Math.min(width, height) * 0.06} dur={12} inner={0.9} />;
-  if (transition === "pixels") return <PixelStair {...turn} />;
-  return <DotReveal {...turn} origin="left" mosaic={false} pitch={Math.max(16, Math.round(Math.min(width, height) / 30))} />;
+  return <Turn kind={transition} from={scene(current - 1)} to={scene(current)} at={startOf(current)} />;
 };
