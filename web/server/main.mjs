@@ -66,7 +66,9 @@ async function main() {
   }
   if (needsBuild()) {
     process.stderr.write("Building the studio page…\n");
-    const b = spawnSync("npm", ["--prefix", WEB_DIR, "run", "build"], { stdio: "inherit" });
+    // npm is a .cmd file on Windows, which only starts through a shell.
+    const win = process.platform === "win32";
+    const b = spawnSync(win ? "npm run build" : "npm", win ? [] : ["run", "build"], { cwd: WEB_DIR, stdio: "inherit", shell: win });
     if (b.status !== 0) process.exit(b.status ?? 1);
   }
   const key = randomBytes(24).toString("base64url");
