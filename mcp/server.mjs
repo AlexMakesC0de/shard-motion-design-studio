@@ -39,6 +39,15 @@ import { registerSkills } from "./skills.mjs";
 import { registerExplore, EXPLORE_INSTRUCTIONS, EXPLORE_TOOLS } from "./explore.mjs";
 import { stoppable } from "./stop.mjs";
 import { VERSION } from "./version.mjs";
+import { TEMPLATE_FIELDS } from "../web/server/templates.mjs";
+
+/** Each template's props in one line, from the same list the studio's form uses. */
+const TEMPLATE_PROPS = Object.entries(TEMPLATE_FIELDS)
+  .map(([id, { fields }]) => `${id}: ${fields.map((f) => {
+    const kind = f.choices ? ` (${f.choices.join("|")})` : f.type === "lines" ? " (list of strings)" : f.type === "json" ? ` (${f.hint})` : "";
+    return `${f.name}${f.required ? "*" : ""}${kind}`;
+  }).join(", ")}`)
+  .join("\n");
 
 const INSTRUCTIONS =
   "Shard, a motion-design studio over kie.ai. Look first (status, list_models, list_presets, estimate), " +
@@ -1025,7 +1034,7 @@ export function createServer({ deps = {}, catalog = loadCatalog(), mode = proces
         inputSchema: {
           run: Run,
           template: z.enum(Object.keys(TEMPLATES)),
-          props: z.record(z.string(), z.unknown()).optional(),
+          props: z.record(z.string(), z.unknown()).optional().describe(`The template's own fields; * is required.\n${TEMPLATE_PROPS}`),
           aspect_ratio: Ratio.optional(),
           duration_s: z.number().positive().max(60).optional(),
           brand: z.string().regex(/^[a-z0-9-]+$/).optional().describe("A brand kit name from brand/."),

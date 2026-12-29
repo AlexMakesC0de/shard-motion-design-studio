@@ -7,6 +7,10 @@ import { LogoReveal, logoRevealDefaults, type LogoRevealProps } from "./template
 import { StatReveal, statRevealDefaults, type StatRevealProps } from "./templates/StatReveal";
 import { LowerThird, lowerThirdDefaults, type LowerThirdProps } from "./templates/LowerThird";
 import { UiDemo, uiDemoDefaults, type UiDemoProps } from "./templates/UiDemo";
+import { HighlightLine, highlightLineDefaults, type HighlightLineProps } from "./templates/HighlightLine";
+import { FocusType, focusTypeDefaults, type FocusTypeProps } from "./templates/FocusType";
+import { BarStack, barStackDefaults, type BarStackProps } from "./templates/BarStack";
+import { TitleCards, titleCardsDefaults, type TitleCardsProps } from "./templates/TitleCards";
 import { Captions, captionsDefaults, type CaptionsProps } from "./templates/Captions";
 
 /**
@@ -80,6 +84,46 @@ export const Root: React.FC = () => (
       height={1080}
       fps={30}
       durationInFrames={270}
+    />
+    <Composition
+      id="highlight-line"
+      component={HighlightLine}
+      defaultProps={highlightLineDefaults as HighlightLineProps}
+      calculateMetadata={calc}
+      width={1920}
+      height={1080}
+      fps={30}
+      durationInFrames={120}
+    />
+    <Composition
+      id="focus-type"
+      component={FocusType}
+      defaultProps={focusTypeDefaults as FocusTypeProps}
+      calculateMetadata={calc}
+      width={1920}
+      height={1080}
+      fps={30}
+      durationInFrames={150}
+    />
+    <Composition
+      id="bar-stack"
+      component={BarStack}
+      defaultProps={barStackDefaults as BarStackProps}
+      calculateMetadata={calc}
+      width={1920}
+      height={1080}
+      fps={30}
+      durationInFrames={90}
+    />
+    <Composition
+      id="title-cards"
+      component={TitleCards}
+      defaultProps={titleCardsDefaults as TitleCardsProps}
+      calculateMetadata={calc}
+      width={1920}
+      height={1080}
+      fps={30}
+      durationInFrames={210}
     />
   </>
 );

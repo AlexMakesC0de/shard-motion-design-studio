@@ -16,6 +16,10 @@ export const TEMPLATES = {
   "stat-reveal": "Animated counters and bars from real numbers you supply.",
   "lower-third": "Name/title strap. Renders on alpha to composite over footage.",
   "ui-demo": "Real screenshots in a device frame with a slow push and captions.",
+  "highlight-line": "Lines rise into place, then one phrase gets a highlight or an underline.",
+  "focus-type": "A calm line that sharpens, or takes your accent colour, letter by letter.",
+  "bar-stack": "Two or three big short lines slide in, one of them on a solid bar.",
+  "title-cards": "One short statement per card, joined by a dot, circle or pixel transition.",
 };
 
 /**

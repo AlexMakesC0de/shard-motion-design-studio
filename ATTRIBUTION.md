@@ -1,6 +1,6 @@
 # Attribution
 
-Shard grew out of **[motion-design](https://github.com/cth9191/motion-design) by Chase ([@cth9191](https://github.com/cth9191))**, captured on September 4, 2026. His repo has no licence, so the files from it listed below remain his. They are included here with credit, are **not** covered by this repository's [MIT licence](LICENSE), and stay until he grants permission or they are replaced. Everything else in this repository is by Alexandros Karayiannis and contributors under MIT.
+Shard grew out of **[motion-design](https://github.com/cth9191/motion-design) by Chase ([@cth9191](https://github.com/cth9191))**, captured on September 4, 2026. His repo has no licence, so the files from it listed below remain his. They are included here with credit, are **not** covered by this repository's [MIT licence](LICENSE), and stay until he grants permission or they are replaced. Apart from those files and the material listed under [Other material](#other-material), everything in this repository is by Alexandros Karayiannis and contributors under MIT.
 
 ## Files from Chase's repo
 
@@ -33,6 +33,7 @@ Chase's templates adapt the prompts and demonstration videos in the [Higgsfield 
 
 ## Other material
 
+- The animation pieces in `render/src/cinetic/` are from [Cinetic](https://github.com/Leonxlnx/cinetic) by Leonxlnx, under its own MIT licence, kept in [render/src/cinetic/LICENSE](render/src/cinetic/LICENSE). [Its README](render/src/cinetic/README.md) lists the pieces and what was changed. The `highlight-line`, `focus-type`, `bar-stack` and `title-cards` templates are built on them.
 - The Claude and OpenAI marks in `web/src/app/brands.tsx` are from [LobeHub Icons](https://github.com/lobehub/lobe-icons) (`@lobehub/icons-static-svg`, MIT licence). The names and marks belong to Anthropic and OpenAI.
 - The Shard mark in `docs/brand/` and `web/public/brand/` is original artwork by Alexandros Karayiannis.
 - The Look previews in `docs/images/looks/` and the studio screenshots in `docs/images/product/` were made for Shard and are under the MIT licence with the rest of the repository.

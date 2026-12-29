@@ -14,6 +14,13 @@ const dir = join(RUNS, "finish-demo");
 mkdirSync(dir, { recursive: true });
 if (hasFfmpeg) realMp4(join(dir, "a.mp4"));
 
+test("render tells the agent every template's props", async () => {
+  const { tools } = await client.listTools();
+  const { template, props } = tools.find((t) => t.name === "render").inputSchema.properties;
+  for (const id of template.enum) assert.match(props.description, new RegExp(`^${id}: \\S`, "m"));
+  assert.match(props.description, /transition \(dots\|circle\|pixels\)/);
+});
+
 describe("finishing, local and free", { skip }, () => {
   test("frames writes a contact sheet into the run and returns it as an image", async () => {
     const r = await call(client, "frames", { run: "finish-demo", video: "a.mp4" });
