@@ -7,7 +7,10 @@ import { fileURLToPath } from "node:url";
 import { BEGIN, NAME, TOOL_TIMEOUT_SEC, serverCommand } from "../../../mcp/register.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..", "..");
-const quote = (s) => (/^[\w@%+=:,./-]+$/.test(s) ? s : `'${s.replace(/'/g, `'\\''`)}'`);
+const quote = (s) => {
+  if (process.platform === "win32") return /^[\w@+=:,.\\/-]+$/.test(s) ? s : `"${s}"`;
+  return /^[\w@%+=:,./-]+$/.test(s) ? s : `'${s.replace(/'/g, `'\\''`)}'`;
+};
 
 function codexRegistered(home) {
   try {

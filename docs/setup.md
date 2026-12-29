@@ -6,10 +6,12 @@ The [Quick start](../README.md#quick-start) is the short version. This page expl
 
 - **Node 22 or newer.** Check with `node --version`.
 - **A kie.ai API key**, only to generate. Planning, pricing and the tests are free and need no key.
-- **ffmpeg**, only to finish films (music, captions, other aspect ratios). On macOS: `brew install ffmpeg`.
+- **ffmpeg**, only to finish films (music, captions, other aspect ratios). On macOS: `brew install ffmpeg`. On Windows: `winget install Gyan.FFmpeg`. On Ubuntu or Debian: `sudo apt install ffmpeg`. Open a new terminal afterwards. The studio says so on its first page when it cannot find ffmpeg.
 - **Python 3.10+**, only to run `npm run validate` on the Ad templates.
 
-Shard is developed on macOS. On Windows, the launch video skill has been run and the studio opens, but generating is untested. Linux is untested.
+Shard is developed on macOS. The tests also run on Linux and, apart from a few that need Unix tools or file links, on Windows, but nobody has reported making a whole film there yet.
+
+On Windows, run the commands on this page in PowerShell. Two things differ: the installer writes `kie.cmd`, and `kie` for Git Bash, to `%USERPROFILE%\.local\bin` and tells you if that folder is not on your PATH, and you save the kie.ai key by pasting it in the studio under Settings instead of using `mkdir`, `printf` and `chmod`.
 
 Only want a launch video? The [launch video skill](../README.md#try-it-free) installs with one command and needs none of the steps below.
 

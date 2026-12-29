@@ -156,7 +156,7 @@ describe("stopping a finishing task", () => {
     await stopApp.tasks.stopAll();
   });
 
-  test("through core itself: cancelling a variants task kills ffmpeg, leaves no half-written file, and frees the film", async () => {
+  test("through core itself: cancelling a variants task kills ffmpeg, leaves no half-written file, and frees the film", { skip: process.platform === "win32" && "the stand-in ffmpeg is a shell script" }, async () => {
     const bin = join(tmp, "stand-in-bin");
     mkdirSync(bin, { recursive: true });
     const pidFile = join(tmp, "stand-in.pid");

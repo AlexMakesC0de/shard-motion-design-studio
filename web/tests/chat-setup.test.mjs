@@ -21,12 +21,12 @@ describe("chat connection and key", () => {
     assert.deepEqual(config.writeConnection({ backend: "openai", model: "gpt-test-1" }), { backend: "openai", model: "gpt-test-1" });
     assert.throws(() => config.writeConnection({ backend: "claude" }), { code: 3, field: "backend" });
     assert.throws(() => config.writeConnection({ backend: "openai", model: "gpt 1; rm" }), { code: 3, field: "model" });
-    assert.equal(statSync(config.chatConfigPath()).mode & 0o777, 0o600);
+    if (process.platform !== "win32") assert.equal(statSync(config.chatConfigPath()).mode & 0o777, 0o600);
   });
 
   test("a pasted key is saved mode 600 and read back from the file; the environment wins over the file", () => {
     config.saveOpenaiKey(`  ${FAKE_KEY}\n`);
-    assert.equal(statSync(config.openaiKeyPath()).mode & 0o777, 0o600);
+    if (process.platform !== "win32") assert.equal(statSync(config.openaiKeyPath()).mode & 0o777, 0o600);
     assert.equal(readFileSync(config.openaiKeyPath(), "utf8"), `${FAKE_KEY}\n`);
     assert.equal(config.keySource(), "file");
     assert.equal(config.openaiKey(), FAKE_KEY);

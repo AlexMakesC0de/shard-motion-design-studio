@@ -10,6 +10,7 @@ import {
   takeSpec,
   takeStatus,
 } from "./format";
+import { reuseJob } from "./promptStore";
 import { SnakeLoader } from "./SnakeLoader";
 
 /** The one separator between parts of a caption. The spaces are part of it; the dot is for the eye only. */
@@ -26,6 +27,7 @@ export function TakeTile({
   onOpen,
   expectedS = 60,
   spec = true,
+  onRetry,
 }: {
   job: JobView;
   now: number;
@@ -33,6 +35,8 @@ export function TakeTile({
   expectedS?: number;
   /** The engine and cost line; the Image thread shows it in the prompt bubble instead. */
   spec?: boolean;
+  /** After Try again has put the take's prompt and settings back in the bar. */
+  onRetry?: (job: JobView) => void;
 }) {
   const status = takeStatus(job, now);
   const [checking, setChecking] = useState(false);
@@ -146,6 +150,19 @@ export function TakeTile({
             <span className="take__reason">{status.reason}</span>{" "}
             <span className="take__charged">{status.label}</span>
           </p>
+        )}
+        {status.kind === "failed" && job.prompt && (
+          <button
+            type="button"
+            className="button take__retry"
+            title="Puts the prompt and settings back, with the price. Add any reference pictures again."
+            onClick={() => {
+              reuseJob(job);
+              onRetry?.(job);
+            }}
+          >
+            Try again
+          </button>
         )}
       </div>
     </article>

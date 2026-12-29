@@ -146,6 +146,9 @@
 .scene-version[data-state="failed-charged"] .scene-version__when, .scene-version[data-state="failed-unconfirmed"] .scene-version__when,
 .scene-version[data-state="failed-confirmed-free"] .scene-version__when, .scene-version[data-state="refused"] .scene-version__when, .scene-version[data-state="failed"] .scene-version__when { color: var(--bad-ink); }
 .scene-version[data-state="uncertain"] .scene-version__when { color: var(--warn); }
+.scene-version__why { margin: 0; color: var(--bad-ink); font-size: var(--text-xs); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+.scene-version__retry { min-height: 30px; padding-inline: var(--space-2); font-size: var(--text-xs); }
+.scene-versions__compare { margin-left: var(--space-2); font-size: var(--text-sm); }
 .scene-version__chosen { color: var(--text); font-size: var(--text-xs); font-weight: 500; }
 .scene-version__choose { justify-self: start; padding: 0; font-size: var(--text-xs); text-decoration: underline; text-underline-offset: 0.2em; }
 .scene-price { color: var(--accent); font-size: var(--text-sm); }

@@ -14,6 +14,7 @@ import { estimateUsd, priceLabel } from "../lib/budget.mjs";
 import { loadPresets, routeFor } from "../lib/presets.mjs";
 import { REPO_ROOT, RUNS_DIR, SIDE_RUNS, runDir } from "../lib/run.mjs";
 import { unknown } from "../lib/errors.mjs";
+import { requireFfmpeg } from "../lib/ffmpeg.mjs";
 import { dailyPosition } from "./spend.mjs";
 
 // Read-only views shared by the MCP server (and, later, the web app). Plain
@@ -262,6 +263,13 @@ export async function doctor(catalog, { credits = providerCredits } = {}) {
     }
   }
   if (!anyKey) add("fail", "No provider key configured at all — nothing can be generated.");
+
+  try {
+    requireFfmpeg();
+    add("ok", "ffmpeg: found");
+  } catch (e) {
+    add("warn", e.message.split("\n").map((l) => l.trim()).join(" "));
+  }
 
   const age = catalogAgeDays(catalog);
   add(isStale(catalog) ? "fail" : "ok", `models.json captured ${catalog.captured}${age != null ? ` (${age}d ago)` : ""}`);

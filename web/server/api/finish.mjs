@@ -15,7 +15,7 @@ import { render, requireRemotion, TEMPLATES } from "../../../cli/lib/render.mjs"
 import { requireFfmpeg, RATIOS, dimsFor, probe, ffmpeg } from "../../../cli/lib/ffmpeg.mjs";
 import { readEdit, saveEdit, resolveEdit, exportEdit, playable, scenesWithTakes, SPEEDS, INTO, PLACES, TITLE_KINDS, FADE_S } from "../../../cli/director/edit.mjs";
 import { readScenes } from "../../../cli/director/scenes.mjs";
-import { RUNS_DIR, runDir, outPath, writeRecord } from "../../../cli/lib/run.mjs";
+import { RUNS_DIR, runDir, hasFolder, outPath, writeRecord } from "../../../cli/lib/run.mjs";
 import { unknown, usage } from "../../../cli/lib/errors.mjs";
 import { checkLocalFile, confinePath, confineProps } from "../../../cli/core/inputs.mjs";
 import { templateList, TEMPLATE_FIELDS } from "../templates.mjs";
@@ -49,7 +49,7 @@ export function filmDir(slug) {
  * an allowed root. The MCP tools' rule. Refused as code 3 on `field`.
  */
 export function mediaFile(dir, field, name, kinds) {
-  const named = isAbsolute(name) ? name : name.includes("/") ? join(RUNS_DIR, name) : join(dir, name);
+  const named = isAbsolute(name) ? name : hasFolder(name) ? join(RUNS_DIR, name) : join(dir, name);
   try {
     return checkLocalFile(named, { roots: context().roots, kinds, maxBytes: ANY_SIZE }).path;
   } catch (err) {
@@ -60,7 +60,7 @@ export function mediaFile(dir, field, name, kinds) {
 /** An SRT the client named: the same path rule, confined, and only a .srt file (its text is burned into a video). */
 function srtFile(dir, name) {
   if (!/\.srt$/i.test(name)) throw f.invalid("srt", `${name} is not an .srt file. Save the captions first; they are kept as captions.srt in the film.`);
-  const named = isAbsolute(name) ? name : name.includes("/") ? join(RUNS_DIR, name) : join(dir, name);
+  const named = isAbsolute(name) ? name : hasFolder(name) ? join(RUNS_DIR, name) : join(dir, name);
   try {
     return confinePath(named, context().roots);
   } catch (err) {

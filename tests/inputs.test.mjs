@@ -7,6 +7,7 @@ import { join } from "node:path";
 import { EXIT } from "../cli/lib/errors.mjs";
 import { sniff, imageSize, checkLocalFile, checkHttpsUrl, confinePath, confineProps } from "../cli/core/inputs.mjs";
 import { png, jpeg, webp, mp4 } from "./fixtures/images.mjs";
+import { NO_FILE_LINKS } from "./fixtures/links.mjs";
 
 const root = realpathSync(mkdtempSync(join(tmpdir(), "kie-root-")));
 const outside = realpathSync(mkdtempSync(join(tmpdir(), "kie-outside-")));
@@ -74,7 +75,11 @@ describe("only allowed folders, when a server is asking", () => {
     assert.throws(() => checkLocalFile(p, { roots: [root] }), (e) => e.code === EXIT.UNKNOWN && e.message.includes(root));
   });
 
-  test("a symlink inside a root that points outside it is refused", () => {
+  test("a network path is refused before it is opened", { skip: process.platform !== "win32" && "Windows only" }, () => {
+    assert.throws(() => confinePath("\\\\example.invalid\\share\\a.png", [root]), /on another computer/);
+  });
+
+  test("a symlink inside a root that points outside it is refused", { skip: NO_FILE_LINKS }, () => {
     const target = put(outside, "private.png", png(10, 10));
     const link = join(root, "innocent.png");
     symlinkSync(target, link);

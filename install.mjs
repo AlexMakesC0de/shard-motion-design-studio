@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Install the skill into every agent host that can read it, plus put `kie` on
-// PATH. Symlinks, not copies: editing the skill here must change what every
+// PATH (two small launchers on Windows). Links, not copies: editing the skill here must change what every
 // agent sees, or the three hosts drift and you debug a stale copy.
 //
 //   node install.mjs            # install everywhere detected
@@ -8,13 +8,14 @@
 //   node install.mjs --uninstall
 //   node install.mjs --no-mcp   # skip registering the MCP server
 
-import { existsSync, mkdirSync, lstatSync, symlinkSync, unlinkSync, readlinkSync, chmodSync, appendFileSync, readFileSync } from "node:fs";
+import { existsSync, mkdirSync, lstatSync, symlinkSync, unlinkSync, readlinkSync, chmodSync, readFileSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
-import { basename, join, dirname } from "node:path";
+import { basename, delimiter, join, dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { spawnSync } from "node:child_process";
 import { serverCommand, applyClaude, applyCodex, claudeConfigs } from "./mcp/register.mjs";
-import { listSkills } from "./cli/core/skills.mjs";
+import { linkFolder, listSkills } from "./cli/core/skills.mjs";
+import { kieLaunchers } from "./cli/lib/launchers.mjs";
 
 const ROOT = dirname(fileURLToPath(import.meta.url));
 const CLI_SRC = join(ROOT, "cli", "kie.mjs");
@@ -22,6 +23,7 @@ const CLI_SRC = join(ROOT, "cli", "kie.mjs");
 const argv = new Set(process.argv.slice(2));
 const DRY = argv.has("--dry-run");
 const UNINSTALL = argv.has("--uninstall");
+const WINDOWS = process.platform === "win32";
 
 const HOSTS = [
   { name: "Claude Code", dir: join(homedir(), ".claude", "skills"), needsParent: true },
@@ -34,7 +36,7 @@ const BIN_DIRS = [join(homedir(), ".local", "bin"), join(homedir(), "bin")];
 let changed = 0;
 const log = (s) => console.log(s);
 
-function linkInto(dir, name, target, hostName) {
+function linkInto(dir, name, target, hostName, link = symlinkSync) {
   const dest = join(dir, name);
 
   if (UNINSTALL) {
@@ -48,7 +50,7 @@ function linkInto(dir, name, target, hostName) {
 
   if (existsSync(dest)) {
     const isLink = lstatSync(dest).isSymbolicLink();
-    if (isLink && readlinkSync(dest) === target) {
+    if (isLink && resolve(dir, readlinkSync(dest)) === resolve(target)) {
       log(`  ok       ${hostName}: already linked`);
       return;
     }
@@ -61,10 +63,29 @@ function linkInto(dir, name, target, hostName) {
 
   if (!DRY) {
     mkdirSync(dir, { recursive: true });
-    symlinkSync(target, dest);
+    link(target, dest);
   }
   changed += 1;
   log(`  linked   ${hostName}: ${dest}`);
+}
+
+/** Windows starts these by name, where a link to a .mjs file would only open it. */
+function writeLaunchers(dir) {
+  for (const { name, mark, text } of kieLaunchers(dir, CLI_SRC)) {
+    const dest = join(dir, name);
+    const now = existsSync(dest) ? readFileSync(dest, "utf8") : null;
+    if (now !== null && !now.startsWith(mark)) {
+      if (!UNINSTALL) log(`  SKIP     ${dest} exists and is not Shard's; move it aside first.`);
+      continue;
+    }
+    if (UNINSTALL ? now === null : now === text) {
+      if (!UNINSTALL) log(`  ok       ${name}: already installed`);
+      continue;
+    }
+    if (!DRY) UNINSTALL ? unlinkSync(dest) : writeFileSync(dest, text);
+    changed += 1;
+    log(UNINSTALL ? `  removed  ${dest}` : `  wrote    kie: ${dest}`);
+  }
 }
 
 log(`${UNINSTALL ? "Uninstalling" : "Installing"} Shard${DRY ? " (dry run)" : ""}\n`);
@@ -84,7 +105,7 @@ for (const host of HOSTS) {
     continue;
   }
   // Every skill in the library, so each runs as /<name>.
-  for (const skill of listSkills()) linkInto(host.dir, skill.name, skill.path, `${host.name} /${skill.name}`);
+  for (const skill of listSkills()) linkInto(host.dir, skill.name, skill.path, `${host.name} /${skill.name}`, linkFolder);
   installedAny = true;
 }
 
@@ -95,20 +116,25 @@ if (!existsSync(binDir) && !UNINSTALL) {
   if (!DRY) mkdirSync(binDir, { recursive: true });
   log(`  created  ${binDir}`);
 }
-linkInto(binDir, "kie", CLI_SRC, "kie");
+if (WINDOWS) writeLaunchers(binDir);
+else linkInto(binDir, "kie", CLI_SRC, "kie");
 
 if (!UNINSTALL) {
-  const onPath = (process.env.PATH ?? "").split(":").includes(binDir);
+  const onPath = (process.env.PATH ?? "").split(delimiter).includes(binDir);
   if (!onPath) {
-    log(`\n  ! ${binDir} is not on your PATH. Add this to ~/.zshrc:`);
-    log(`      export PATH="${binDir}:$PATH"`);
+    if (WINDOWS) {
+      log(`\n  ! ${binDir} is not on your PATH. Search Start for "environment variables", edit Path for your account and add it.`);
+    } else {
+      log(`\n  ! ${binDir} is not on your PATH. Add this to ~/.zshrc:`);
+      log(`      export PATH="${binDir}:$PATH"`);
+    }
   }
 
   const keyfile = join(homedir(), ".config", "kie", "key");
   const hasKey = process.env.KIE_API_KEY || existsSync(keyfile) || existsSync(join(ROOT, ".env"));
   if (!hasKey) {
-    log(`\n  ! No kie.ai key found. Store it once, readable only by you:`);
-    log(`      mkdir -p ~/.config/kie && printf '%s' 'YOUR_KEY' > ~/.config/kie/key && chmod 600 ~/.config/kie/key`);
+    log(`\n  ! No kie.ai key found. ${WINDOWS ? "Paste it in the studio, under Settings." : "Store it once, readable only by you:"}`);
+    if (!WINDOWS) log(`      mkdir -p ~/.config/kie && printf '%s' 'YOUR_KEY' > ~/.config/kie/key && chmod 600 ~/.config/kie/key`);
     log(`    Get one at https://kie.ai/api-key. Never pass it as a CLI flag.`);
   }
 }

@@ -151,7 +151,7 @@ describe("PUT and DELETE /api/settings/keys/:name", () => {
     const r = await saveKey("wavespeed", `  ${key}\n`);
     assert.equal(r.status, 200, r.text);
     assert.equal(readFileSync(WAVE_FILE, "utf8"), `${key}\n`);
-    assert.equal(statSync(WAVE_FILE).mode & 0o777, 0o600);
+    if (process.platform !== "win32") assert.equal(statSync(WAVE_FILE).mode & 0o777, 0o600);
     assert.equal(r.json.provider.keySource, "file");
     assert.equal(r.json.checked, false, "WaveSpeed has no free balance read");
     assert.ok(!r.text.includes(key));

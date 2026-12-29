@@ -87,7 +87,7 @@ describe("scenes through the tools", { skip: !hasFfmpeg && "needs ffmpeg" }, () 
     ok(await call(client, "wait_job", { job_id: job }));
     const v = data(await call(client, "list_scenes", { run: "film" })).scenes[0].versions[0];
     assert.deepEqual([v.job, v.kind, v.state], [job, "draft", "succeeded"]);
-    assert.match(v.file, /film\/s1-draft/);
+    assert.match(v.file, /film[\\/]s1-draft/);
     assert.equal(JSON.parse(readFileSync(join(RUNS, "film", "s1-inputs.json"), "utf8")).via, "mcp");
   });
 
@@ -109,7 +109,7 @@ describe("scenes through the tools", { skip: !hasFfmpeg && "needs ffmpeg" }, () 
     ok(c);
     assert.equal(data(c).scene.id, "s2");
     const v = data(c).scene.versions.find((x) => x.kind === "draft");
-    assert.match(v.file, /trip\/s2-draft/);
+    assert.match(v.file, /trip[\\/]s2-draft/);
     assert.equal(data(await call(client, "list_scenes", { run: "film" })).scenes.length, 1, "the original stays");
   });
 

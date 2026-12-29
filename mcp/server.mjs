@@ -12,7 +12,7 @@ import { z } from "zod";
 
 import { loadCatalog, resolveModel, validateVideoRequest } from "../cli/lib/models.mjs";
 import { loadPresets, findPreset, routeFor } from "../cli/lib/presets.mjs";
-import { RUNS_DIR, runDir, outPath, writeRecord } from "../cli/lib/run.mjs";
+import { RUNS_DIR, runDir, hasFolder, outPath, writeRecord } from "../cli/lib/run.mjs";
 import { uploadFile } from "../cli/lib/upload.mjs";
 import { probe, measureLoudness, dimsFor, RATIOS } from "../cli/lib/ffmpeg.mjs";
 import { extractFrames } from "../cli/lib/frames.mjs";
@@ -172,7 +172,7 @@ export function createServer({ deps = {}, catalog = loadCatalog(), mode = proces
 
   /** A file of a run: a bare name is looked for in the run folder; anything else is a client path. */
   const runFile = (dir, name, roots) =>
-    name.includes("/") || isAbsolute(name) ? clientPath(name, roots) : confinePath(join(dir, name), roots);
+    hasFolder(name) || isAbsolute(name) ? clientPath(name, roots) : confinePath(join(dir, name), roots);
 
   /** Outputs land in the run folder under a plain name, never a path, and never over a file already there. */
   const outName = (dir, name) => {

@@ -458,7 +458,7 @@ export interface DoctorResult {
 export type ChatEntry =
   | { id: string; kind: "user"; at: string; text: string }
   | { id: string; kind: "assistant"; at: string; text: string; streaming: boolean }
-  | { id: string; kind: "tool"; at: string; name: string; args: string; result: string | null; state: "running" | "done" | "failed"; proposal?: Proposal }
+  | { id: string; kind: "tool"; at: string; name: string; args: string; result: string | null; state: "running" | "done" | "failed"; proposal?: Proposal; filmPlan?: FilmPlan }
   | { id: string; kind: "notice"; at: string; text: string; tone: "error" | "info" };
 
 export interface ChatView {
@@ -483,6 +483,30 @@ export interface Proposal {
   estimateUsd: number | null;
   totalUsd: number | null;
   allowed: boolean;
+  problems: string[];
+}
+
+/** A film to make: what PUT /api/films/<name>/idea takes. */
+export interface FilmIdeaDraft {
+  text: string;
+  ratio: string | null;
+  lengthS: number | null;
+  look?: string | null;
+}
+export interface FilmShotDraft {
+  title: string;
+  durationS: number;
+  refs?: Scene["refs"];
+  cards?: Scene["cards"];
+}
+
+/** A whole film as Studio's chat planned it (propose_film). Nothing is written until Make this film. */
+export interface FilmPlan {
+  name: string;
+  idea: FilmIdeaDraft;
+  shots: FilmShotDraft[];
+  draftsUsd: number | null;
+  finalsUsd: number | null;
   problems: string[];
 }
 
@@ -681,7 +705,7 @@ export interface ReviewFrames {
 // Scenes. The mention types come from the module the server shares, so the
 // page and generation agree on what a ref, a stage and a mention are.
 export type { Ref, Cards, Stage, Span, StagePicks, ScenePicks } from "../../../cli/director/mentions.mjs";
-export interface SceneVersion { job: string; kind: "draft" | "final"; resolution: string; prompt: string; createdAt: string; file?: string; state: string | null; media: string | null; estimateUsd: number | null; actualUsd: number | null }
+export interface SceneVersion { job: string; kind: "draft" | "final"; resolution: string; prompt: string; createdAt: string; file?: string; state: string | null; media: string | null; estimateUsd: number | null; actualUsd: number | null; /** Why it failed, in the provider's words. */ error?: string | null }
 /** What a film is about: its words, and the ratio and total length it aims for. */
 /** `look` is a look's id; new shots start with it. Sent as null it is taken off. */
 export interface Idea { text: string; ratio: string | null; lengthS: number | null; look?: string | null }

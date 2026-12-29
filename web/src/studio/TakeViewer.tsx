@@ -2,13 +2,25 @@ import { useEffect, useRef, useState } from "react";
 import { api, ApiError } from "../api/client";
 import type { CheckResult, FramesResult, JobView } from "../api/types";
 import { SaveAssetForm } from "../library/SaveAssetForm";
-import { isVideo, mediaFile, takeCost, takeSpec, takeStatus } from "./format";
+import { CompareTakes } from "./CompareTakes";
+import { clip, isVideo, mediaFile, takeCost, takeSpec, takeStatus } from "./format";
+import { keepTabInside } from "./keepTabInside";
 import { reuseJob } from "./promptStore";
 
 const CHECKABLE = new Set(["submitted", "uncertain"]);
 
 /** One take, large, with what was asked for and what it cost, and the three things to do with it. */
-export function TakeViewer({ job, kinds, now, onClose }: { job: JobView; kinds: string[]; now: number; onClose: () => void }) {
+export function TakeViewer({ job, others = [], kinds, now, onReuse, onClose }: {
+  job: JobView;
+  /** The takes listed with it, newest first: Compare offers the finished ones. */
+  others?: JobView[];
+  kinds: string[];
+  now: number;
+  /** After Reuse or Try again has put the take's prompt and settings back in the bar. */
+  onReuse?: (job: JobView) => void;
+  onClose: () => void;
+}) {
+  const [comparing, setComparing] = useState(false);
   const [frames, setFrames] = useState<FramesResult | null>(null);
   const [saving, setSaving] = useState<string[] | null>(null);
   const [busy, setBusy] = useState<"frames" | "check" | null>(null);
@@ -18,13 +30,22 @@ export function TakeViewer({ job, kinds, now, onClose }: { job: JobView; kinds: 
   // the latest here so the Escape listener and the focus move happen once.
   const onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
+  const panel = useRef<HTMLDivElement>(null);
+  // Compare lies on top and takes the keys while it is open.
+  const comparingRef = useRef(comparing);
+  comparingRef.current = comparing;
   const media = job.media[0] ?? null;
   const status = takeStatus(job, now);
+  const comparable = others
+    .filter((j) => j.state === "succeeded" && j.media[0])
+    .map((j) => ({ id: j.id, name: clip(j.prompt ?? j.id, 60), media: j.media[0], note: `${takeSpec(j)} · ${takeCost(j)}` }));
 
   useEffect(() => {
     closeRef.current?.focus();
     // Capture phase: the viewer is on top, so it takes Escape before the chat drawer (which skips a handled one).
     const onKey = (e: KeyboardEvent) => {
+      if (comparingRef.current) return;
+      keepTabInside(e, panel.current);
       if (e.key !== "Escape" || e.defaultPrevented) return;
       e.preventDefault();
       onCloseRef.current();
@@ -52,7 +73,7 @@ export function TakeViewer({ job, kinds, now, onClose }: { job: JobView; kinds: 
 
   return (
     <div className="viewer" role="dialog" aria-modal="true" aria-labelledby="viewer-title" onClick={(e) => e.target === e.currentTarget && onClose()}>
-      <div className="viewer__panel">
+      <div className="viewer__panel" ref={panel}>
         <div className="viewer__media">
           {media && isVideo(media) && <video src={media} controls autoPlay loop playsInline />}
           {media && !isVideo(media) && <img src={media} alt={job.prompt ?? "Take"} />}
@@ -101,11 +122,17 @@ export function TakeViewer({ job, kinds, now, onClose }: { job: JobView; kinds: 
               className="button"
               onClick={() => {
                 reuseJob(job);
+                onReuse?.(job);
                 onClose();
               }}
             >
-              Reuse
+              {status.kind === "failed" ? "Try again" : "Reuse"}
             </button>
+            {media && comparable.length > 1 && (
+              <button type="button" className="button" onClick={() => setComparing(true)}>
+                Compare
+              </button>
+            )}
             {media && !isVideo(media) && (
               <button type="button" className="button" onClick={() => setSaving([`${job.run}/${mediaFile(media)}`])}>
                 Save to library
@@ -152,6 +179,7 @@ export function TakeViewer({ job, kinds, now, onClose }: { job: JobView; kinds: 
           )}
         </aside>
       </div>
+      {comparing && <CompareTakes takes={comparable} first={job.id} onClose={() => setComparing(false)} />}
     </div>
   );
 }

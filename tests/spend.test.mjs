@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { mkdtempSync, writeFileSync, existsSync, readFileSync, readdirSync, statSync, symlinkSync, lstatSync, linkSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { NO_FILE_LINKS } from "./fixtures/links.mjs";
 import { spawn, spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
@@ -62,7 +63,7 @@ describe("limits", () => {
     assert.deepEqual(readdirSync(dir).sort(), ["limits.json", "old-copy.json"], "no temp file is left beside it");
   });
 
-  test("a limits.json that is a symlink stays one, and its target is what changes", () => {
+  test("a limits.json that is a symlink stays one, and its target is what changes", { skip: NO_FILE_LINKS }, () => {
     const dir = mkdtempSync(join(tmpdir(), "kie-lim-"));
     const target = join(dir, "dotfiles-limits.json");
     const path = join(dir, "limits.json");

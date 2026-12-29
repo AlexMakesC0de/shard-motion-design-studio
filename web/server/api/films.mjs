@@ -14,6 +14,7 @@ import { RUNS_DIR, isInside, runDir, claimArtifact, landArtifact } from "../../.
 import { unknown } from "../../../cli/lib/errors.mjs";
 import { parseSrt } from "../../../cli/lib/caption.mjs";
 import { readFilmJson } from "../../../cli/director/files.mjs";
+import { addSampleFilm } from "../../../cli/director/sample.mjs";
 import { libraryNames } from "../../../cli/director/mentions.mjs";
 import { countedUsd } from "../../../cli/core/jobs.mjs";
 import { RATIOS } from "../../../cli/lib/ffmpeg.mjs";
@@ -218,6 +219,7 @@ export function plainStem(name, fallback) {
 
 export function registerFilms(router, { following, maxAudioBytes = MAX_AUDIO_UPLOAD, deps = {} } = {}) {
   router.get("/api/films", () => filmsList());
+  router.post("/api/films/sample", () => addSampleFilm());
   router.get("/api/films/:slug/progress", ({ params }) => filmProgress(params.slug));
   router.post("/api/films/:slug/reveal", ({ params }) => {
     (deps.reveal ?? revealDir)(revealable(params.slug));

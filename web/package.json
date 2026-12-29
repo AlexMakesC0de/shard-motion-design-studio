@@ -9,8 +9,9 @@
     "codex-protocol": "node scripts/codex-protocol.mjs",
     "dev": "vite",
     "test": "npm run test:server && npm run test:page",
-    "test:server": "node --test 'tests/*.test.mjs'",
-    "test:page": "vitest run"
+    "test:server": "node --test \"tests/*.test.mjs\"",
+    "test:page": "vitest run",
+    "typecheck": "tsc --noEmit"
   },
   "engines": {
     "node": ">=22"

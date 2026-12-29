@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import { createServer, request } from "node:http";
 import { mkdirSync, symlinkSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { NO_FILE_LINKS } from "../../tests/fixtures/links.mjs";
 
 const { createRouter, createHandler } = await import("../server/http.mjs");
 const { serveMedia, mediaUrl } = await import("../server/media.mjs");
@@ -16,7 +17,7 @@ mkdirSync(join(LIBRARY, "bottle"), { recursive: true });
 writeFileSync(join(LIBRARY, "bottle", "1.png"), Buffer.from([0x89, 0x50, 0x4e, 0x47]));
 writeFileSync(join(RUNS, "zed", "big.mp4"), Buffer.alloc(5 * 1024 * 1024, 7));
 writeFileSync(join(tmp, "outside.txt"), "nope");
-symlinkSync(join(tmp, "outside.txt"), join(RUNS, "zed", "link.mp4"));
+if (!NO_FILE_LINKS) symlinkSync(join(tmp, "outside.txt"), join(RUNS, "zed", "link.mp4"));
 
 let port, server;
 before(async () => {
@@ -122,7 +123,7 @@ describe("media", () => {
     const cases = [
       ["/media/runs/.jobs/secret.json", 400, "{}"],
       ["/media/runs/..%2Foutside.txt", 400, "nope"],
-      ["/media/runs/zed/link.mp4", 400, "nope"],
+      ...(NO_FILE_LINKS ? [] : [["/media/runs/zed/link.mp4", 400, "nope"]]),
       ["/media/other/x", 404, null],
     ];
     for (const [p, status, contents] of cases) {

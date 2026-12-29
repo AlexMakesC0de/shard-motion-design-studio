@@ -3,6 +3,7 @@ import { ApiError } from "../api/client";
 import type { Scene, ScenePreview, SceneVersion } from "../api/types";
 import { Icon } from "../app/icons";
 import { usd } from "../studio/format";
+import { CompareTakes } from "../studio/CompareTakes";
 import { useNow } from "../studio/useJobs";
 import "./scene.css";
 
@@ -20,6 +21,7 @@ function stateWord(v: SceneVersion) {
   return "record missing";
 }
 
+const hasFailed = (v: SceneVersion) => Boolean(v.state && (v.state.startsWith("failed") || v.state === "refused"));
 const isRunning = (v: SceneVersion) => Boolean(v.state && RUNNING.has(v.state));
 
 /** What a version's frame says when it has nothing to play. */
@@ -102,6 +104,9 @@ export function useMaking({ preview, onDraft, onFinal, onChoose }: {
     finalPrice: preview?.prices[final === "720p" ? "final720" : "final1080"],
     draft: () => make(onDraft),
     makeFinal: () => make(() => onFinal(final)),
+    /** A failed take, made again as it was: a draft, or a final at its own resolution. */
+    retry: (v: SceneVersion) => make(() => (v.kind === "draft" ? onDraft() : onFinal(v.resolution as Final))),
+    retryPrice: (v: SceneVersion) => preview?.prices[v.kind === "draft" ? "draft" : v.resolution === "720p" ? "final720" : "final1080"],
     choose,
     dismissUnsure: () => setUnsure(null),
   };
@@ -148,15 +153,35 @@ export function Player({ scene, version, name, onChoose }: { scene: Scene; versi
 }
 
 /** Every take, newest first, as a small frame: pick one to watch it, Star the one the film plays. */
-export function VersionList({ scene, shown, onShow, onChoose }: { scene: Scene; shown: string | null; onShow(job: string): void; onChoose(job: string): void }) {
+export function VersionList({ scene, shown, making, onShow, onChoose }: { scene: Scene; shown: string | null; making: Making; onShow(job: string): void; onChoose(job: string): void }) {
+  const [comparing, setComparing] = useState(false);
   const now = useNow(1000);
   const labels = versionNames(scene.versions);
   if (scene.versions.length === 0) return null;
+  const comparable = scene.versions
+    .map((v, i) => ({ v, name: labels[i] }))
+    .filter(({ v }) => v.media)
+    .reverse()
+    .map(({ v, name }) => ({ id: v.job, name, media: v.media!, note: [v.resolution, cost(v) != null && usd(cost(v)!)].filter(Boolean).join(" · ") }));
   return (
     <section className="scene-versions" aria-label="Takes">
       <h2 className="scene-head">
         Takes <span className="scene-head__n">{scene.versions.length}</span>
+        {comparable.length > 1 && (
+          <button type="button" className="button button--quiet scene-versions__compare" onClick={() => setComparing(true)}>
+            Compare
+          </button>
+        )}
       </h2>
+      {comparing && (
+        <CompareTakes
+          takes={comparable}
+          first={comparable.some((t) => t.id === shown) ? shown! : comparable[0].id}
+          starred={scene.chosen}
+          onStar={onChoose}
+          onClose={() => setComparing(false)}
+        />
+      )}
       <ol className="scene-versions__list" aria-label="Takes">
         {scene.versions
           .map((v, i) => ({ v, name: labels[i] }))
@@ -197,6 +222,14 @@ export function VersionList({ scene, shown, onShow, onChoose }: { scene: Scene; 
                   </span>
                   {price != null && <span className="mono scene-price">{usd(price)}</span>}
                 </div>
+                {hasFailed(v) && (
+                  <>
+                    <p className="scene-version__why">{v.error?.split("\n")[0] || "No reason given."}</p>
+                    <button type="button" className="button scene-version__retry" disabled={making.held || making.retryPrice(v)?.usd == null} title="Films the shot as it is written now" onClick={() => void making.retry(v)}>
+                      Try again <span className="mono scene-price">{priceText(making.retryPrice(v))}</span>
+                    </button>
+                  </>
+                )}
                 {chosen ? (
                   <span className="scene-version__chosen">Starred</span>
                 ) : (

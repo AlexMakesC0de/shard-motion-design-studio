@@ -4,10 +4,12 @@ import { spawnSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, realpathSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { NO_FILE_LINKS } from "./fixtures/links.mjs";
 
 const hasFfmpeg = spawnSync("ffmpeg", ["-version"]).status === 0;
 const tmp = realpathSync(mkdtempSync(join(tmpdir(), "kie-director-cli-")));
-const KIE = new URL("../cli/kie.mjs", import.meta.url).pathname;
+const KIE = fileURLToPath(new URL("../cli/kie.mjs", import.meta.url));
 const env = { ...process.env, KIE_RUNS_DIR: join(tmp, "runs"), KIE_LIBRARY_DIR: join(tmp, "library"), KIE_LIMITS_FILE: join(tmp, "limits.json") };
 mkdirSync(env.KIE_RUNS_DIR);
 const kie = (...args) => {
@@ -127,7 +129,7 @@ describe("kie shots, film, review and cut", () => {
     assert.doesNotMatch(kie("shots", "--run", "sea").out, /auto-redo/);
   });
 
-  test("kie still confines the style still to the allowed folders, links included", async () => {
+  test("kie still confines the style still to the allowed folders, links included", { skip: NO_FILE_LINKS }, async () => {
     const { png } = await import("./fixtures/images.mjs");
     writeFileSync(join(tmp, "outside.png"), png(1280, 720));
     assert.equal(kie("brief", "--run", "styled", "--file", file("sb.json", { takeaway: "Calm", durationS: 4, aspectRatio: "16:9", filmType: "live-action" })).code, 0);
@@ -170,7 +172,7 @@ describe("kie shots, film, review and cut", () => {
     r = kie("cut", "--run", "sea");
     assert.equal(r.code, 0, r.err);
     assert.match(r.out, /s1 {2}s1-take\.mp4 {2}0\.8s \+4s\n {2}s2 {2}s2-take\.mp4 {2}0\.5s \+6s\n/);
-    assert.match(r.out, /→ .+\/runs\/sea\/film\.mp4 {2}\(10s\)/);
+    assert.match(r.out, /→ .+[\\/]runs[\\/]sea[\\/]film\.mp4 {2}\(10s\)/);
 
     r = kie("shots", "--run", "sea");
     assert.match(r.out, /s1 {2}4s {2}no still · take s1-take\.mp4 · pass\ns2 {2}6s {2}no still · take s2-take\.mp4 · not reviewed\n\ncut: film\.mp4 · 10s/);

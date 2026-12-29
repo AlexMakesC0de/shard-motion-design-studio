@@ -188,7 +188,7 @@ describe("film progress", () => {
   test("reveal refuses a runs/<slug> that is a link to a folder elsewhere, and opens nothing", async () => {
     const outside = join(tmp, "outside-folder");
     mkdirSync(outside, { recursive: true });
-    symlinkSync(outside, join(RUNS, "linked-film"));
+    symlinkSync(outside, join(RUNS, "linked-film"), "junction");
     const before = revealed.length;
     const r = await req(port, "/api/films/linked-film/reveal", { method: "POST", body: {} });
     assert.equal(r.status, 400, r.text);

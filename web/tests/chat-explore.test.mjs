@@ -13,6 +13,7 @@ const { createTools } = await import("../server/chat/tools.mjs");
 const { barLine } = await import("../server/api/chat.mjs");
 const { codexArgs } = await import("../server/chat/codex.mjs");
 const { explorePrompt } = await import("../server/chat/prompt.mjs");
+const { filmPlanOf } = await import("../server/chat/transcript.mjs");
 const anthropic = await import("../server/chat/anthropic.mjs");
 const compatible = await import("../server/chat/compatible.mjs");
 const { createTurnLog } = await import("../server/chat/transcript.mjs");
@@ -54,7 +55,7 @@ const sse = (events) => events.map((e) => `event: ${e.type ?? "message"}\ndata: 
 const stream = (events) => new Response(sse(events), { status: 200, headers: { "content-type": "text/event-stream" } });
 
 describe("Explore's tools", () => {
-  test("are only the free ones that read, plus propose_take: nothing that spends, saves or deletes", async () => {
+  test("are only the free ones that read, plus propose_take and propose_film: nothing that spends, saves or deletes", async () => {
     const tools = createTools({ catalog: undefined, mode: "explore" });
     try {
       const names = (await tools.functions()).map((f) => f.name).sort();
@@ -99,6 +100,45 @@ describe("Explore's tools", () => {
     } finally {
       await tools.close();
     }
+  });
+});
+
+describe("Explore's film plan", () => {
+  const shot = (over = {}) => ({ title: "The alley", scene: "A wet neon alley.", stages: [{ title: "Walk", seconds: 6, action: "A courier walks in." }], ...over });
+
+  test("propose_film returns every shot in full with its prices, and saves and spends nothing", async () => {
+    const tools = createTools({ deps: stubs.deps, mode: "explore" });
+    try {
+      const before = stubs.calls.create.length;
+      const r = await tools.call("propose_film", { name: "Night Courier", idea: "A courier crosses the city at night.", look: "neo-noir", shots: [shot(), shot({ title: "The door", stages: [{ title: "Knock", seconds: 4, action: "They knock." }] })] });
+      assert.equal(r.isError, undefined, JSON.stringify(r.content));
+      const sc = r.structuredContent;
+      assert.deepEqual([sc.film.name, sc.film.idea.lengthS, sc.film.shots.length], ["Night Courier", 10, 2]);
+      assert.ok(sc.film.shots[0].cards.style, "the look's words are in the shot");
+      assert.ok(sc.draftsUsd > 0 && sc.finalsUsd > sc.draftsUsd);
+      assert.deepEqual(filmPlanOf("propose_film", r).shots, sc.film.shots);
+      assert.equal(filmPlanOf("propose_take", r), null);
+      assert.equal(stubs.calls.create.length, before);
+      assert.equal(existsSync(join(RUNS, "night-courier")), false);
+    } finally {
+      await tools.close();
+    }
+  });
+
+  test("a missing Library item is a problem on its shot; a shot of 2 seconds is refused", async () => {
+    const tools = createTools({ deps: stubs.deps, mode: "explore" });
+    try {
+      const r = await tools.call("propose_film", { name: "x", idea: "y", shots: [shot({ scene: "@library:nobody-here waits." })] });
+      assert.match(r.structuredContent.problems.join(" "), /Shot 1:.*nobody-here/);
+      const bad = await tools.call("propose_film", { name: "x", idea: "y", shots: [shot({ stages: [{ title: "a", seconds: 2, action: "b" }] })] });
+      assert.equal(bad.isError, true);
+    } finally {
+      await tools.close();
+    }
+  });
+
+  test("the bar says a film is wanted", () => {
+    assert.equal(barLine({ kind: "film", aspectRatio: "9:16", lengthS: 30, look: null }), "(The prompt bar now: film · 9:16 · about 30s in all · no look.)");
   });
 });
 
@@ -226,7 +266,7 @@ describe("Anthropic", () => {
     const r = await call("/api/chat-settings/keys/anthropic", { method: "PUT", body: { key: ANTHROPIC_KEY } });
     assert.equal(r.status, 200, r.text);
     assert.equal(r.json.keys.anthropic.keySaved, true);
-    assert.equal(statSync(join(tmp, "chat-anthropic.key")).mode & 0o777, 0o600);
+    if (process.platform !== "win32") assert.equal(statSync(join(tmp, "chat-anthropic.key")).mode & 0o777, 0o600);
     assert.equal((await call("/api/chat-settings/keys/nobody", { method: "PUT", body: { key: ANTHROPIC_KEY } })).status, 404);
   });
 

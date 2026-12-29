@@ -119,6 +119,21 @@
 /* Image and Video scroll their own areas, so the controls stay on screen. */
 .app__main[data-screen="image"], .app__main[data-screen="video"], .app__main[data-screen="jutsu"], .app__main[data-screen="influencers"] { overflow: hidden; padding: var(--space-3) var(--space-4) var(--space-4); }
 
+/* Every place stays in view down to a small laptop: first the spend bar goes, then the badges and some air. */
+@media (min-width: 961px) { .topnav { flex: none; } }
+@media (max-width: 1400px) {
+  .topnav__link { padding: 8px 7px; }
+  .topbar .spend-meter__bar, .topbar .spend-meter__label { display: none; }
+}
+@media (max-width: 1240px) {
+  .topbar { gap: var(--space-3); }
+  .topnav__link { font-size: 14px; }
+  .topnav__badge { display: none; }
+}
+/* Narrower still, the places scroll; the faded edge says there are more. */
+@media (max-width: 960px) {
+  .topnav { padding-right: 24px; mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent); }
+}
 /* Narrow windows: the studio's places scroll with the rest; the spend bar shrinks. */
 @media (max-width: 760px) {
   .topbar { gap: var(--space-2); padding: 0 var(--space-2); }

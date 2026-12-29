@@ -16,6 +16,9 @@ export function isInside(path, root) {
   return rel !== "" && !isAbsolute(rel) && rel.split(sep)[0] !== "..";
 }
 
+/** True when a name says which folder it is in, with either slash on Windows. */
+export const hasFolder = (name) => name.includes("/") || name.includes(sep);
+
 const SLUG = /^[a-z0-9][a-z0-9-]{0,80}$/;
 
 /** Create's own run: one-off scenes that belong to no film. Hidden from film lists. */
@@ -124,14 +127,14 @@ export async function landArtifact(dir, base, ext, fetchTo) {
 export function outPath(dir, out, base, ext) {
   if (!out) return nextArtifact(dir, base, ext).path;
   if (isAbsolute(out)) return out;
-  if (out.includes("/")) return resolve(out);
+  if (hasFolder(out)) return resolve(out);
   return join(dir, out);
 }
 
 /** Same rule for inputs: a bare name is looked for in the run directory first. */
 export function inPath(dir, name) {
   if (!name) return null;
-  if (isAbsolute(name) || name.includes("/")) return resolve(name);
+  if (isAbsolute(name) || hasFolder(name)) return resolve(name);
   const inRun = join(dir, name);
   return existsSync(inRun) ? inRun : resolve(name);
 }

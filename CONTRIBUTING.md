@@ -40,6 +40,7 @@ Run these before you open a pull request. CI runs the same ones on every push.
 npm test             # CLI
 npm run test:web     # studio (server and page)
 npm run test:mcp     # MCP server
+npm run typecheck    # the studio's TypeScript
 npm run validate     # only if skills/motion-design changed (needs Python 3.10+)
 ```
 

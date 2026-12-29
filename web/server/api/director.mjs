@@ -4,7 +4,7 @@
 // and followed in the background; when one settles, `settled(id)` moves the
 // film's queue on: the rest of the stills once the style still exists, and
 // Film all for the shots that continue from a finished take.
-import { join } from "node:path";
+import { basename, join } from "node:path";
 import { runDir } from "../../../cli/lib/run.mjs";
 import { uploadFile } from "../../../cli/lib/upload.mjs";
 import { usage } from "../../../cli/lib/errors.mjs";
@@ -291,7 +291,7 @@ export function registerDirector(router, { catalog, deps = {}, follower, tasks, 
     };
     const task = tasks.start(params.slug, "cut", "Cut", async ({ progress, signal }) => {
       const r = await cutFilm(params.slug, { store: context().store, ...inputs, onLine: progress, signal });
-      return { outputs: [{ name: r.out.split("/").pop(), url: mediaUrl(r.out) }], warnings: r.notes };
+      return { outputs: [{ name: basename(r.out), url: mediaUrl(r.out) }], warnings: r.notes };
     });
     return { task };
   });

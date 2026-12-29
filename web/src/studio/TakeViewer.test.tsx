@@ -18,6 +18,31 @@ describe("TakeViewer", () => {
     expect(onClose).toHaveBeenCalled();
   });
 
+  test("Escape in Compare closes Compare and leaves the viewer open, and Tab stays inside", () => {
+    const onClose = vi.fn();
+    const takes = [job(), job({ id: "j-20261031-other1" })];
+    render(<TakeViewer job={takes[0]} others={takes} kinds={KINDS} now={NOW} onClose={onClose} />);
+    fireEvent.click(screen.getByRole("button", { name: "Compare" }));
+    const compare = screen.getByRole("dialog", { name: "Compare two takes" });
+    const right = screen.getByLabelText("Right take");
+    right.focus();
+    fireEvent.keyDown(right, { key: "Tab" });
+    expect(screen.getByRole("button", { name: "Play both" })).toHaveFocus();
+    fireEvent.keyDown(document.activeElement!, { key: "Escape" });
+    expect(compare).not.toBeInTheDocument();
+    expect(onClose).not.toHaveBeenCalled();
+    fireEvent.keyDown(window, { key: "Escape" });
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  test("Try again tells the page which take is back in the bar", () => {
+    const onReuse = vi.fn();
+    const failed = job({ state: "failed-unconfirmed", media: [] });
+    render(<TakeViewer job={failed} kinds={KINDS} now={NOW} onReuse={onReuse} onClose={vi.fn()} />);
+    fireEvent.click(screen.getByRole("button", { name: "Try again" }));
+    expect(onReuse).toHaveBeenCalledWith(failed);
+  });
+
   test("Frames asks for the take's file in its run and shows the sheet", async () => {
     const fetchMock = vi.fn(
       routes({ "/api/frames": () => ({ sheet: "/media/runs/zed/out-frames/sheet.jpg", first: null, last: null, firstPath: "zed/out-frames/first.png", lastPath: "zed/out-frames/last.png", times: [], durationS: 4 }) }),

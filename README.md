@@ -25,7 +25,7 @@ Shard is a web studio, a command line tool and an MCP server that share the same
 
 Shard sends generation jobs to [kie.ai](https://kie.ai), where one API key reaches Seedance, Kling, Veo, Wan, MiniMax, GPT Image, Nano Banana, ElevenLabs, Suno and others. Shard is free. Generating needs a kie.ai account with credit, and you pay kie for what you make.
 
-It is developed on macOS. On Windows the free skill below has been run and the studio opens, but generating is untested. Linux is untested.
+It is developed on macOS. The tests also run on Linux and, apart from a few that need Unix tools or file links, on Windows, but nobody has reported making a whole film there yet.
 
 ## Try it free
 
@@ -89,7 +89,7 @@ These parts cost nothing:
 
 ## Quick start
 
-You need **Node 22 or newer**. A **kie.ai API key** is needed only to generate, and ffmpeg only to finish films. The commands are for macOS. [docs/setup.md](docs/setup.md) explains each step and has a troubleshooting table.
+You need **Node 22 or newer**. A **kie.ai API key** is needed only to generate, and ffmpeg only to finish films. The studio's first page lists what is still missing and how to add it. [docs/setup.md](docs/setup.md) explains each step, with the commands for Windows, and has a troubleshooting table.
 
 1. **Get the code and install the tools.** The installer puts `kie` on your PATH, links the skills into Claude Code, Codex and Kimi when they are installed, and registers the MCP server.
 
@@ -99,7 +99,7 @@ You need **Node 22 or newer**. A **kie.ai API key** is needed only to generate, 
    node install.mjs            # --dry-run shows what it would change first
    ```
 
-2. **Open the studio.** It runs on http://127.0.0.1:4317 and only answers your own machine. You can look around and plan a film without a key.
+2. **Open the studio.** It runs on http://127.0.0.1:4317 and only answers your own machine. You can look around and plan a film without a key. **Open the sample film** puts a small finished film in your projects, with four takes to play and cut.
 
    ```bash
    npm --prefix web install
@@ -154,7 +154,7 @@ Do not generate any image, video or audio, and do not spend money at any step. F
 |---|---|
 | **Ready** | Studio (Image, Video, films scene by scene, Library, Looks, Skills, spend), AI Influencers and character sheets, the `kie` command line, spending limits, the MCP server for Claude Code and Codex, the skill library, 17 Looks, Remotion graphics templates, the free launch video skill |
 | **Experimental** | Openjutsu (beta), WaveSpeed routes, Claude Desktop (you paste the config yourself), Linux and Windows. Joining shots and adding a title worked on the trailer. Captions, loudness and other aspect ratios pass their tests but have not been tried on a full film. |
-| **Planned** | ffmpeg check at startup, Silent and Loop switches, take comparison and Retry, Next beat and Coverage in Scenes, self-hosted Openjutsu |
+| **Planned** | Silent and Loop switches, Next beat and Coverage in Scenes, self-hosted Openjutsu |
 
 Prices come from each provider's page on the date in `cli/models.json` and can go out of date. The command line warns you when they are old. [ROADMAP.md](ROADMAP.md) has the details, and [CONTRIBUTING.md](CONTRIBUTING.md) explains how to help.
 

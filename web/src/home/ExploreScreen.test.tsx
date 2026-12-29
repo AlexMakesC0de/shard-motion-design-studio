@@ -3,7 +3,8 @@ import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testi
 import { ExploreScreen, resetExploreForTests } from "./ExploreScreen";
 import { getDraft, resetForTests } from "../studio/promptStore";
 import { emitForTests } from "../app/useStudio";
-import type { ChatEntry, Proposal } from "../api/types";
+import type { ChatEntry, FilmPlan, Proposal } from "../api/types";
+import { startWithFilm } from "./makeFilm";
 import { chatSettings, estimate, looksView, model, routes, toolLine, userLine } from "../test-fixtures";
 
 const seedance = model({ audioOff: { param: "generate_audio", value: false } });
@@ -330,5 +331,64 @@ describe("Explore", () => {
     await waitFor(() => expect(getDraft().model).toBe("nano-banana-2"));
     for (const name of ["Look", "Camera", "Lighting", "Colour"]) expect(screen.getByRole("button", { name: new RegExp(`^${name}`) })).toBeDisabled();
     expect(screen.queryByRole("combobox", { name: "Duration" })).toBeNull();
+  });
+
+  const plan: FilmPlan = {
+    name: "Night Courier",
+    idea: { text: "A courier crosses the city.", ratio: "16:9", lengthS: 10, look: "neo-noir" },
+    shots: [
+      { title: "The alley", durationS: 6 },
+      { title: "The door", durationS: 4 },
+    ],
+    draftsUsd: 0.8,
+    finalsUsd: 2,
+    problems: [],
+  };
+
+  test("a film the AI planned shows its shots; Make this film writes them under a free name and opens it", async () => {
+    const save = vi.fn(() => ({ idea: plan.idea, scenes: [] }));
+    const f = page({
+      entries: [userLine("a courier film"), toolLine({ id: "t-film", name: "propose_film", state: "done", result: "Showed the plan", filmPlan: plan })],
+      more: { "/api/films": () => [{ run: "night-courier" }], "/api/films/night-courier-2/idea": save },
+    });
+    const card = await screen.findByRole("region", { name: "Film plan: Night Courier" });
+    expect(within(card).getAllByRole("listitem").map((li) => li.textContent)).toEqual(["The alley6s", "The door4s"]);
+    expect(card).toHaveTextContent("$0.80");
+    fireEvent.click(within(card).getByRole("button", { name: "Make this film" }));
+    await waitFor(() => expect(window.location.hash).toBe("#/films/night-courier-2/idea"));
+    expect(JSON.parse(String((calls(f, "/api/films/night-courier-2/idea", "PUT")[0][1] as RequestInit).body))).toEqual({ idea: plan.idea, scenes: plan.shots, create: true });
+    expect(posts(f, "/api/generate")).toHaveLength(0);
+    // Back in the conversation, the same plan opens the film it made.
+    cleanup();
+    page({
+      entries: [toolLine({ id: "t-film", name: "propose_film", state: "done", result: "Showed the plan", filmPlan: plan })],
+      more: { "/api/films": () => [{ run: "night-courier-2" }] },
+    });
+    expect(await screen.findByRole("link", { name: "Open the film" })).toHaveAttribute("href", "#/films/night-courier-2/idea");
+    localStorage.removeItem("shard.explore.madeFilm.t-film");
+  });
+
+  test("Film with an AI asks it for a plan, telling it the shape and length", async () => {
+    const f = page();
+    fireEvent.click(screen.getByRole("button", { name: "Film" }));
+    expect(screen.queryByRole("button", { name: /^Generate/ })).toBeNull();
+    fireEvent.change(screen.getByRole("textbox", { name: "What is the film about?" }), { target: { value: "a courier film" } });
+    const go = await screen.findByRole("button", { name: /Plan my film/ });
+    fireEvent.click(go);
+    await waitFor(() => expect(posts(f, "/api/explore/chats/")).toHaveLength(1));
+    expect(JSON.parse(String((posts(f, "/api/explore/chats/")[0][1] as RequestInit).body))).toMatchObject({ text: "a courier film", bar: { kind: "film", aspectRatio: "16:9", lengthS: 15 } });
+  });
+
+  test("New film opens on Film; with no AI it starts the film from your words", async () => {
+    startWithFilm();
+    const f = page({ connected: false, more: { "/api/films": () => [], "/api/films/a-courier-film/idea": () => ({ idea: null, scenes: [] }) } });
+    expect(screen.getByRole("button", { name: "Film" })).toHaveAttribute("aria-pressed", "true");
+    fireEvent.change(screen.getByRole("textbox", { name: "What is the film about?" }), { target: { value: "a courier film" } });
+    fireEvent.click(await screen.findByRole("button", { name: /Start my film/ }));
+    await waitFor(() => expect(window.location.hash).toBe("#/films/a-courier-film/idea"));
+    expect(calls(f, "/api/films/a-courier-film/idea", "PUT")).toHaveLength(1);
+    cleanup();
+    page();
+    expect(screen.getByRole("button", { name: "Video" })).toHaveAttribute("aria-pressed", "true");
   });
 });
