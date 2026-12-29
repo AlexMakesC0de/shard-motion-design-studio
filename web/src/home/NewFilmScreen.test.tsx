@@ -2,7 +2,7 @@
 import { describe, test, expect, vi, beforeEach } from "vitest";
 import { render, screen, fireEvent, waitFor, within } from "@testing-library/react";
 import { NewFilmScreen } from "./NewFilmScreen";
-import { errorResponse, routes } from "../test-fixtures";
+import { errorResponse, looksView, routes } from "../test-fixtures";
 import type { FilmSummary } from "../api/types";
 
 const film = (run: string, modified: string): FilmSummary => ({ run, modified, files: 1, takes: 1, cover: null, progress: null });
@@ -51,10 +51,22 @@ describe("NewFilmScreen", () => {
     await screen.findByRole("article", { name: "rain-on-glass-a" }); // the film list has loaded
     fireEvent.change(await screen.findByRole("textbox", { name: "What is the film about?" }), { target: { value: "Rain on glass, a cup going cold" } });
     fireEvent.change(screen.getByRole("combobox", { name: "Length" }), { target: { value: "8" } });
-    fireEvent.click(screen.getByRole("button", { name: "Plan my film" }));
+    fireEvent.click(screen.getByRole("button", { name: "Start my film" }));
     await waitFor(() => expect(window.location.hash).toBe("#/films/rain-on-glass-a-2/idea"));
     const body = JSON.parse(String((put.mock.calls[0] as unknown as [RequestInit])[0].body));
     expect(body).toEqual({ idea: { text: "Rain on glass, a cup going cold", ratio: "16:9", lengthS: 8 }, create: true });
+  });
+
+  test("a picked look is saved with the film", async () => {
+    const put = vi.fn(() => ({}));
+    vi.stubGlobal("fetch", vi.fn(routes({ "/api/films": () => [], "/api/looks": () => looksView, "/api/films/rain-on-glass/idea": put })));
+    render(<NewFilmScreen />);
+    fireEvent.click(await screen.findByRole("button", { name: /^Neo-noir night/ }));
+    fireEvent.change(screen.getByRole("textbox", { name: "What is the film about?" }), { target: { value: "Rain on glass" } });
+    await waitFor(() => expect(screen.getByRole("button", { name: "Start my film" })).toBeEnabled());
+    fireEvent.click(screen.getByRole("button", { name: "Start my film" }));
+    await waitFor(() => expect(put).toHaveBeenCalled());
+    expect(JSON.parse(String((put.mock.calls[0] as unknown as [RequestInit])[0].body)).idea.look).toBe("neo-noir");
   });
 
   test("Start film waits for the film list, which its name must not clash with", async () => {
@@ -62,7 +74,7 @@ describe("NewFilmScreen", () => {
     render(<NewFilmScreen />);
     fireEvent.change(screen.getByRole("textbox", { name: "What is the film about?" }), { target: { value: "Rain on glass" } });
     await new Promise((r) => setTimeout(r, 20)); // the list never answers
-    expect(screen.getByRole("button", { name: "Plan my film" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Start my film" })).toBeDisabled();
   });
 
   test("a film list that fails to load says so, and Start film stays off", async () => {
@@ -70,13 +82,13 @@ describe("NewFilmScreen", () => {
     render(<NewFilmScreen />);
     fireEvent.change(screen.getByRole("textbox", { name: "What is the film about?" }), { target: { value: "Rain on glass" } });
     expect(await screen.findByRole("alert")).toHaveTextContent("Couldn't load your films, so a new one can't be named yet: disk full");
-    expect(screen.getByRole("button", { name: "Plan my film" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Start my film" })).toBeDisabled();
   });
 
   test("Start film waits for words", async () => {
     vi.stubGlobal("fetch", vi.fn(routes({ "/api/films": () => [], "/api/director/menu": () => menu })));
     render(<NewFilmScreen />);
-    expect(await screen.findByRole("button", { name: "Plan my film" })).toBeDisabled();
+    expect(await screen.findByRole("button", { name: "Start my film" })).toBeDisabled();
   });
 
   test("a name taken since the list loaded: reads the list again and starts the film under the next free name", async () => {
@@ -98,8 +110,8 @@ describe("NewFilmScreen", () => {
     render(<NewFilmScreen />);
     const box = screen.getByRole("textbox", { name: "What is the film about?" });
     fireEvent.change(box, { target: { value: "Rain on glass" } });
-    await waitFor(() => expect(screen.getByRole("button", { name: "Plan my film" })).toBeEnabled());
-    fireEvent.click(screen.getByRole("button", { name: "Plan my film" }));
+    await waitFor(() => expect(screen.getByRole("button", { name: "Start my film" })).toBeEnabled());
+    fireEvent.click(screen.getByRole("button", { name: "Start my film" }));
     await waitFor(() => expect(window.location.hash).toBe("#/films/rain-on-glass-2/idea"));
     expect(taken).toHaveBeenCalledTimes(1);
     expect(lists).toBe(2);
@@ -121,10 +133,10 @@ describe("NewFilmScreen", () => {
     );
     render(<NewFilmScreen />);
     fireEvent.change(screen.getByRole("textbox", { name: "What is the film about?" }), { target: { value: "Rain on glass" } });
-    await waitFor(() => expect(screen.getByRole("button", { name: "Plan my film" })).toBeEnabled());
-    fireEvent.click(screen.getByRole("button", { name: "Plan my film" }));
+    await waitFor(() => expect(screen.getByRole("button", { name: "Start my film" })).toBeEnabled());
+    fireEvent.click(screen.getByRole("button", { name: "Start my film" }));
     expect(await screen.findByRole("alert")).toHaveTextContent("runs/rain-on-glass-2 already exists");
     expect(window.location.hash).toBe("");
-    expect(screen.getByRole("button", { name: "Plan my film" })).toBeEnabled();
+    expect(screen.getByRole("button", { name: "Start my film" })).toBeEnabled();
   });
 });

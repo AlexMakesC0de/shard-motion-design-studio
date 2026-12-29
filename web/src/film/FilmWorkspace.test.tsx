@@ -1,11 +1,12 @@
 // web/src/film/FilmWorkspace.test.tsx
 import { describe, test, expect, vi, beforeEach } from "vitest";
-import { act, render, screen, waitFor, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { FilmWorkspace } from "./FilmWorkspace";
+import { exportBlock } from "./EditStep";
 import { errorResponse, job, routes, task, toolLine } from "../test-fixtures";
 import { emitForTests } from "../app/useStudio";
 import { getRun, resetForTests } from "../studio/promptStore";
-import type { FilmProgress } from "../api/types";
+import type { EditView, FilmProgress } from "../api/types";
 
 const progress = (over: Partial<FilmProgress> = {}): FilmProgress => ({
   step: "scenes",
@@ -69,9 +70,44 @@ describe("FilmWorkspace", () => {
     render(<FilmWorkspace slug="boat" step="idea" />);
     const box = await screen.findByRole("textbox", { name: "What is the film about?" });
     await waitFor(() => expect(box).toHaveValue("A boat at dawn"));
-    expect(await screen.findByRole("textbox", { name: "Scene 1 title" })).toHaveValue("Harbour");
+    expect(await screen.findByRole("textbox", { name: "Shot 1 title" })).toHaveValue("Harbour");
     expect(screen.getByText("14s planned")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Next: Cast" })).toHaveAttribute("href", "#/films/boat/references");
+  });
+
+  test("the next thing to do is a link only when it is on another step", async () => {
+    vi.stubGlobal("fetch", vi.fn(routes(film(() => progress({ next: { text: "Plan the shots", step: "idea" } })))));
+    const { unmount } = render(<FilmWorkspace slug="boat" step="idea" />);
+    expect((await screen.findByText("Plan the shots")).tagName).toBe("B");
+    unmount();
+    render(<FilmWorkspace slug="boat" step="references" />);
+    expect(await screen.findByRole("link", { name: "Plan the shots" })).toHaveAttribute("href", "#/films/boat/idea");
+  });
+
+  test("Cast puts a Library item into every shot that lacks it", async () => {
+    const scenes = [scene("s1"), scene("s2", { refs: [{ id: "r1", source: "library:alex" }] }), scene("s3")];
+    const library = [{ name: "alex", kind: "character", description: "", imageCount: 1, hasSheet: true, cover: null, updatedAt: "" }];
+    const saved: Record<string, unknown> = {};
+    const put = (id: string) => (init?: RequestInit) => (saved[id] = JSON.parse(String(init?.body)));
+    vi.stubGlobal("fetch", vi.fn(routes({ ...film(() => progress(), scenes, library), "/api/films/boat/edit": () => ({ saved: false, clips: [], titles: [], shots: [], lengthS: 0, targetS: 20 }), "/api/films/boat/scenes/s1": put("s1"), "/api/films/boat/scenes/s2": put("s2"), "/api/films/boat/scenes/s3": put("s3") })));
+    render(<FilmWorkspace slug="boat" step="references" />);
+    await screen.findByRole("region", { name: "The film" }); // the edit has loaded, with nothing in it
+    fireEvent.change(await screen.findByRole("combobox", { name: "Library item" }), { target: { value: "alex" } });
+    fireEvent.click(screen.getByRole("button", { name: "Add" }));
+    expect(await screen.findByText("Added alex to 2 shots.")).toBeInTheDocument();
+    await waitFor(() => expect(Object.keys(saved)).toEqual(["s1", "s3"]));
+    expect(saved.s1).toMatchObject({ refs: [{ id: "r1", source: "library:alex" }] });
+  });
+
+  test("Export says what is missing", () => {
+    const edit = (clips: unknown[], titles: unknown[] = []) => ({ clips, titles }) as unknown as EditView;
+    const tools = { ffmpeg: { ok: false, install: "get ffmpeg" }, render: { ok: false, install: "get render" } };
+    const ready = { ffmpeg: { ok: true, install: null }, render: { ok: false, install: "get render" } };
+    expect(exportBlock(edit([]), null)?.text).toMatch(/nothing to export/);
+    expect(exportBlock(edit([{ missing: true }]), null)?.text).toMatch(/nothing to export/);
+    expect(exportBlock(edit([{ missing: false }]), tools)).toMatchObject({ install: "get ffmpeg" });
+    expect(exportBlock(edit([{ missing: false }], [{}]), ready)).toMatchObject({ install: "get render" });
+    expect(exportBlock(edit([{ missing: false }]), ready)).toBeNull();
   });
 
   test("an unknown film says so", async () => {

@@ -71,7 +71,8 @@ export function useMaking({ preview, onDraft, onFinal, onChoose }: {
   const [unsure, setUnsure] = useState<string | null>(null);
 
   const problems = preview?.problems ?? [];
-  const held = busy || Boolean(unsure) || !preview || problems.length > 0;
+  const keyMissing = Boolean(preview?.keyMissing);
+  const held = busy || Boolean(unsure) || !preview || problems.length > 0 || keyMissing;
 
   const make = async (go: () => Promise<{ scene: Scene }>) => {
     setBusy(true);
@@ -96,7 +97,7 @@ export function useMaking({ preview, onDraft, onFinal, onChoose }: {
   };
 
   return {
-    final, setFinal, problems, failure, unsure, held,
+    final, setFinal, problems, keyMissing, failure, unsure, held,
     draftPrice: preview?.prices.draft,
     finalPrice: preview?.prices[final === "720p" ? "final720" : "final1080"],
     draft: () => make(onDraft),
@@ -215,9 +216,14 @@ export function VersionList({ scene, shown, onShow, onChoose }: { scene: Scene; 
 
 /** What stops making, said above the bar. */
 export function MakeAlerts({ making }: { making: Making }) {
-  const { problems, failure, unsure, dismissUnsure } = making;
+  const { problems, keyMissing, failure, unsure, dismissUnsure } = making;
   return (
     <>
+      {keyMissing && (
+        <p className="scene-key" role="status">
+          Making a take needs a kie.ai key. <a href="#/settings">Add your key in Settings</a>
+        </p>
+      )}
       {problems.length > 0 && (
         <ul className="scene-problems" role="alert" aria-label="Fix before generating">
           {problems.map((p) => (

@@ -101,10 +101,10 @@ export function SceneScreen({ run, initialId, saveInto = false, autoFirst = true
 
   const newScene = useCallback(
     (count: number, ratio?: string) =>
-      create({ ...emptyScene(), ...(ratio ? { ratio } : {}), title: `Scene ${count + 1}` })
+      create({ ...emptyScene(), ...(ratio ? { ratio } : {}), title: `${film ? "Shot" : "Scene"} ${count + 1}` })
         .then((s) => setSelectedId(s.id))
         .catch((e: Error) => setNote(e.message)),
-    [create],
+    [create, film],
   );
 
   // A first visit finds no scene: make one, so there is somewhere to write. Once per run.
@@ -235,12 +235,12 @@ export function SceneScreen({ run, initialId, saveInto = false, autoFirst = true
       <div className="scene scene--empty">
         {/* Not an alert: when the server is down, App's banner is the one alert. */}
         <p className={problem ? "scene-failure" : "scene-hint"}>
-          {problem ?? (loading ? "Loading scenes…" : empty ? "No scenes yet. Plan them on the Idea step, or start one here." : "Making a first scene…")}
+          {problem ?? (loading ? `Loading ${film ? "shots" : "scenes"}…` : empty ? "No shots yet. Plan them on Idea, or start one here." : "Making a first scene…")}
         </p>
         {empty && (
           <button type="button" className="button" onClick={() => void newScene(0)}>
             <Icon name="plus" size={16} />
-            New scene
+            New shot
           </button>
         )}
       </div>
@@ -262,7 +262,7 @@ export function SceneScreen({ run, initialId, saveInto = false, autoFirst = true
             {film && inFilm ? `${scenes.filter((s) => inFilm.includes(s.id)).length} of ${scenes.length} in the edit` : `${scenes.reduce((n, s) => n + s.durationS, 0)}s`}
           </span>
         </h2>
-        <div className="scene-strip__list" role="tablist" aria-label="Scenes" aria-orientation="vertical">
+        <div className="scene-strip__list" role="tablist" aria-label={film ? "Shots" : "Scenes"} aria-orientation="vertical">
           {scenes.map((s, i) => {
             const cover = shownVersion(s, null);
             const takes = s.versions.length === 0 ? "No takes yet" : `${s.versions.length} take${s.versions.length === 1 ? "" : "s"}${s.chosen ? " · starred" : ""}`;
@@ -294,10 +294,10 @@ export function SceneScreen({ run, initialId, saveInto = false, autoFirst = true
         </button>
       </nav>
 
-      <section className="scene-stage" aria-label={`Scene ${sceneNo}`}>
+      <section className="scene-stage" aria-label={`${film ? "Shot" : "Scene"} ${sceneNo}`}>
         <div className="scene-stage__scroll">
           <div className="scene-title">
-            <LooseInput className="scene-title__input" aria-label="Scene title" placeholder="Untitled scene" value={scene.title} onValue={(title) => update((s) => ({ ...s, title }))} />
+            <LooseInput className="scene-title__input" aria-label={film ? "Shot title" : "Scene title"} placeholder={film ? "Untitled shot" : "Untitled scene"} value={scene.title} onValue={(title) => update((s) => ({ ...s, title }))} />
             <label className="chip-select">
               Shape
               <select aria-label="Ratio" value={scene.ratio} onChange={(e) => update((s) => ({ ...s, ratio: e.target.value }))}>

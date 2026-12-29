@@ -65,12 +65,12 @@ describe("ProjectsScreen", () => {
     expect(screen.getAllByRole("article").map((a) => a.getAttribute("aria-label"))).toEqual(["rainy-coffee"]);
   });
 
-  test("Show in Finder posts to reveal", async () => {
+  test("Show in folder posts to reveal", async () => {
     const fetchMock = vi.fn(routes({ "/api/films": () => films, "/api/films/boat/reveal": () => ({ revealed: "boat" }) }));
     vi.stubGlobal("fetch", fetchMock);
     render(<ProjectsScreen />);
     const boat = await screen.findByRole("article", { name: "boat" });
-    fireEvent.click(within(boat).getByRole("button", { name: "Show in Finder: boat" }));
+    fireEvent.click(within(boat).getByRole("button", { name: "Show in folder: boat" }));
     expect(fetchMock.mock.calls.some(([url, init]) => String(url).endsWith("/api/films/boat/reveal") && init?.method === "POST")).toBe(true);
   });
 
@@ -93,8 +93,8 @@ describe("ProjectsScreen", () => {
     vi.stubGlobal("fetch", vi.fn(routes({ "/api/films": () => films })));
     render(<ProjectsScreen />);
     const boat = await screen.findByRole("article", { name: "boat" });
-    const button = within(boat).getByRole("button", { name: "Show in Finder: boat" });
-    expect(button).toHaveTextContent(/^Show in Finder$/);
+    const button = within(boat).getByRole("button", { name: "Show in folder: boat" });
+    expect(button).toHaveTextContent(/^Show in folder$/);
   });
 
   test("a card counts its shots and takes, leaving out what is zero", async () => {

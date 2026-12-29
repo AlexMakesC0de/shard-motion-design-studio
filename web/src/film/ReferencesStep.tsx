@@ -2,9 +2,10 @@
 // Cast: who is in the film. Each shot in the edit as a card: a frame from its
 // starred take, the people as its words describe them and what they say.
 // Then each Library item the shots use, with its sheet or a way to make one,
-// and the pictures uploaded into shots. Nothing here gates generation.
+// and the pictures uploaded into shots. A Library item is put into one shot or
+// every shot from here. Nothing here gates generation.
 import { useEffect, useMemo, useState } from "react";
-import { libraryNames, refLabel, scriptLines, stageLines } from "../../../cli/director/mentions.mjs";
+import { MAX_REFS, libraryNames, nextRefId, refLabel, scriptLines, stageLines } from "../../../cli/director/mentions.mjs";
 import type { Scene } from "../api/types";
 import { shownVersion } from "../scene/Versions";
 import { api } from "../api/client";
@@ -54,8 +55,69 @@ function ShotCast({ slug, scene, n }: { slug: string; scene: Scene; n: number })
   );
 }
 
-export function ReferencesStep({ slug, inFilm = null }: { slug: string; inFilm?: string[] | null }) {
-  const { scenes, loading, error } = useScenes(slug);
+/** Put a Library item into one shot, or into every shot the page shows. */
+function AddToShots({ scenes, all, library, onAdd }: { scenes: Scene[]; all: Scene[]; library: AssetSummary[]; onAdd: (scenes: Scene[]) => void }) {
+  const [name, setName] = useState("");
+  const [to, setTo] = useState("");
+  const [note, setNote] = useState<string | null>(null);
+
+  const add = () => {
+    const targets = to ? all.filter((s) => s.id === to) : scenes;
+    const without = targets.filter((s) => !libraryNames(s).includes(name));
+    const room = without.filter((s) => s.refs.length < MAX_REFS);
+    onAdd(room.map((s) => ({ ...s, refs: [...s.refs, { id: nextRefId(s.refs), source: `library:${name}` }] })));
+    const full = without.length - room.length;
+    const said = room.length ? `Added ${name} to ${room.length === 1 ? `shot ${all.indexOf(room[0]) + 1}` : `${room.length} shots`}.` : without.length ? "" : `${name} is already there.`;
+    setNote([said, full ? `${full === 1 ? "One shot has" : `${full} shots have`} no room: a shot holds ${MAX_REFS} pictures.` : ""].filter(Boolean).join(" "));
+  };
+
+  return (
+    <div className="cast-add" role="group" aria-label="Add from the Library">
+      {library.length > 0 && (
+        <>
+          <label className="chip-select">
+            Add
+            <select aria-label="Library item" value={name} onChange={(e) => (setName(e.target.value), setNote(null))}>
+              <option value="">Choose from the Library</option>
+              {library.map((a) => (
+                <option key={a.name} value={a.name}>
+                  {a.name}
+                  {a.hasSheet ? "" : " (no sheet yet)"}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="chip-select">
+            to
+            <select aria-label="Which shots" value={to} onChange={(e) => (setTo(e.target.value), setNote(null))}>
+              <option value="">every shot</option>
+              {all.map((s, i) => (
+                <option key={s.id} value={s.id}>
+                  shot {i + 1}
+                  {s.title ? `: ${s.title}` : ""}
+                </option>
+              ))}
+            </select>
+          </label>
+          <button type="button" className="button" disabled={!name} onClick={add}>
+            Add
+          </button>
+        </>
+      )}
+      <button type="button" className="button button--quiet" onClick={() => leaveFor(libraryNewHref(""), "Cast")}>
+        Make a new one in the Library
+      </button>
+      {note && (
+        <p className="cast-add__note" role="status">
+          {note}
+        </p>
+      )}
+    </div>
+  );
+}
+
+export function ReferencesStep({ slug, inFilm = null, onChange }: { slug: string; inFilm?: string[] | null; onChange?: () => void }) {
+  const { scenes, loading, error, save, flush } = useScenes(slug);
   const [library, setLibrary] = useState<AssetSummary[] | null>(null);
 
   useEffect(() => {
@@ -79,8 +141,14 @@ export function ReferencesStep({ slug, inFilm = null }: { slug: string; inFilm?:
   const missing = items.filter((it) => !it.asset?.hasSheet).length;
 
   if (loading || library === null) return <p className="film-step__loading">Loading the cast…</p>;
-  const shown = inFilm ? scenes.filter((s) => inFilm.includes(s.id)) : scenes;
-  const others = inFilm ? scenes.filter((s) => !inFilm.includes(s.id)) : [];
+  // Until a shot has a take the edit is empty, and every shot counts as the film.
+  const playing = inFilm?.length ? inFilm : null;
+  const shown = playing ? scenes.filter((s) => playing.includes(s.id)) : scenes;
+  const others = playing ? scenes.filter((s) => !playing.includes(s.id)) : [];
+  const put = (changed: Scene[]) => {
+    changed.forEach(save);
+    void flush().then(() => onChange?.());
+  };
   const place = (s: Scene) => scenes.indexOf(s) + 1;
 
   return (
@@ -114,15 +182,23 @@ export function ReferencesStep({ slug, inFilm = null }: { slug: string; inFilm?:
         <h2 id="refs-h">Library cast &amp; props</h2>
         <p className="refs-step__summary">
           {items.length === 0
-            ? "No shot uses a Library item. To keep a person the same across shots, make them in the Library and mention them as @library:name."
+            ? "Nobody from the Library is in a shot yet. Add someone to give them the same face in every shot. Casting is optional."
             : missing
-              ? `${missing} of ${items.length} ${items.length === 1 ? "item needs" : "items need"} a sheet. You can still draft; a scene with a missing sheet is refused until it has one.`
-              : `Every item the scenes use has a sheet.`}
+              ? `${missing} of ${items.length} ${items.length === 1 ? "item needs" : "items need"} a sheet. You can still draft; a shot with a missing sheet is refused until it has one.`
+              : `Every item the shots use has a sheet.`}
         </p>
       </div>
       {error && (
         <p className="film-step__error" role="alert">
           {error}
+        </p>
+      )}
+
+      {scenes.length > 0 ? (
+        <AddToShots scenes={shown} all={scenes} library={library} onAdd={put} />
+      ) : (
+        <p className="refs-step__summary">
+          There are no shots to cast yet. <a href={filmHref(slug, "idea")}>Add them on Idea</a>.
         </p>
       )}
 

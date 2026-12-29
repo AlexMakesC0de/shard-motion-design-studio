@@ -119,7 +119,7 @@ describe("film steps", () => {
     assert.equal(again.json.error.exists, true);
     const p = await req(port, "/api/films/boat-at-dawn/progress");
     assert.equal(p.json.step, "idea");
-    assert.deepEqual(p.json.next, { text: "Plan the scenes", step: "idea" });
+    assert.deepEqual(p.json.next, { text: "Plan the shots", step: "idea" });
   });
 
   test("a scene list from the idea moves the film on to Scenes", async () => {
@@ -127,7 +127,7 @@ describe("film steps", () => {
     assert.equal(r.status, 200, r.text);
     assert.deepEqual(r.json.scenes.map((s) => [s.id, s.title, s.ratio]), [["s1", "Harbour", "9:16"]]);
     const p = await req(port, "/api/films/boat-at-dawn/progress");
-    assert.deepEqual(p.json.steps, { idea: "done", references: "done", scenes: "current", finish: "todo" });
+    assert.deepEqual(p.json.steps, { idea: "done", references: "todo", scenes: "current", finish: "todo" });
     assert.deepEqual(p.json.next, { text: "Make Harbour", step: "scenes" });
   });
 

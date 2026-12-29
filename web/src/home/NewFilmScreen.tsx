@@ -7,7 +7,6 @@ import { api, ApiError } from "../api/client";
 import { RATIOS } from "../../../cli/director/scene-shape.mjs";
 import type { FilmSummary, LookInfo, LooksView } from "../api/types";
 import { Icon } from "../app/icons";
-import { applyLook } from "../studio/promptStore";
 import { swatchStyle } from "../studio/LookPicker";
 import { filmHref } from "../app/route";
 import { FilmCard } from "../projects/FilmCard";
@@ -62,7 +61,7 @@ export function NewFilmScreen() {
     if (!takeaway || busy || !films) return;
     setBusy(true);
     setError(null);
-    const idea = { text: takeaway, ratio: aspect, lengthS: length };
+    const idea = { text: takeaway, ratio: aspect, lengthS: length, ...(look ? { look } : {}) };
     // create: true makes the server refuse (409, exists) rather than write over a film already at that name.
     const save = (slug: string) => api(`/api/films/${slug}/idea`, { method: "PUT", body: { idea, create: true } }).then(() => slug);
     const taken = (e: unknown) => e instanceof ApiError && e.status === 409 && e.detail.exists === true;
@@ -77,9 +76,6 @@ export function NewFilmScreen() {
         setFilms(fresh);
         slug = await save(filmSlug(takeaway, [...fresh.map((f) => f.run), slug]));
       }
-      // The film's idea has no look field, so a chosen look goes where the Looks page sends one: Video's look.
-      const picked = presets?.find((p) => p.id === look);
-      if (picked) applyLook(picked);
       window.location.hash = filmHref(slug, "idea");
     } catch (e) {
       setError(e instanceof ApiError ? e.message : String(e));
@@ -93,7 +89,7 @@ export function NewFilmScreen() {
   return (
     <div className="home">
       <h1 className="home__title">What are we making?</h1>
-      <p className="home__sub">Say it in a sentence. You'll get a scene plan before anything costs money.</p>
+      <p className="home__sub">Say it in a sentence. Next you plan the shots. Nothing costs money until you make one.</p>
       <form
         className="home__start"
         onSubmit={(e) => {
@@ -138,7 +134,7 @@ export function NewFilmScreen() {
               </button>
             )}
             <button type="submit" className="button button--light button--lg home__go" disabled={!text.trim() || busy || !films}>
-              Plan my film <Icon name="arrow" size={16} />
+              Start my film <Icon name="arrow" size={16} />
             </button>
           </div>
         </div>

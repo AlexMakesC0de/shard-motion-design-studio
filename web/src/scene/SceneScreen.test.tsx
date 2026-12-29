@@ -393,11 +393,20 @@ describe("SceneScreen", () => {
     expect(screen.getByRole("textbox", { name: "Keep for image 1" })).toHaveAttribute("placeholder", "Also keep…");
   });
 
+  test("with no key, both making buttons are off and Settings is one click away", async () => {
+    const prices = { draft: { usd: 0.56, basis: null }, final720: { usd: 2, basis: null }, final1080: { usd: 5, basis: null } };
+    stub({ scenes: [scene({ cards: { ...blankCards(), goal: "She waves." } })], more: { [`${BASE}/s1/prompt`]: () => ({ prompt: "x", refs: [], problems: [], keyMissing: true, prices }) } });
+    render(<SceneScreen run="create" />);
+    expect(await screen.findByRole("link", { name: "Add your key in Settings" })).toHaveAttribute("href", "#/settings");
+    expect(screen.getByRole("button", { name: /^New draft/ })).toBeDisabled();
+    expect(screen.getByRole("button", { name: /^Make final/ })).toBeDisabled();
+  });
+
   test("a film's Scenes step with no scenes offers one instead of making it", async () => {
     const fetchMock = vi.fn(routes({ "/api/films/boat/scenes": () => ({ idea: null, scenes: [] }), "/api/library": () => [] }));
     vi.stubGlobal("fetch", fetchMock);
     render(<SceneScreen run="boat" autoFirst={false} />);
-    expect(await screen.findByRole("button", { name: "New scene" })).toBeInTheDocument();
+    expect(await screen.findByRole("button", { name: "New shot" })).toBeInTheDocument();
     expect(fetchMock.mock.calls.some((c) => c[1]?.method === "POST")).toBe(false);
   });
 

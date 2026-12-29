@@ -107,7 +107,7 @@ export function RefChooser({ n, library, onPick, onUpload, onClose }: RefChooser
             Upload a picture
             <input type="file" accept="image/*" className="sr-only" disabled={busy} onChange={(e) => void upload(e.target.files?.[0])} />
           </label>
-          <span className="ref-chooser__hint">or paste one (⌘V)</span>
+          <span className="ref-chooser__hint">or paste one</span>
         </div>
         {error && <p role="alert" className="ref-chooser__error">{error}</p>}
       </div>

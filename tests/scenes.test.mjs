@@ -137,6 +137,21 @@ describe("ideas, Library names and copying a scene", () => {
     assert.throws(() => saveIdea("i1", { text: "x" }, { scenes: [{ title: "Too long", durationS: 40 }] }), /4 to 30 seconds/);
   });
 
+  test("a film's look is checked, kept when an idea leaves it out, and starts new shots", async () => {
+    const { saveIdea } = await import("../cli/director/scenes.mjs");
+    assert.throws(() => saveIdea("looked", { text: "Rain", look: "no-such-look" }), /No look/);
+    saveIdea("looked", { text: "Rain", look: "golden-hour-drama" });
+    const planned = saveIdea("looked", { text: "Rain again" }, { scenes: [{ title: "One", durationS: 5 }] });
+    assert.equal(planned.idea.look, "golden-hour-drama");
+    assert.match(planned.scenes[0].cards.style, /Warm amber/);
+    assert.deepEqual(planned.scenes[0].cards.picks, { lens: "85mm", light: "golden-hour" });
+    const own = saveScene("looked", { title: "Two", durationS: 5, cards: { style: "Black and white" } });
+    assert.equal(own.cards.style, "Black and white");
+    assert.equal(own.cards.picks, undefined);
+    assert.equal(saveIdea("looked", { text: "Rain", look: null }).idea.look, undefined);
+    assert.equal(saveScene("looked", { title: "Three", durationS: 5 }).cards.style, "");
+  });
+
   test("create refuses a film that is already there, and leaves no folder when the idea is refused", async () => {
     const { saveIdea } = await import("../cli/director/scenes.mjs");
     saveIdea("i2", { text: "A fox" }, { create: true });

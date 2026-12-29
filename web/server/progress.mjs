@@ -41,19 +41,22 @@ export function progressOf(f, { outputs = 0, hasFilm = false, filmStale = false,
     .map(([name]) => name)
     .sort();
   const planned = scenes.length > 0;
+  const made = planned && scenes.every((s) => s.chosen || s.versions.some((v) => v.state === "succeeded"));
+  const cast = Object.keys(f.sheets ?? {}).length > 0;
   const done = {
     idea: planned,
-    references: planned && missing.length === 0,
-    scenes: planned && scenes.every((s) => s.chosen || s.versions.some((v) => v.state === "succeeded")),
+    // With nobody from the Library, Cast is only ticked once the shots are made; it never holds the film back.
+    references: planned && missing.length === 0 && (cast || made),
+    scenes: made,
     finish: hasFilm && !filmStale,
   };
-  const step = STEPS.find((s) => !done[s]) ?? "finish";
+  const step = STEPS.find((s) => !done[s] && !(s === "references" && planned && !missing.length)) ?? "finish";
   const steps = Object.fromEntries(STEPS.map((s) => [s, done[s] ? "done" : s === step ? "current" : "todo"]));
   return { ...base, step, steps, next: nextAction({ ...f, scenes }, step, missing, hasFilm, filmStale) };
 }
 
 function nextAction(f, step, missing, hasFilm, filmStale) {
-  if (step === "idea") return { text: f.idea?.text?.trim() ? "Plan the scenes" : "Write the idea", step };
+  if (step === "idea") return { text: f.idea?.text?.trim() ? "Plan the shots" : "Write the idea", step };
   if (step === "references") {
     return { text: missing.length === 1 ? `Make the sheet for ${missing[0]}` : `Make sheets for ${and(missing)}`, step };
   }
