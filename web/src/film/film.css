@@ -1,9 +1,10 @@
 /* web/src/film/film.css: a film's step bar and the frame its steps sit in. Tokens only. */
 .film-ws { display: flex; flex-direction: column; gap: var(--space-4); min-height: 100%; }
+.film-ws a.button { text-decoration: none; }
 .film-ws__head { display: flex; align-items: center; gap: var(--space-4); flex-wrap: wrap; }
 .film-ws__name { margin: 0; font-size: var(--text-lg); font-weight: 600; }
 .film-ws__next { margin: 0 0 0 auto; color: var(--text-2); font-size: var(--text-sm); }
-.film-ws__next a { color: var(--text); }
+.film-ws__next a, .film-ws__next b { color: var(--text); font-weight: 500; }
 
 .stepbar { display: flex; margin: 0; padding: 0; list-style: none; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; }
 .stepbar__step { display: flex; }
@@ -26,6 +27,7 @@
 .film-step--note p { margin: 0 0 var(--space-4); color: var(--text-2); }
 .film-step__error { color: var(--bad-ink); }
 .film-step__loading { color: var(--text-3); }
+.film-step__note { margin: var(--space-3) 0 0; color: var(--text-2); }
 
 .film-ws__legacy { margin: 0; padding: var(--space-3) var(--space-4); border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--surface-1); color: var(--text-2); font-size: var(--text-sm); }
 
@@ -96,14 +98,18 @@
 .refs-row__meta { color: var(--text-2); font-size: var(--text-sm); }
 .refs-row__meta a { color: var(--text-2); }
 .refs-row__done { color: var(--text); font-size: var(--text-sm); }
+@media (max-width: 640px) { .refs-row { grid-template-columns: 72px minmax(0, 1fr); } .refs-row__thumb { width: 72px; } .refs-row > .button, .refs-row__done { grid-column: 2; justify-self: start; } }
 .refs-step > .idea__next { justify-self: end; }
+.cast-add { display: flex; align-items: center; gap: var(--space-2); flex-wrap: wrap; }
+.cast-add__note { flex-basis: 100%; margin: 0; color: var(--text-2); font-size: var(--text-sm); }
 
 /* Scenes: the editor fills the window and its columns scroll on their own, so the money bar stays in view. */
-.film-ws:has(> .scene) { height: 100%; min-height: 0; }
-.film-ws > .scene { flex: 1 1 0; height: auto; min-height: 0; }
+.film-ws:has(> .film-ws__step > .scene) { height: 100%; min-height: 0; }
+.film-ws__step:has(> .scene) { display: flex; flex-direction: column; }
+.film-ws__step > .scene { flex: 1 1 0; height: auto; min-height: 0; }
 @media (max-width: 800px) {
-  .film-ws:has(> .scene) { height: auto; }
-  .film-ws > .scene { flex: none; }
+  .film-ws:has(> .film-ws__step > .scene) { height: auto; }
+  .film-ws__step > .scene { flex: none; }
 }
 
 /* The shared frame: one line saying what the step is for, then the step, then the film. */
@@ -111,7 +117,7 @@
 .film-ws__step { flex: 1 1 auto; min-height: 0; }
 
 /* The film, along the bottom of every step but Edit. */
-.filmstrip { position: sticky; bottom: 0; z-index: 2; margin: 0 calc(-1 * var(--space-5)) calc(-1 * var(--space-5)); padding: var(--space-3) var(--space-5) var(--space-4); background: color-mix(in srgb, var(--bg) 94%, transparent); border-top: 1px solid var(--line); backdrop-filter: blur(10px); }
+.filmstrip { margin: 0 calc(-1 * var(--space-5)) calc(-1 * var(--space-5)); padding: var(--space-3) var(--space-5) var(--space-4); border-top: 1px solid var(--line); }
 .filmstrip__head { display: flex; align-items: baseline; gap: var(--space-3); margin-bottom: var(--space-2); }
 .filmstrip__title { margin: 0; font-size: var(--text-sm); font-weight: 600; }
 .filmstrip__len { color: var(--text-2); font-size: var(--text-sm); }

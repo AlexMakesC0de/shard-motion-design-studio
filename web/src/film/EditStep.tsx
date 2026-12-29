@@ -6,9 +6,9 @@
 // renders the edit to film-N.mp4; the exports are the only files listed.
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { api, ApiError } from "../api/client";
-import type { EditClip, EditTitle, EditView, FilmDetail, TaskView } from "../api/types";
+import type { EditClip, EditTitle, EditView, FilmDetail, FinishInfo, TaskView } from "../api/types";
 import { Icon } from "../app/icons";
-import { sceneHref } from "../app/route";
+import { filmHref, sceneHref } from "../app/route";
 import { FinishPanel } from "../films/FinishPanel";
 import { TaskList } from "../films/TaskList";
 import { mergeTask, useTasks } from "../films/useTasks";
@@ -133,7 +133,7 @@ function Player({ edit, t, onTime, playing, setPlaying }: { edit: EditView; t: n
             data-on={clips[active]?.url === url || undefined}
           />
         ))}
-        {!clips.length && <p className="eplayer__empty">Nothing to play yet. Add a shot below.</p>}
+        {!clips.length && <p className="eplayer__empty">{edit.shots.some((s) => s.takes.length) ? "Nothing to play yet. Choose one under Add a shot." : "Nothing to play yet. Make a take on Shots first."}</p>}
         {titles.map((x) => {
           const p = Math.min(1, (t - x.atS) / 0.6);
           const word = Math.min(1, Math.max(0, (t - x.atS - 0.25) / 0.5));
@@ -521,8 +521,9 @@ function TitleInspector({ edit, title, onTitles, onClose }: { edit: EditView; ti
   );
 }
 
-function Overview({ edit, onAddShot, onAddTitle }: { edit: EditView; onAddShot: (scene: string) => void; onAddTitle: () => void }) {
+function Overview({ slug, edit, onAddShot, onAddTitle }: { slug: string; edit: EditView; onAddShot: (scene: string) => void; onAddTitle: () => void }) {
   const playing = edit.clips.filter((c) => !c.missing);
+  const takes = edit.shots.some((s) => s.takes.length);
   const spare = edit.shots.filter((s) => s.takes.length && !edit.clips.some((c) => c.scene === s.id));
   return (
     <section className="insp insp--overview" aria-label="The edit">
@@ -537,8 +538,8 @@ function Overview({ edit, onAddShot, onAddTitle }: { edit: EditView; onAddShot: 
       <p className="insp__hint">Click a clip to trim it, change its take or speed. Drag a clip to move it; drag its edges to trim.</p>
       <label className="insp__field">
         <span className="insp__label">Add a shot</span>
-        <select className="input" value="" onChange={(e) => e.target.value && onAddShot(e.target.value)}>
-          <option value="">Choose a shot…</option>
+        <select className="input" value="" disabled={!takes} onChange={(e) => e.target.value && onAddShot(e.target.value)}>
+          <option value="">{takes ? "Choose a shot…" : "No shot has a take yet"}</option>
           {edit.shots
             .filter((s) => s.takes.length)
             .map((s) => (
@@ -549,6 +550,11 @@ function Overview({ edit, onAddShot, onAddTitle }: { edit: EditView; onAddShot: 
             ))}
         </select>
       </label>
+      {!takes && (
+        <a className="button" href={filmHref(slug, "scenes")}>
+          Go to Shots
+        </a>
+      )}
       <button type="button" className="button" onClick={onAddTitle}>
         <Icon name="text" size={14} /> Add a title
       </button>
@@ -558,7 +564,22 @@ function Overview({ edit, onAddShot, onAddTitle }: { edit: EditView; onAddShot: 
 
 /* ---------- Exports ---------- */
 
-function Exports({ slug, onExported }: { slug: string; onExported: () => void }) {
+/** Why Export is off, or null when it can run. */
+export function exportBlock(edit: EditView, tools: FinishInfo["tools"] | null): { text: string; install?: string | null } | null {
+  if (!edit.clips.some((c) => !c.missing)) return { text: "There is nothing to export yet. Put a shot in the film first." };
+  if (tools && !tools.ffmpeg.ok) return { text: "Export needs ffmpeg, which isn't installed on this computer.", install: tools.ffmpeg.install };
+  if (tools && edit.titles.length && !tools.render.ok) return { text: "Titles need the render engine, which isn't set up on this computer.", install: tools.render.install };
+  return null;
+}
+
+function Exports({ slug, edit, onExported }: { slug: string; edit: EditView; onExported: () => void }) {
+  const [tools, setTools] = useState<FinishInfo["tools"] | null>(null);
+  useEffect(() => {
+    api<FinishInfo>("/api/finish")
+      .then((i) => setTools(i.tools))
+      .catch(() => {}); // not known: Export stays on and the server says what is missing
+  }, []);
+  const block = exportBlock(edit, tools);
   const [detail, setDetail] = useState<FilmDetail | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [started, setStarted] = useState<TaskView | null>(null);
@@ -594,10 +615,16 @@ function Exports({ slug, onExported }: { slug: string; onExported: () => void })
     <section className="exports" aria-labelledby="exports-h">
       <div className="exports__head">
         <h2 id="exports-h">Exports</h2>
-        <p className="exports__note">The edit as one video in the film's folder. Free: ffmpeg and the logo template run on this Mac.</p>
-        <button type="button" className="button button--light button--lg exports__go" onClick={exportNow} disabled={busy}>
+        <p className="exports__note">The edit as one video in the film's folder. Free: it is made on this computer.</p>
+        <button type="button" className="button button--light button--lg exports__go" onClick={exportNow} disabled={busy || Boolean(block)}>
           {busy ? "Exporting…" : "Export the film"}
         </button>
+        {block && (
+          <div className="exports__block" role="status">
+            <p>{block.text}</p>
+            {block.install && <pre className="mono">{block.install}</pre>}
+          </div>
+        )}
       </div>
       {error && (
         <p className="film__error" role="alert">
@@ -690,7 +717,7 @@ export function EditStep({ slug, film, onExported }: { slug: string; film: Film;
           ) : title ? (
             <TitleInspector edit={edit} title={title} onTitles={onTitles} onClose={() => setSelected(null)} />
           ) : (
-            <Overview edit={edit} onAddShot={addShot} onAddTitle={addTitle} />
+            <Overview slug={slug} edit={edit} onAddShot={addShot} onAddTitle={addTitle} />
           )}
           <p className="edit__saved" aria-live="polite">
             {error ? <span className="edit__error">{error}</span> : saving ? "Saving…" : edit.saved ? "Saved" : ""}
@@ -698,7 +725,7 @@ export function EditStep({ slug, film, onExported }: { slug: string; film: Film;
         </div>
       </div>
       <Timeline edit={edit} t={t} selected={selected} onSelect={setSelected} onSeek={(s) => (setPlaying(false), setT(s))} onClips={onClips} onTitles={onTitles} />
-      <Exports slug={slug} onExported={onExported} />
+      <Exports slug={slug} edit={edit} onExported={onExported} />
     </div>
   );
 }

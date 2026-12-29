@@ -683,11 +683,12 @@ export interface ReviewFrames {
 export type { Ref, Cards, Stage, Span, StagePicks, ScenePicks } from "../../../cli/director/mentions.mjs";
 export interface SceneVersion { job: string; kind: "draft" | "final"; resolution: string; prompt: string; createdAt: string; file?: string; state: string | null; media: string | null; estimateUsd: number | null; actualUsd: number | null }
 /** What a film is about: its words, and the ratio and total length it aims for. */
-export interface Idea { text: string; ratio: string | null; lengthS: number | null }
+/** `look` is a look's id; new shots start with it. Sent as null it is taken off. */
+export interface Idea { text: string; ratio: string | null; lengthS: number | null; look?: string | null }
 /** How a speaking character's voice is sent: a voice card video (the default) or the bare voice file (cheaper). */
 export type VoiceAs = "clip" | "card" | "file";
 export interface Scene { id: string; title: string; durationS: number; ratio: string; refs: Ref[]; cards: Cards; versions: SceneVersion[]; chosen: string | null; voiceAs?: VoiceAs }
-export interface ScenePreview { prompt: string; refs: { source: string; role: string }[]; problems: string[]; voices?: { name: string; durationS: number; cardS: number; sends: VoiceAs; videoS: number }[]; voiceAs?: VoiceAs; prices: Record<"draft" | "final720" | "final1080", { usd: number | null; basis: string | null } | null> }
+export interface ScenePreview { prompt: string; refs: { source: string; role: string }[]; problems: string[]; voices?: { name: string; durationS: number; cardS: number; sends: VoiceAs; videoS: number }[]; voiceAs?: VoiceAs; /** No provider that makes shots has a key. */ keyMissing?: boolean; prices: Record<"draft" | "final720" | "final1080", { usd: number | null; basis: string | null } | null> }
 
 /** One Openjutsu model (web/server/api/jutsu.mjs). */
 export interface JutsuModel {

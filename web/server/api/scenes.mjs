@@ -4,7 +4,8 @@ import { mkdirSync, realpathSync, renameSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { readScenes, saveScene, saveIdea, deleteScene, orderScenes, chooseVersion } from "../../../cli/director/scenes.mjs";
 import { copyScene, versionFile } from "../../../cli/director/scene-copy.mjs";
-import { compileFor, scenePrices, makeScene, findScene, safeStem, freeName, FINALS } from "../../../cli/director/scene-make.mjs";
+import { compileFor, scenePrices, makeScene, findScene, safeStem, freeName, FINALS, SCENE_MODEL } from "../../../cli/director/scene-make.mjs";
+import { resolveModel, routesFor } from "../../../cli/lib/models.mjs";
 import { SCRATCH_RUN, runDir } from "../../../cli/lib/run.mjs";
 import { uploadFile } from "../../../cli/lib/upload.mjs";
 import { checkLocalFile, MAX_BYTES } from "../../../cli/core/inputs.mjs";
@@ -96,7 +97,8 @@ export function registerScenes(router, { catalog, deps = {}, follower, maxUpload
     const { store, limits, library } = context();
     const compiled = compileFor(catalog, slug, scene, library);
     const { prompt, refs, problems, voices, voiceAs } = compiled;
-    return { prompt, refs, problems, voices, voiceAs, prices: scenePrices(catalog, scene, { store, limits, compiled }) };
+    const keyMissing = !routesFor(catalog, resolveModel(catalog, SCENE_MODEL)).some((r) => r.usable);
+    return { prompt, refs, problems, voices, voiceAs, keyMissing, prices: scenePrices(catalog, scene, { store, limits, compiled }) };
   });
 
   /** A draft or a final, followed in the background so the page hears when it lands. */

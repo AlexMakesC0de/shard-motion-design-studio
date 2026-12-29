@@ -43,6 +43,7 @@ describe("parseRoute", () => {
     expect(parseRoute("#/studio")).toEqual({ redirect: "#/video" });
     expect(parseRoute("#/create")).toEqual({ redirect: "#/video" });
     expect(parseRoute("#/films")).toEqual({ redirect: "#/projects" });
+    expect(parseRoute("#/newfilm")).toEqual({ redirect: "#/" });
   });
 });
 

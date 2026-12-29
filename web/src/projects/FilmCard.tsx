@@ -34,8 +34,8 @@ export function FilmCard({ film, onReveal }: { film: FilmSummary; onReveal?: (sl
           </a>
           {p && <span className="mono film-card2__cost">${p.spentUsd.toFixed(2)}<span className="sr-only"> spent</span></span>}
           {onReveal && (
-            <button type="button" className="button button--quiet film-card2__reveal" aria-label={`Show in Finder: ${film.run}`} onClick={() => onReveal(film.run)}>
-              Show in Finder
+            <button type="button" className="button button--quiet film-card2__reveal" aria-label={`Show in folder: ${film.run}`} onClick={() => onReveal(film.run)}>
+              Show in folder
             </button>
           )}
         </div>

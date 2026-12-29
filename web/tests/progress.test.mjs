@@ -18,7 +18,7 @@ describe("progressOf", () => {
 
   test("an idea with no scenes asks for the scenes to be planned", () => {
     const p = progressOf(film({ idea: { text: "A boat" } }), facts());
-    assert.deepEqual(p.next, { text: "Plan the scenes", step: "idea" });
+    assert.deepEqual(p.next, { text: "Plan the shots", step: "idea" });
   });
 
   test("a mentioned Library item with no sheet makes References current, naming it", () => {
@@ -27,10 +27,16 @@ describe("progressOf", () => {
     assert.deepEqual(p.next, { text: "Make the sheet for courier", step: "references" });
   });
 
-  test("no Library item mentioned: References is done", () => {
+  test("no Library item mentioned: References is not ticked and holds nothing back, until the shots are made", () => {
     const p = progressOf(film({ scenes: [scene("s1")] }), facts());
-    assert.equal(p.steps.references, "done");
+    assert.equal(p.steps.references, "todo");
     assert.equal(p.step, "scenes");
+    const made = progressOf(film({ scenes: [scene("s1", { versions: [version("j1")] })] }), facts());
+    assert.equal(made.steps.references, "done");
+  });
+
+  test("a Library item with its sheet ticks References before any take", () => {
+    assert.equal(progressOf(film({ scenes: [scene("s1")], sheets: { alex: true } }), facts()).steps.references, "done");
   });
 
   test("shots with no take are named to make", () => {

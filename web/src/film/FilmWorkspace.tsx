@@ -78,6 +78,11 @@ export function FilmWorkspace({ slug, step, scene }: { slug: string; step: FilmS
   );
 
   useEffect(() => {
+    window.addEventListener("focus", load);
+    return () => window.removeEventListener("focus", load);
+  }, [load]);
+
+  useEffect(() => {
     if (progress && !step) replaceHash(filmHref(slug, progress.step));
   }, [progress, step, slug]);
 
@@ -96,7 +101,7 @@ export function FilmWorkspace({ slug, step, scene }: { slug: string; step: FilmS
         <h1 className="film-ws__name mono">{slug}</h1>
         <StepBar slug={slug} progress={progress} at={step} />
         <p className="film-ws__next">
-          Next: <a href={filmHref(slug, progress.next.step)}>{progress.next.text}</a>
+          Next: {progress.next.step === step ? <b>{progress.next.text}</b> : <a href={filmHref(slug, progress.next.step)}>{progress.next.text}</a>}
         </p>
       </div>
       <p className="film-ws__job">{STEP_JOBS[step]}</p>
@@ -105,7 +110,7 @@ export function FilmWorkspace({ slug, step, scene }: { slug: string; step: FilmS
       )}
       <div className="film-ws__step">
         {step === "idea" && <IdeaStep key={slug} slug={slug} onChange={load} lengthS={film.edit?.lengthS ?? null} />}
-        {step === "references" && <ReferencesStep key={slug} slug={slug} inFilm={film.edit ? film.edit.clips.map((c) => c.scene) : null} />}
+        {step === "references" && <ReferencesStep key={slug} slug={slug} onChange={load} inFilm={film.edit ? film.edit.clips.map((c) => c.scene) : null} />}
         {step === "scenes" && <SceneScreen key={slug} run={slug} initialId={scene} autoFirst={false} inFilm={film.edit ? film.edit.clips.map((c) => c.scene) : null} />}
         {step === "finish" && <EditStep key={slug} slug={slug} film={film} onExported={load} />}
       </div>

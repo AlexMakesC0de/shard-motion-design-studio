@@ -8,6 +8,7 @@ import { MAX_REFS, emptyCards } from "./mentions.mjs";
 import { RATIOS, DURATION } from "./scene-shape.mjs";
 import { STAGE_PICKS, SCENE_PICKS } from "./picks.mjs";
 import { cleanPicks } from "./video-picks.mjs";
+import { findLook, loadLooks } from "./looks.mjs";
 export { emptyCards, parseDanPrompt } from "./mentions.mjs";
 export { RATIOS, DURATION, emptyScene, stageTimes } from "./scene-shape.mjs";
 
@@ -84,6 +85,16 @@ const nextId = (data) => {
   return `s${n}`;
 };
 
+/** A new scene with no style of its own starts with the film's look: its words, its sound, its lens and light. */
+function withFilmLook(scene, idea) {
+  const c = scene.cards;
+  const look = idea?.look ? loadLooks().looks.find((l) => l.id === idea.look) : null;
+  if (!look || c.style.trim() || c.audio.trim() || c.picks) return scene;
+  const picks = Object.fromEntries(Object.entries(look.picks ?? {}).filter(([k]) => k in SCENE_PICKS));
+  const style = [look.look, look.pacing && `Pacing: ${look.pacing}`].filter(Boolean).join(" ");
+  return { ...scene, cards: { ...c, style, audio: look.sound ?? "", ...(Object.keys(picks).length ? { picks } : {}) } };
+}
+
 export function saveScene(film, input) {
   const tidy = clean(input);
   return update(film, (data) => {
@@ -93,7 +104,7 @@ export function saveScene(film, input) {
       data.scenes[i] = { id: input.id, ...tidy, versions: data.scenes[i].versions, chosen: data.scenes[i].chosen };
       return data.scenes[i];
     }
-    const scene = { id: nextId(data), ...tidy, versions: [], chosen: null };
+    const scene = { id: nextId(data), ...withFilmLook(tidy, data.idea), versions: [], chosen: null };
     data.scenes.push(scene);
     return scene;
   });
@@ -146,7 +157,7 @@ export function insertScene(film, make) {
   });
 }
 
-/** Check an idea: its words, and the ratio and total length it aims for (either may be left out). */
+/** Check an idea: its words, and the ratio, total length and look it aims for (each may be left out). */
 function cleanIdea(idea) {
   if (!idea || typeof idea !== "object") throw bad("idea", "Send the idea as { text, ratio, lengthS }.");
   const t = text(idea.text, "text").trim();
@@ -156,13 +167,15 @@ function cleanIdea(idea) {
   if (ratio !== null && !RATIOS.includes(ratio)) throw bad("ratio", `ratio must be one of ${RATIOS.join(", ")}.`);
   const lengthS = idea.lengthS ?? null;
   if (lengthS !== null && (!Number.isInteger(lengthS) || lengthS < 1 || lengthS > 600)) throw bad("lengthS", "lengthS is whole seconds, 1 to 600.");
-  return { text: t, ratio, lengthS };
+  if (idea.look) findLook(idea.look);
+  return { text: t, ratio, lengthS, ...(idea.look ? { look: idea.look } : {}) };
 }
 
 /**
  * Save a film's idea, and optionally a scene list: an entry with an id renames
  * or re-times that scene (the length only when it has no stages), one without
  * adds a scene at the idea's ratio. Scenes not listed are left alone.
+ * An idea sent without `look` keeps the one it has; `look: null` takes it off.
  * With `create`, runs/<film> must not exist yet (refused with `exists: true`).
  */
 export function saveIdea(film, input, { scenes = null, create = false } = {}) {
@@ -180,7 +193,7 @@ export function saveIdea(film, input, { scenes = null, create = false } = {}) {
   }
   try {
     return update(film, (data) => {
-      data.idea = idea;
+      data.idea = input.look === undefined && data.idea?.look ? { ...idea, look: data.idea.look } : idea;
       for (const entry of scenes ?? []) {
         if (!entry || typeof entry !== "object") throw bad("scenes", "Each scene is { id?, title, durationS }.");
         if (entry.id) {
@@ -188,7 +201,7 @@ export function saveIdea(film, input, { scenes = null, create = false } = {}) {
           const durationS = s.cards.stages.length ? s.durationS : (entry.durationS ?? s.durationS);
           Object.assign(s, clean({ ...s, title: entry.title ?? s.title, durationS }));
         } else {
-          data.scenes.push({ id: nextId(data), ...clean({ title: entry.title, durationS: entry.durationS, ratio: idea.ratio ?? "16:9" }), versions: [], chosen: null });
+          data.scenes.push({ id: nextId(data), ...withFilmLook(clean({ title: entry.title, durationS: entry.durationS, ratio: idea.ratio ?? "16:9" }), data.idea), versions: [], chosen: null });
         }
       }
       return data;

@@ -30,7 +30,8 @@ export function useScenes(run: string) {
     return api<{ idea: Idea | null; scenes: Scene[] }>(base(run))
       .then((d) => {
         if (ticket !== latest.current) return;
-        setIdea(d.idea);
+        // The same idea keeps its identity, so a form being typed in is left alone.
+        setIdea((was) => (JSON.stringify(was) === JSON.stringify(d.idea) ? was : d.idea));
         setScenes(d.scenes.map((s) => pending.current.get(s.id)?.scene ?? s));
         setError(null);
         setLoading(false);
@@ -57,6 +58,13 @@ export function useScenes(run: string) {
       }),
     [reload],
   );
+
+  // A plan saved from Claude Code or Codex sends no event: look again when the window comes back.
+  useEffect(() => {
+    const back = () => void reload();
+    window.addEventListener("focus", back);
+    return () => window.removeEventListener("focus", back);
+  }, [reload]);
 
   const send = useCallback(async (id: string, p: Pending) => {
     clearTimeout(p.timer);
