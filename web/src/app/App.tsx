@@ -3,7 +3,6 @@ import { TopBar } from "./TopBar";
 import { navItemFor, parseRoute, replaceHash, type Place } from "./route";
 import { useRoute, useStudio } from "./useStudio";
 import { ExploreScreen } from "../home/ExploreScreen";
-import { NewFilmScreen } from "../home/NewFilmScreen";
 import { ProjectsScreen } from "../projects/ProjectsScreen";
 import { FilmWorkspace } from "../film/FilmWorkspace";
 import { ImageScreen } from "../studio/ImageScreen";
@@ -20,7 +19,6 @@ import "./App.css";
 
 const TITLES: Record<Exclude<Place["screen"], "film">, string> = {
   home: "Studio",
-  newfilm: "New film",
   projects: "Films",
   image: "Image",
   video: "Video",
@@ -38,8 +36,6 @@ function Screen({ place }: { place: Place }) {
   switch (place.screen) {
     case "home":
       return <ExploreScreen />;
-    case "newfilm":
-      return <NewFilmScreen />;
     case "projects":
       return <ProjectsScreen />;
     case "film":

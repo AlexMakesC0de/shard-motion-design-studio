@@ -34,7 +34,7 @@ Each film in Films has four steps. Every step stays open, and nothing is paid fo
 3. **Scenes:** the same scene editor as Create, for this film. Each scene is one Seedance 2.5 generation: **New draft** (480p) and **Make final**, each with its price, and the list of versions to choose from. A stage's camera move, speed, shot size and angle, and the scene's lens and lighting, can be picked as chips from the director's menu; Shard writes their words into the prompt before what you typed.
 4. **Finish:** the film's takes and the finishing tools (assemble, captions, ratios, cards).
 
-A film made before Shard (no `scenes.json`) opens on Finish as "takes only". **New film** (`#/newfilm`, from Films) asks **What are we making?** and starts a new film on its Idea step.
+A film made before Shard (no `scenes.json`) opens on Finish as "takes only". **New film** in Films opens Studio on a new conversation. To make a film from a scene, open **Video**, then **Scenes**, and choose **Save into film…**, then **New film…**.
 
 **Create** is a scratchpad: its scenes are kept in `runs/create/` and are not a film. **Save into film…** copies a scene, its pictures and its versions' videos into a film you pick or name, and opens it there; Create keeps its copy. The film then counts what those versions cost.
 
