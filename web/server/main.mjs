@@ -7,6 +7,7 @@ import { join } from "node:path";
 import { randomBytes } from "node:crypto";
 import { spawn, spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
+import { requireFfmpeg } from "../../cli/lib/ffmpeg.mjs";
 import { createApp, WEB_DIR } from "./app.mjs";
 
 const newest = (dir) => {
@@ -76,6 +77,11 @@ async function main() {
   const port = await listenOnFreePort(app, Number(process.env.STUDIO_PORT) || 4317);
   const url = `http://127.0.0.1:${port}/`;
   process.stdout.write(`Shard running at ${url}  (Ctrl-C to stop)\n`);
+  try {
+    requireFfmpeg();
+  } catch (err) {
+    process.stdout.write(`You can plan and generate, but not join takes or export yet. ${err.message}\n`);
+  }
   if (!args.has("--no-open")) openBrowser(url);
   let stopping = false;
   const stop = () => {
