@@ -16,6 +16,7 @@ process.env.OPENROUTER_API_KEY = "or-secret-key-for-tests";
 const { loadCatalog, resolveModel, routesFor, buildInput, firstRoute, effectiveRoute } = await import("../cli/lib/models.mjs");
 const { getProvider, createBody, providerCredits, taskCost, downloadKey } = await import("../cli/lib/providers.mjs");
 const { estimateUsd } = await import("../cli/lib/budget.mjs");
+const { orderRoutes } = await import("../cli/lib/order.mjs");
 const { createTask } = await import("../cli/lib/client.mjs");
 const { extractUrls, download, waitForTask } = await import("../cli/lib/poll.mjs");
 const { uploadFile } = await import("../cli/lib/upload.mjs");
@@ -277,10 +278,11 @@ describe("moving a job from kie.ai to OpenRouter", () => {
   });
 
   test("a job is not sent on for more than twice the first price", async () => {
-    await assert.rejects(submit("video", "minimax-h3", { prompt: "p", duration: 10 }, [kieBalance(100), { json: { code: 402, msg: "no credit" } }, orKey(null)]), (e) =>
-      e.code === 2 && /no credit/.test(e.message) && /\$1\.30 instead of \$0\.40/.test(e.message));
+    const values = { prompt: "p", duration: 8, aspect_ratio: "16:9" };
+    await assert.rejects(submit("video", "veo-3-1", values, [kieBalance(100), { json: { code: 402, msg: "no credit" } }, orKey(null)], { budgetUsd: 10 }), (e) =>
+      e.code === 2 && /no credit/.test(e.message) && /\$3\.20 instead of \$1\.2/.test(e.message));
     assert.equal(calls.length, 3);
-    await assert.rejects(submit("video", "minimax-h3", { prompt: "p", duration: 10 }, [orKey(null)], { exclude: ["kie"], quotedUsd: 0.4 }), /instead of \$0\.40/);
+    await assert.rejects(submit("video", "veo-3-1", values, [orKey(null)], { budgetUsd: 10, exclude: ["kie"], quotedUsd: 1.275 }), /instead of \$1\.2/);
   });
 
   test("a failed picture is free, so it can be tried again; a failed video may not be", async () => {
@@ -311,19 +313,59 @@ describe("moving a job from kie.ai to OpenRouter", () => {
 });
 
 describe("which route goes first", () => {
-  test("kie.ai stays first when its key is there, and a local picture goes to OpenRouter only without it", () => {
-    process.env.WAVESPEED_API_KEY = "ws";
+  const withKeys = (keys, fn) => {
+    Object.assign(process.env, keys);
     try {
+      return fn();
+    } finally {
+      for (const k of Object.keys(keys)) if (k !== "OPENROUTER_API_KEY") delete process.env[k];
+    }
+  };
+  const all = { KIE_API_KEY: "k", WAVESPEED_API_KEY: "ws" };
+  const order = (id, values = {}, o) => orderRoutes(routesFor(catalog, resolveModel(catalog, id)), { prompt: "p", ...values }, o);
+
+  test("limits before a job's settings are known come from the first listed route, or OpenRouter for a local picture", () => {
+    withKeys({ WAVESPEED_API_KEY: "ws" }, () => {
       const routes = routesFor(catalog, resolveModel(catalog, "seedance-2-5"));
       assert.equal(firstRoute(routes).provider, "wavespeed");
       assert.equal(firstRoute(routes, { localFiles: true }).provider, "openrouter");
-      process.env.KIE_API_KEY = "k";
-      assert.equal(firstRoute(routesFor(catalog, resolveModel(catalog, "seedance-2-5"))).provider, "kie");
-      const plan = planJob(catalog, { model: "seedance-2-5", durationS: 5, resolution: "480p", aspectRatio: "16:9", refs: [{ role: "first_frame" }] });
-      assert.equal(plan.route.provider, "kie");
-    } finally {
-      delete process.env.WAVESPEED_API_KEY;
-    }
+    });
+  });
+
+  test("the cheapest provider goes first, in the price shown and in the job sent", async () => {
+    await withKeys(all, async () => {
+      assert.equal(order("seedance-2-5")[0].route.provider, "openrouter");
+      assert.equal(order("nano-banana-2")[0].route.provider, "kie");
+      const plan = planJob(catalog, { model: "seedance-2-5", durationS: 5, resolution: "480p", aspectRatio: "16:9" });
+      assert.equal(plan.route.provider, "openrouter");
+      assert.equal(plan.est.usd, 0.5145);
+    });
+    process.env.KIE_API_KEY = "k";
+    reply({ json: { data: { limit_remaining: null } } }, { status: 202, json: { id: "v" } });
+    const store = openJobs(mkdtempSync(join(tmpdir(), "kie-store-")));
+    const sub = await submitJob(catalog, { capability: "video", model: resolveModel(catalog, "seedance-2-5"), values: { prompt: "p", duration: 5, resolution: "480p", aspect_ratio: "16:9" }, run: "or-cheap", artifactBase: "x" }, { store, limits: { dailyUsd: 10, allowRoots: [] } });
+    assert.equal(sub.job.provider, "openrouter");
+    assert.equal(sub.estimateUsd, 0.5145);
+  });
+
+  test("OpenRouter's top-up fee counts: a price it wins by less than the fee does not go there", () => {
+    withKeys(all, () => assert.equal(order("seedance-2-fast", { duration: 5, resolution: "720p", aspect_ratio: "16:9" })[0].route.provider, "kie"));
+  });
+
+  test("a cheaper provider is never a smaller or shorter result", () => {
+    withKeys(all, () => {
+      const [first, second, last] = order("minimax-h3");
+      assert.equal(first.route.provider, "kie");
+      assert.equal(second.route.provider, "wavespeed");
+      assert.equal(String(second.values.resolution).toLowerCase(), "768p");
+      assert.equal(second.values.duration, 6);
+      assert.equal(last.rank, 2);
+      assert.equal(order("minimax-h3", { resolution: "2K" })[0].route.provider, "kie");
+    });
+  });
+
+  test("a provider whose request format was never captured does not overtake one that was", () => {
+    withKeys(all, () => assert.equal(order("seedance-2-5").at(-1).route.provider, "wavespeed"));
   });
 
   test("a plan with a still and only an OpenRouter key has a price and no problems", () => {

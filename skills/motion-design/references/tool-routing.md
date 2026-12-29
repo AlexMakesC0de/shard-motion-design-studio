@@ -31,9 +31,9 @@ Do not substitute a different provider, another MCP tool or a local renderer.
 
 ## Three resellers, automatic fallback
 
-The same models are reached through kie.ai (tried first for most), WaveSpeed and
-OpenRouter. `kie models` shows every route with its price and whether it is
-verified; an arrow marks the primary. A route whose provider has no key on this
+The same models are reached through kie.ai, WaveSpeed and OpenRouter. A job goes
+to the cheapest one that can make it at the same settings. `kie models` shows
+every route with its price and whether it is verified. A route whose provider has no key on this
 machine is **skipped with the reason**, not an error, so one key is enough.
 Adding all three gives the user the best experience; say so once if a job fails
 for want of another route.

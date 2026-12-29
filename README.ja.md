@@ -25,7 +25,7 @@
 
 Shard は、ウェブスタジオ、コマンドラインツール、MCP サーバーの 3 つで、作品、ライブラリ、支出の上限を共有します。ショットごとに計画し、生成し、編集する作業を自分で行うことも、Claude Code や Codex に頼むこともできます。
 
-Shard は生成ジョブを [kie.ai](https://kie.ai) に送ります。API キー 1 つで Seedance, Kling, Veo, Wan, MiniMax, GPT Image, Nano Banana, ElevenLabs, Suno などを使えます。同じモデルの多くは [WaveSpeed](https://wavespeed.ai) と [OpenRouter](https://openrouter.ai) でも使えます。キーは 1 つあれば始められますが、すべて追加しておくのが一番便利です。あるサービスがジョブを受け付けないとき、Shard が次のサービスを使うからです。Shard 自体は無料です。生成には少なくとも 1 つのサービスの残高が必要で、作った分の料金をそのサービスに支払います。
+Shard は生成ジョブを [kie.ai](https://kie.ai) に送ります。API キー 1 つで Seedance, Kling, Veo, Wan, MiniMax, GPT Image, Nano Banana, ElevenLabs, Suno などを使えます。同じモデルの多くは [WaveSpeed](https://wavespeed.ai) と [OpenRouter](https://openrouter.ai) でも使えます。キーは 1 つあれば始められますが、すべて追加しておくのが一番便利です。Shard が各ジョブを一番安いサービスに送り、受け付けられないときは次のサービスを使うからです。Shard 自体は無料です。生成には少なくとも 1 つのサービスの残高が必要で、作った分の料金をそのサービスに支払います。
 
 開発は macOS で行っています。テストは Linux でも実行し、Unix のツールやファイルリンクが必要な一部を除いて Windows でも実行していますが、これらの環境で作品を最後まで作ったという報告はまだありません。
 

@@ -23,7 +23,7 @@
 
 Shard is a web studio, a command line tool and an MCP server that share the same films, Library and spending limits. You plan a film shot by shot, generate it and cut it yourself, or you ask Claude Code or Codex to do it.
 
-Shard sends generation jobs to [kie.ai](https://kie.ai), where one API key reaches Seedance, Kling, Veo, Wan, MiniMax, GPT Image, Nano Banana, ElevenLabs, Suno and others. [WaveSpeed](https://wavespeed.ai) and [OpenRouter](https://openrouter.ai) can make many of the same videos and pictures. One key is enough to start, but adding all of them is the most convenient and gives the best experience, because Shard moves to the next service when one fails to take a job. Shard is free. Generating needs credit with at least one of them, and you pay that service for what you make.
+Shard sends generation jobs to [kie.ai](https://kie.ai), where one API key reaches Seedance, Kling, Veo, Wan, MiniMax, GPT Image, Nano Banana, ElevenLabs, Suno and others. [WaveSpeed](https://wavespeed.ai) and [OpenRouter](https://openrouter.ai) can make many of the same videos and pictures. One key is enough to start, but adding all of them is the most convenient and gives the best experience, because Shard sends each job to the cheapest service and moves to the next when one fails to take it. Shard is free. Generating needs credit with at least one of them, and you pay that service for what you make.
 
 It is developed on macOS. The tests also run on Linux and, apart from a few that need Unix tools or file links, on Windows, but nobody has reported making a whole film there yet.
 

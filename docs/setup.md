@@ -34,7 +34,7 @@ node install.mjs
 
 ## 2. Save your keys
 
-One key is enough to start. **Adding all three is the most convenient and gives the best experience**: when one service fails to take a job, Shard tries the next one that has the same model, so an empty balance does not stop you. It does not move a job that would cost more than twice the price you saw, or one the first service may already have started. You pay each service only for what it makes.
+One key is enough to start. **Adding all three is the most convenient and gives the best experience**: Shard sends each job to the cheapest service that has the model, and when that one fails to take it, Shard tries the next, so an empty balance does not stop you. It does not move a job that would cost more than twice the price you saw, or one the first service may already have started. You pay each service only for what it makes.
 
 If `OPENROUTER_API_KEY` is already set for the chat, Shard can also make videos and pictures with it. Set a spending limit on that key at OpenRouter to cap what it can cost.
 

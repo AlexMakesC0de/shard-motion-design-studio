@@ -345,8 +345,8 @@ function Providers({ view }: { view: SettingsView }) {
   return (
     <section className="set-card" aria-labelledby="providers-title">
       <CardHead id="providers-title" icon="plug" title="Providers">
-        One key is enough to start, and kie.ai covers the most. Adding all of them is the most convenient and gives the best experience: when one service
-        fails to take a job, Shard tries the next. Keys stay on this computer and are never shown again.
+        One key is enough to start, and kie.ai covers the most. Adding all of them is the most convenient and gives the best experience: Shard sends
+        each job to the cheapest service, and tries the next when one fails to take it. Keys stay on this computer and are never shown again.
       </CardHead>
       <ul className="providers" aria-label="Providers">
         {view.providers.map((p) => (

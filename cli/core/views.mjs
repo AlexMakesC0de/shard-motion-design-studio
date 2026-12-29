@@ -4,12 +4,12 @@ import {
   buildInput,
   catalogAgeDays,
   effectiveRoute,
-  firstRoute,
   isStale,
   resolveModel,
   routesFor,
   validateVideoRequest,
 } from "../lib/models.mjs";
+import { orderRoutes } from "../lib/order.mjs";
 import { getProvider, providerCredits, providerKey } from "../lib/providers.mjs";
 import { canHost } from "../lib/upload.mjs";
 import { estimateUsd, priceLabel } from "../lib/budget.mjs";
@@ -130,20 +130,22 @@ export function planJob(catalog, req) {
   // Nothing is uploaded here, but a reference that could only be sent from this computer changes which route takes it.
   const localFiles = refs.length > 0 && routes.some((r) => r.usable) && !canHost(catalog);
   const isLink = (r) => /^https:/i.test(r.source ?? r.url ?? "");
-  const route = firstRoute(routes, { localFiles: localFiles && refs.some((r) => !isLink(r)) }) ?? routes.find((r) => !provider || r.provider === provider) ?? null;
+  const useI2v = model.capability === "video" ? refs.some((r) => r.role === "first_frame") : refs.length > 0;
+  const values = {
+    prompt: "(estimate)",
+    duration: durationS,
+    resolution,
+    aspect_ratio: aspectRatio,
+    refs: refs.map((r) => ({ role: r.role, url: localFiles && !isLink(r) ? "file:///pending" : "pending" })),
+    params,
+  };
+  const first = orderRoutes(routes, values, { useI2v, inputS })[0];
+  const route = first?.route ?? routes.find((r) => !provider || r.provider === provider) ?? null;
   let call = null;
   let est = null;
   if (route) {
-    const useI2v = model.capability === "video" ? refs.some((r) => r.role === "first_frame") : refs.length > 0;
-    call = effectiveRoute(route, useI2v);
-    const built = buildInput(call, {
-      prompt: "(estimate)",
-      duration: durationS,
-      resolution,
-      aspect_ratio: aspectRatio,
-      refs: refs.map((r) => ({ role: r.role, url: localFiles && !isLink(r) ? "file:///pending" : "pending" })),
-      params,
-    });
+    call = first?.call ?? effectiveRoute(route, useI2v);
+    const built = buildInput(call, first?.values ?? values);
     problems.push(...built.problems);
     est = estimateUsd(call, { durationS: built.input.duration, resolution: built.input.resolution, quality: built.input.quality, input: built.input, inputS });
   } else {

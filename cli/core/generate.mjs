@@ -1,4 +1,5 @@
-import { routesFor, buildInput, effectiveRoute } from "../lib/models.mjs";
+import { routesFor, buildInput } from "../lib/models.mjs";
+import { orderRoutes } from "../lib/order.mjs";
 import { getProvider, providerKey, canFailOver, taskCost, downloadKey } from "../lib/providers.mjs";
 import { preflight as realPreflight, creditsAfter as realCreditsAfter } from "../lib/budget.mjs";
 import { createTask as realCreateTask } from "../lib/client.mjs";
@@ -45,7 +46,7 @@ const ledgerEntry = (job, status) => ({
  * accepted it. Waiting is waitJob's business, so a caller that cannot block
  * for minutes (an MCP tool) gets its local job id back at once.
  *
- * Routes are tried in order. Falling over to the next reseller happens only
+ * Routes are tried cheapest first (orderRoutes). Falling over to the next reseller happens only
  * on a clean rejection at create time (code 4) or an empty balance; see
  * canFailOver. A next route that costs far more than the first is refused:
  * nobody saw that price. `req.quotedUsd` is that first price when an earlier
@@ -84,8 +85,8 @@ export async function submitJob(catalog, req, { store, limits, deps = {}, onEven
   let quoted = quotedUsd;
   const refusals = []; // each route's own refusal, so the final error names them all
 
-  for (const [i, route] of usable.entries()) {
-    const callRoute = effectiveRoute(route, _useI2v);
+  const ordered = orderRoutes(routes, inputValues, { useI2v: _useI2v, durationS: _durationS, inputS: _inputS }).filter((o) => !exclude.includes(o.route.provider));
+  for (const [i, { route, call: callRoute, values: asked }] of ordered.entries()) {
     const label = `${route.prov.label} · ${callRoute.model}`;
     if (i > 0) {
       onEvent({
@@ -102,7 +103,7 @@ export async function submitJob(catalog, req, { store, limits, deps = {}, onEven
       });
     }
 
-    const built = buildInput(callRoute, inputValues);
+    const built = buildInput(callRoute, asked);
     if (built.problems.length) {
       // Wrong for this route's contract. Not a provider fault, but a sibling
       // route may have a contract that accepts it, so try the next one.

@@ -11,6 +11,7 @@ import { join, resolve } from "node:path";
 
 import { EXIT, CliError, usage, unknown, uncertain, provider as providerError } from "./lib/errors.mjs";
 import { loadCatalog, resolveModel, validateVideoRequest, parseRef, parseParams, routesFor, isStale, catalogAgeDays } from "./lib/models.mjs";
+import { orderRoutes } from "./lib/order.mjs";
 import { redact } from "./lib/client.mjs";
 import { getProvider, providerKey, hasKey, providerCredits, downloadKey } from "./lib/providers.mjs";
 import { waitForTask, download } from "./lib/poll.mjs";
@@ -264,7 +265,8 @@ function cmdModels(catalog, args) {
       if (m.notes) say(`    ${m.notes}`);
     }
   }
-  say(`\nArrow marks the primary route. Later routes are fallbacks, tried only when`);
+  say(`\nA job goes to the cheapest route that can make it at the same settings. The arrow`);
+  say(`marks the route whose defaults fill in what you leave out. The others are tried only when`);
   say(`the provider errors — never after an uncertain result, which may already exist.`);
 }
 
@@ -347,9 +349,11 @@ function cmdPreflight(catalog, args) {
   const pos = dailyPosition(openJobs(), readLimits());
   say(`today:   $${pos.availableUsd.toFixed(2)} of the $${pos.capUsd.toFixed(2)} daily cap available`);
   say(`routes:`);
-  const priced = routes.map((r) => ({
+  const values = { prompt: "(estimate)", duration: num(args.duration), resolution: args.resolution, quality: args.quality, aspect_ratio: args.ar };
+  const ordered = orderRoutes(routes, values);
+  const priced = [...ordered.map((o) => ({ ...o.route, asked: o.values })), ...routes.filter((r) => !r.usable)].map((r) => ({
     ...r,
-    estimate: estimateUsd(r, { durationS: num(args.duration), resolution: args.resolution, quality: args.quality }),
+    estimate: estimateUsd(r, { durationS: r.asked?.duration ?? num(args.duration), resolution: r.asked?.resolution ?? args.resolution, quality: r.asked?.quality ?? args.quality, input: { aspect_ratio: r.asked?.aspect_ratio ?? args.ar } }),
   }));
   for (const r of priced) {
     const verdict = !r.usable

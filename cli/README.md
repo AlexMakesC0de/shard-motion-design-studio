@@ -343,10 +343,12 @@ two in step.
 
 ## Three providers, one interface
 
-kie.ai is tried first for most models because it is cheap and correspondingly
-less reliable; WaveSpeed and OpenRouter follow. One key is enough, and having
-all three gives the best experience, since a job one of them refuses goes to the
-next. They are not shaped alike, and pretending
+A job goes to the cheapest provider you have a key for, compared at the same
+length, size and shape and with OpenRouter's 5.5% top-up fee counted. What you
+leave out is filled in from the model's first listed route, so a cheaper
+provider never means a smaller picture. One key is enough, and having all three
+gives the best experience: you get the lowest price, and a job one of them
+refuses goes to the next. They are not shaped alike, and pretending
 otherwise is what breaks:
 
 | | kie.ai | WaveSpeed | OpenRouter |

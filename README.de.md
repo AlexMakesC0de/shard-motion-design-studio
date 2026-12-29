@@ -25,7 +25,7 @@
 
 Shard ist ein Web-Studio, ein Kommandozeilenwerkzeug und ein MCP-Server, die sich dieselben Filme, dieselbe Bibliothek und dieselben Ausgabenlimits teilen. Du planst einen Film Einstellung für Einstellung, erzeugst ihn und schneidest ihn selbst, oder du lässt das Claude Code oder Codex machen.
 
-Shard schickt die Aufträge an [kie.ai](https://kie.ai). Dort erreichst du mit einem API-Schlüssel Seedance, Kling, Veo, Wan, MiniMax, GPT Image, Nano Banana, ElevenLabs, Suno und weitere. Viele dieser Modelle gibt es auch über [WaveSpeed](https://wavespeed.ai) und [OpenRouter](https://openrouter.ai). Ein Schlüssel reicht für den Anfang. Am bequemsten ist es mit allen, denn dann nimmt Shard den nächsten Dienst, wenn einer einen Auftrag nicht annimmt. Shard ist kostenlos. Zum Erzeugen brauchst du Guthaben bei mindestens einem dieser Dienste und bezahlst ihn für das, was du machst.
+Shard schickt die Aufträge an [kie.ai](https://kie.ai). Dort erreichst du mit einem API-Schlüssel Seedance, Kling, Veo, Wan, MiniMax, GPT Image, Nano Banana, ElevenLabs, Suno und weitere. Viele dieser Modelle gibt es auch über [WaveSpeed](https://wavespeed.ai) und [OpenRouter](https://openrouter.ai). Ein Schlüssel reicht für den Anfang. Am bequemsten ist es mit allen, denn dann schickt Shard jeden Auftrag an den günstigsten Dienst und nimmt den nächsten, wenn einer einen Auftrag nicht annimmt. Shard ist kostenlos. Zum Erzeugen brauchst du Guthaben bei mindestens einem dieser Dienste und bezahlst ihn für das, was du machst.
 
 Entwickelt wird es auf macOS. Die Tests laufen auch unter Linux und, bis auf einige, die Unix-Werkzeuge oder Dateilinks brauchen, unter Windows, aber bisher hat niemand gemeldet, dort einen ganzen Film gemacht zu haben.
 

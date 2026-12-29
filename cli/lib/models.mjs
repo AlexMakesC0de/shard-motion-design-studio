@@ -362,7 +362,7 @@ export function parseParams(list = []) {
 }
 
 /**
- * The routes a model can actually be reached through, in preference order,
+ * The routes a model can actually be reached through, in the catalogue's order,
  * annotated with their provider and whether a key for it exists on this
  * machine. A route with no key is not an error -- it is simply skipped, so
  * configuring one provider is enough to work.
@@ -384,9 +384,10 @@ export function routesFor(catalog, model, { only } = {}) {
 }
 
 /**
- * The route a job goes to first. `localFiles`: its pictures cannot be put
- * online (no kie.ai key), so a route that takes them directly comes first, the
- * one submitJob reaches after the others refuse for free.
+ * The route whose limits and defaults stand for the model before a job's
+ * settings are known; orderRoutes picks the one a job goes to. `localFiles`:
+ * its pictures cannot be put online (no kie.ai key), so a route that takes them
+ * directly comes first.
  */
 export function firstRoute(routes, { localFiles = false } = {}) {
   const usable = routes.filter((r) => r.usable);
