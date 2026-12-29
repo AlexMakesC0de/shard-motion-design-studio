@@ -20,6 +20,7 @@ import { modelName, sortModels } from "../app/modelMeta";
 import { useOnScreen } from "../app/useOnScreen";
 import { ConnectionForm, connectionShort } from "../chat/ConnectionForm";
 import { ToolStep } from "../chat/ToolStep";
+import { SetupList } from "./SetupList";
 import { useChat } from "../chat/useChat";
 import { onStudioEvent } from "../app/useStudio";
 import { Conversations, newConversationId, type Conversation } from "../studio/Conversations";
@@ -410,6 +411,12 @@ export function ExploreScreen() {
       .catch(() => {});
   }, []);
 
+  const retry = (job: JobView) => {
+    setKind(job.capability === "image" ? "image" : "video");
+    setFilm(false);
+    box.current?.focus();
+  };
+
   // The bar follows the AI: the newest proposal fills it, once.
   const plan = latestProposal(chat.entries);
   useEffect(() => {
@@ -667,6 +674,7 @@ export function ExploreScreen() {
                 ? "Say what the film is about. The AI plans every shot, and making the film is free. You see a price before any shot is generated."
                 : "The AI picks the model, look, camera and light and fills the bar. You see the price before anything is made."}
             </p>
+            {settings && !showConnect && <SetupList connected={connected} onConnect={() => setShowConnect(true)} />}
           </div>
         ) : (
           <div className="xthread">
@@ -684,7 +692,7 @@ export function ExploreScreen() {
                 <h2 className="xthread__takes-title">Made here</h2>
                 <div className="feed__grid">
                   {takes.map((j) => (
-                    <TakeTile key={j.id} job={j} now={now} expectedS={typicalSeconds(jobs, j.model, j.capability)} onOpen={(job) => setOpenId(job.id)} />
+                    <TakeTile key={j.id} job={j} now={now} expectedS={typicalSeconds(jobs, j.model, j.capability)} onOpen={(job) => setOpenId(job.id)} onRetry={retry} />
                   ))}
                 </div>
               </section>
@@ -1088,7 +1096,7 @@ export function ExploreScreen() {
           </div>
         </div>
       </section>
-      {open && <TakeViewer job={open} kinds={vocab.kinds} now={now} onClose={() => setOpenId(null)} />}
+      {open && <TakeViewer job={open} others={takes} kinds={vocab.kinds} now={now} onClose={() => setOpenId(null)} />}
     </div>
   );
 }

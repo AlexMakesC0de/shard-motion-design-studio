@@ -1,0 +1,56 @@
+{
+  "idea": {
+    "text": "Sample film. One sentence passed between four people: a painter in a meadow, a ninja in a bamboo forest, a blacksmith at his forge and a pilot above the clouds.",
+    "ratio": "16:9",
+    "lengthS": 16
+  },
+  "madeAt": "2026-11-19T06:34:41.000Z",
+  "prompt": "Cut from Shard's own trailer, made with Seedance 2.5 at 480p. The words on this shot's cards describe the take; they are not the prompt it was made from.",
+  "shots": [
+    {
+      "file": "painter.mp4",
+      "title": "The painter",
+      "durationS": 4,
+      "cards": {
+        "scene": "A green hillside meadow in soft daylight. An older woman with grey hair pinned up stands at a wooden easel in a paint-stained linen shirt.",
+        "stages": [
+          { "title": "At the easel", "seconds": 4, "camera": "Medium shot, slowly pushing in.", "action": "She paints a red stroke and says the first part of the sentence.", "end": "She looks at the canvas." }
+        ]
+      }
+    },
+    {
+      "file": "ninja.mp4",
+      "title": "The ninja",
+      "durationS": 4,
+      "cards": {
+        "scene": "A dark teal bamboo forest with leaves in the air. A woman in a plum robe with a high ponytail.",
+        "stages": [
+          { "title": "The landing", "seconds": 4, "camera": "Starts wide, ends in a medium close-up.", "action": "She spins, lands low and faces the camera to say the next part.", "end": "She holds still, looking into the lens." }
+        ]
+      }
+    },
+    {
+      "file": "blacksmith.mp4",
+      "title": "The blacksmith",
+      "durationS": 4,
+      "cards": {
+        "scene": "A dark stone forge lit by the fire. A bearded man in a leather apron stands over glowing steel.",
+        "stages": [
+          { "title": "The hammer", "seconds": 4, "camera": "Low medium shot, held still.", "action": "He raises the hammer, says his part and strikes. Sparks fly.", "end": "The hammer comes down again." }
+        ]
+      }
+    },
+    {
+      "file": "pilot.mp4",
+      "title": "The pilot",
+      "durationS": 4,
+      "cards": {
+        "scene": "A jet high above a white floor of cloud, under a deep blue sky. The pilot wears a helmet with the visor up.",
+        "stages": [
+          { "title": "In the cockpit", "seconds": 2, "camera": "Close-up on the pilot's face.", "action": "She says the end of the sentence and smiles.", "end": "Cut on the smile." },
+          { "title": "Over the clouds", "seconds": 2, "camera": "Behind the jet, holding back.", "action": "The jet flies away over the clouds.", "end": "The jet is small in the frame." }
+        ]
+      }
+    }
+  ]
+}

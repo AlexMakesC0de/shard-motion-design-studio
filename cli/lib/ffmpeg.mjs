@@ -1,10 +1,17 @@
 import { spawn } from "node:child_process";
 import { existsSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { delimiter, join } from "node:path";
 import { usage, provider } from "./errors.mjs";
 
 let checked = false;
+
+const WINDOWS = process.platform === "win32";
+const onPath = (bin) => (process.env.PATH ?? "").split(delimiter).some((d) => d && existsSync(join(d, WINDOWS ? `${bin}.exe` : bin)));
+
+/** How to install ffmpeg on this system. */
+export const installFfmpeg = (platform = process.platform) =>
+  platform === "win32" ? "winget install Gyan.FFmpeg" : platform === "darwin" ? "brew install ffmpeg" : "sudo apt install ffmpeg";
 
 /**
  * ffmpeg is the one binary dependency in this project. Everything else is
@@ -15,13 +22,11 @@ let checked = false;
 export function requireFfmpeg() {
   if (checked) return;
   for (const bin of ["ffmpeg", "ffprobe"]) {
-    const found = (process.env.PATH ?? "")
-      .split(":")
-      .some((d) => d && existsSync(`${d}/${bin}`));
-    if (!found) {
+    if (!onPath(bin)) {
       throw usage(
         `${bin} not found on PATH. Finishing commands need it:\n` +
-          `  brew install ffmpeg\n` +
+          `  ${installFfmpeg()}\n` +
+          `Then open a new terminal and start Shard again.\n` +
           `Generation (kie video/image/audio) does not — only assemble, caption, variants and probe.`,
       );
     }
@@ -41,7 +46,7 @@ export function run(bin, args, { onLine, cwd, signal, killGraceMs = 3000 } = {})
     const stopped = () => provider(`${bin} was stopped before it finished.`);
     if (signal?.aborted) return reject(stopped());
 
-    const proc = spawn(bin, args, { ...(cwd ? { cwd } : {}), ...(signal ? { detached: true } : {}) });
+    const proc = spawn(bin, args, { ...(cwd ? { cwd } : {}), ...(signal && !WINDOWS ? { detached: true } : {}), windowsHide: true });
     let stderr = "";
     let stdout = "";
     let aborted = false; // the signal fired while the program was running
@@ -59,6 +64,11 @@ export function run(bin, args, { onLine, cwd, signal, killGraceMs = 3000 } = {})
       fn();
     };
     const kill = (sig) => {
+      // Windows has no process groups: taskkill ends the program and everything it started.
+      if (WINDOWS) {
+        spawn("taskkill", ["/pid", String(proc.pid), "/T", "/F"], { stdio: "ignore", windowsHide: true }).on("error", () => proc.kill());
+        return;
+      }
       try {
         process.kill(-proc.pid, sig); // the whole group
       } catch {
@@ -70,6 +80,7 @@ export function run(bin, args, { onLine, cwd, signal, killGraceMs = 3000 } = {})
       }
     };
     const groupGone = () => {
+      if (WINDOWS) return true;
       try {
         process.kill(-proc.pid, 0);
         return false;
@@ -256,7 +267,6 @@ export async function makeVoiceCard({ audio, out, text = "", durationS, signal }
 export const cardText = (text) => String(text ?? "").replace(/[\u0000-\u001f\u007f]/g, " ").replace(/\s+/g, " ").trim().slice(0, 40);
 // ImageMagick reads "@file" and expands "%" and "\" in annotate text.
 const magickText = (t) => t.replace(/\\/g, "\\\\").replace(/%/g, "%%").replace(/^@/, "\\@");
-const onPath = (bin) => (process.env.PATH ?? "").split(":").some((d) => d && existsSync(`${d}/${bin}`));
 const FONTS = ["/System/Library/Fonts/Helvetica.ttc", "/System/Library/Fonts/SFNS.ttf", "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", "/usr/share/fonts/TTF/DejaVuSans.ttf", "C:\\Windows\\Fonts\\arial.ttf"];
 const cardFont = () => FONTS.find((f) => existsSync(f)) ?? null;
 const filters = new Map();

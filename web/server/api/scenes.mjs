@@ -35,7 +35,7 @@ export function registerScenes(router, { catalog, deps = {}, follower, maxUpload
         }
         const own = v.file ? versionFile(slug, v, store) : null;
         const media = own ? mediaUrl(own) : (job?.media?.[0] ?? null);
-        return { ...v, state: job?.state ?? (own ? "succeeded" : null), media, estimateUsd: job?.estimateUsd ?? null, actualUsd: job?.actualUsd ?? null };
+        return { ...v, state: job?.state ?? (own ? "succeeded" : null), media, estimateUsd: job?.estimateUsd ?? null, actualUsd: job?.actualUsd ?? null, error: job?.error ?? null };
       }),
     };
   }

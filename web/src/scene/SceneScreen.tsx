@@ -361,7 +361,7 @@ export function SceneScreen({ run, initialId, saveInto = false, autoFirst = true
               setOpenStage({ scene: scene.id, i: stageCount });
             }}
           />
-          <VersionList scene={scene} shown={shown?.job ?? null} onShow={(job) => setPicked({ scene: scene.id, job })} onChoose={(job) => void making.choose(job)} />
+          <VersionList scene={scene} shown={shown?.job ?? null} making={making} onShow={(job) => setPicked({ scene: scene.id, job })} onChoose={(job) => void making.choose(job)} />
         </div>
         <div className="scene-dock">
           <MakeAlerts making={making} />

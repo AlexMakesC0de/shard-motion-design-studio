@@ -705,7 +705,7 @@ export interface ReviewFrames {
 // Scenes. The mention types come from the module the server shares, so the
 // page and generation agree on what a ref, a stage and a mention are.
 export type { Ref, Cards, Stage, Span, StagePicks, ScenePicks } from "../../../cli/director/mentions.mjs";
-export interface SceneVersion { job: string; kind: "draft" | "final"; resolution: string; prompt: string; createdAt: string; file?: string; state: string | null; media: string | null; estimateUsd: number | null; actualUsd: number | null }
+export interface SceneVersion { job: string; kind: "draft" | "final"; resolution: string; prompt: string; createdAt: string; file?: string; state: string | null; media: string | null; estimateUsd: number | null; actualUsd: number | null; /** Why it failed, in the provider's words. */ error?: string | null }
 /** What a film is about: its words, and the ratio and total length it aims for. */
 /** `look` is a look's id; new shots start with it. Sent as null it is taken off. */
 export interface Idea { text: string; ratio: string | null; lengthS: number | null; look?: string | null }

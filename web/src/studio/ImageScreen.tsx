@@ -165,7 +165,7 @@ export function ImageScreen() {
           <span className="dock__generate-label">{g.sending ? "Sending…" : "Generate"}</span> <span className="dock__generate-price mono">{g.price}</span>
         </button>
       </section>
-      {open && <TakeViewer job={open} kinds={vocab.kinds} now={now} onClose={() => setOpenId(null)} />}
+      {open && <TakeViewer job={open} others={takes} kinds={vocab.kinds} now={now} onClose={() => setOpenId(null)} />}
     </div>
   );
 }

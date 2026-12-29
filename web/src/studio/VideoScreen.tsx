@@ -180,7 +180,7 @@ function CreateVideo() {
           <HowItWorks looks={looks.looks} templates={templates} assets={assets} takes={takes} />
         )}
       </section>
-      {open && <TakeViewer job={open} kinds={vocab.kinds} now={now} onClose={() => setOpenId(null)} />}
+      {open && <TakeViewer job={open} others={takes} kinds={vocab.kinds} now={now} onClose={() => setOpenId(null)} />}
     </div>
   );
 }

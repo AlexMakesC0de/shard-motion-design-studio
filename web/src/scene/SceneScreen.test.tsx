@@ -242,6 +242,26 @@ describe("SceneScreen", () => {
     expect(screen.queryByText(/No takes yet/)).not.toBeInTheDocument();
   });
 
+  test("a failed take says why and can be made again at the price on its button", async () => {
+    const bad = version({ job: "j-1", media: null, state: "failed-confirmed-free", error: "kie.ai: content policy" });
+    const fetchMock = stub({ scenes: [scene({ versions: [bad] })] });
+    render(<SceneScreen run="create" />);
+    expect(await screen.findByText("kie.ai: content policy")).toBeInTheDocument();
+    const again = screen.getByRole("button", { name: /^Try again/ });
+    await waitFor(() => expect(again).toBeEnabled());
+    expect(again).toHaveTextContent("$");
+    fireEvent.click(again);
+    await waitFor(() => expect(fetchMock.mock.calls.filter(([u, i]) => String(u).endsWith("/draft") && i?.method === "POST")).toHaveLength(1));
+  });
+
+  test("two finished takes can be compared", async () => {
+    stub({ scenes: [scene({ versions: [version({ job: "j-1", media: "/media/runs/create/one.mp4" }), version({ job: "j-2", media: "/media/runs/create/two.mp4" })] })] });
+    render(<SceneScreen run="create" />);
+    fireEvent.click(await screen.findByRole("button", { name: "Compare" }));
+    expect(screen.getByLabelText("Left: Draft 2")).toBeInTheDocument();
+    expect(screen.getByLabelText("Right: Draft 1")).toBeInTheDocument();
+  });
+
   test("moving image 2 up renumbers the mentions", async () => {
     stub({ scenes: [scene({ refs: [{ id: "r1", source: "library:alexandros" }, { id: "r2", source: "file:refs/door.png" }], cards: { ...blankCards(), goal: "@{r2}" } })] });
     render(<SceneScreen run="create" />);

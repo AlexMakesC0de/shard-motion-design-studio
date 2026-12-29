@@ -7,6 +7,7 @@ import { api, ApiError } from "../api/client";
 import type { FilmSummary } from "../api/types";
 import { startWithFilm } from "../home/makeFilm";
 import { FilmCard } from "./FilmCard";
+import { SampleFilmButton } from "./SampleFilmButton";
 import "./projects.css";
 
 type Filter = "all" | "progress" | "finished";
@@ -88,9 +89,12 @@ export function ProjectsScreen() {
         </p>
       )}
       {films && films.length === 0 && (
-        <p className="projects__none">
-          No films yet. <a href="#/" onClick={startWithFilm}>Start a film</a>
-        </p>
+        <div className="projects__none">
+          <p>
+            No films yet. <a href="#/" onClick={startWithFilm}>Start a film</a>, or look at a finished one first. The sample is free and needs no key.
+          </p>
+          <SampleFilmButton />
+        </div>
       )}
       {films && films.length > 0 && shown.length === 0 && <p className="projects__none">No films match.</p>}
       {shown.length > 0 && (

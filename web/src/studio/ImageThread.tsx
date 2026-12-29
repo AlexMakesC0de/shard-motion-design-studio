@@ -66,7 +66,7 @@ export function ImageThread({
               </p>
             </div>
             <div className="turn__answer">
-              <TakeTile job={j} now={now} spec={false} expectedS={typicalSeconds(allJobs, j.model, j.capability)} onOpen={onOpen} />
+              <TakeTile job={j} now={now} spec={false} expectedS={typicalSeconds(allJobs, j.model, j.capability)} onOpen={onOpen} onRetry={focusPrompt} />
               {done && (
                 <div className="turn__actions" role="group" aria-label="With this picture">
                   <button

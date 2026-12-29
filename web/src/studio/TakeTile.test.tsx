@@ -1,6 +1,7 @@
 import { describe, test, expect, vi } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { TakeTile } from "./TakeTile";
+import { getDraft } from "./promptStore";
 import { job, routes } from "../test-fixtures";
 
 const NOW = Date.parse("2026-10-31T10:01:05.000Z");
@@ -35,6 +36,17 @@ describe("TakeTile", () => {
   test("failed and charged: says how much", () => {
     tile({ state: "failed-charged", actualUsd: 0.4, error: "content policy" });
     expect(screen.getByText("charged $0.40")).toBeInTheDocument();
+  });
+
+  test("Try again puts a failed take's prompt back without sending anything", () => {
+    const onRetry = vi.fn();
+    const fetchMock = vi.fn();
+    vi.stubGlobal("fetch", fetchMock);
+    render(<TakeTile job={job({ state: "failed-charged", error: "content policy", media: [], durationS: 5 })} now={NOW} onOpen={vi.fn()} onRetry={onRetry} />);
+    fireEvent.click(screen.getByRole("button", { name: "Try again" }));
+    expect(getDraft()).toMatchObject({ prompt: "A fox runs.", durationS: 5 });
+    expect(onRetry).toHaveBeenCalled();
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 
   test("uncertain: still checking, keeping the job id", () => {
