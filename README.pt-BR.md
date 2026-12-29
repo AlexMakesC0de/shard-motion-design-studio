@@ -4,9 +4,7 @@
 
 # Shard
 
-**Um estúdio de motion design para vídeo e imagens com IA, no seu próprio computador.**
-
-Planeje um filme, gere as cenas e finalize tudo, por um estúdio web, pelo terminal ou pelo Claude Code e pelo Codex.
+**Um estúdio gratuito para fazer filmes com modelos de vídeo com IA. Ele roda no seu computador e mostra o preço antes de gerar qualquer coisa.**
 
 [![CI](https://github.com/AlexMakesC0de/shard-motion-design-studio/actions/workflows/ci.yml/badge.svg)](https://github.com/AlexMakesC0de/shard-motion-design-studio/actions/workflows/ci.yml)
 [![AlexMakesC0de/shard-motion-design-studio MCP server](https://glama.ai/mcp/servers/AlexMakesC0de/shard-motion-design-studio/badges/score.svg)](https://glama.ai/mcp/servers/AlexMakesC0de/shard-motion-design-studio)
@@ -17,43 +15,100 @@ Planeje um filme, gere as cenas e finalize tudo, por um estúdio web, pelo termi
 
 [English](README.md) · [简体中文](README.zh-CN.md) · [Español](README.es.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · **Português (Brasil)** · [Deutsch](README.de.md)
 
-<sub>This translation is older than the English README, which is the reference for features, licensing and credits.</sub>
+<sub>Esta é uma tradução. Se houver diferenças, vale a versão em inglês, <a href="README.md">README.md</a>.</sub>
 
-Esta é uma tradução. Em caso de divergência, vale a versão em inglês, [README.md](README.md).
-
-[Início rápido](#início-rápido) · [Créditos](#créditos) · [A CLI](cli/README.md) · [O servidor MCP](mcp/README.md) · [O estúdio](web/README.md)
+[Site](https://alexmakesc0de.github.io/shard-motion-design-studio/) · [Experimente de graça](#experimente-de-graça) · [O que é grátis e o que custa dinheiro](#o-que-é-grátis-e-o-que-custa-dinheiro) · [Início rápido](#início-rápido) · [Situação dos recursos (inglês)](README.md#feature-status)
 
 </div>
 
----
+<p align="center"><a href="https://alexmakesc0de.github.io/shard-motion-design-studio/#trailer"><img src="docs/images/product/trailer.webp" alt="O trailer do Shard: uma pintora em um campo, um ninja, um ferreiro e um piloto dizem cada um parte de uma frase, e depois o logo do Shard aparece sobre as nuvens" width="100%"></a><br><sub><b><a href="https://alexmakesc0de.github.io/shard-motion-design-studio/#trailer">Assista com som (19 segundos).</a></b> Feito no Shard com quatro planos do Seedance 2.5. As quatro tomadas da montagem custaram US$ 4,48, ou US$ 6,72 com os rascunhos que ficaram de fora.</sub></p>
 
-O Shard nasceu como um fork da **[skill motion-design do Chase](https://github.com/cth9191/motion-design)**, dez estilos de motion lindíssimos com os prompts por trás deles. Muito obrigado, Chase: os looks deste repositório são dele. Tudo o que foi construído em volta é novo. Veja os [Créditos](#créditos).
+O Shard é um estúdio web, uma ferramenta de linha de comando e um servidor MCP que compartilham os mesmos filmes, a mesma Biblioteca e os mesmos limites de gasto. Você planeja um filme plano a plano, gera e monta por conta própria, ou pede ao Claude Code ou ao Codex para fazer isso.
 
-## O que tem aqui
+O Shard envia os trabalhos para o [kie.ai](https://kie.ai), onde uma única chave de API dá acesso a Seedance, Kling, Veo, Wan, MiniMax, GPT Image, Nano Banana, ElevenLabs, Suno e outros. O Shard é gratuito. Para gerar, você precisa de uma conta no kie.ai com saldo e paga ao kie pelo que fizer.
 
-| Parte | O que faz |
-|---|---|
-| **Estúdio** (`web/`) | Um app web local: páginas de Imagem e Vídeo, filmes planejados cena por cena, uma Biblioteca de personagens, produtos e lugares, Looks, suas skills, gastos e configurações. |
-| **CLI `kie`** (`cli/`) | Gera vídeo, imagens e áudio pela [kie.ai](https://kie.ai) (com a WaveSpeed como reserva), mostra o preço de cada job antes e guarda o registro de cada um. |
-| **Servidor MCP** (`mcp/`) | Dá ao Claude Code, ao Codex e ao Claude Desktop as mesmas ferramentas do estúdio, para você fazer filmes só pedindo. |
-| **Render e finalização** (`render/`, `cli/`) | Desenha gráficos exatos em código (títulos, logos, números) com o Remotion e finaliza os filmes com o ffmpeg: música, legendas, volume, outras proporções de tela. |
-| **Biblioteca de skills** (`skills/`) | Suas skills de agente favoritas, cada uma usável como `/slash-command`, como prompt MCP e no estúdio. `motion-design` guarda os looks. |
+Ele é desenvolvido no macOS. Todos os testes também rodam no Windows e no Linux, mas ninguém relatou ainda ter feito um filme inteiro neles.
 
-**Os gastos são protegidos em todo lugar.** Todo job pago tem o preço calculado antes de ser enviado e é checado contra um limite diário e um limite opcional por job, venha ele do estúdio, da CLI ou de um agente. Consultar, planejar e calcular preços é de graça.
+## Experimente de graça
+
+Um comando adiciona ao Claude Code, ao Codex ou a outro agente a skill do Shard para vídeos de lançamento. Ela precisa do Node 22 ou mais novo e do git. Não há chave de API e não custa nada.
+
+```bash
+npx skills add AlexMakesC0de/shard-motion-design-studio --skill launch-video
+```
+
+Abra seu projeto no agente e peça:
+
+> Faça um vídeo de lançamento para este projeto.
+
+O agente lê o projeto, escreve as cenas, mostra uma imagem de cada uma e renderiza um MP4 no seu computador. As palavras, os números, as capturas de tela e o logo são desenhados em código, então saem exatamente como você informou.
+
+<p align="center"><img src="docs/images/product/launch-video.webp" alt="Um vídeo de lançamento do Shard feito com a skill" width="100%"><br><sub>O vídeo de lançamento do próprio Shard, feito com esta skill a partir de seis cenas. Não custou nada.</sub></p>
+
+Na primeira vez, o renderizador é baixado, o que leva alguns minutos e ocupa cerca de 700 MB. Ele usa o [Remotion](https://www.remotion.dev/docs/license), gratuito para pessoas físicas e empresas de até três pessoas.
+
+Para fazer também filmes com modelos de vídeo com IA, configure [o estúdio completo](#início-rápido).
+
+## Conheça o estúdio
+
+<p align="center"><img src="docs/images/product/demo.gif" alt="Um passeio pelo estúdio do Shard" width="100%"></p>
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/images/product/video.jpg" alt="Video"><br><b>Video.</b> Escolha um look, adicione referências da sua Biblioteca e veja o preço antes de gerar.</td>
+    <td width="50%"><img src="docs/images/product/ai-influencers.jpg" alt="AI Influencers"><br><b>AI Influencers.</b> Crie um rosto com poucas escolhas e depois uma ficha de personagem que mantém a mesma pessoa em todos os planos.</td>
+  </tr>
+</table>
+
+- **Films.** Escreva um briefing, planeje os planos, faça um storyboard com imagens, gere cada plano, revise as tomadas e monte o resultado.
+- **Library.** Salve personagens, produtos e lugares e reutilize-os em qualquer plano.
+- **Openjutsu** (beta). Troque uma pessoa, uma roupa, um objeto ou o fundo de um clipe.
+- **Skills.** Guarde suas skills de agente favoritas em um só lugar e use-as como comandos de barra, como prompts MCP ou no estúdio.
+- **Gráficos.** Títulos, logos e números são desenhados em código com o Remotion, então saem exatamente como foram escritos.
+
+Há 17 Looks. Cada um define a câmera, a luz, a cor, o ritmo e o som de um plano, em qualquer modelo de vídeo.
+
+<p align="center">
+  <img src="docs/images/looks/fashion-editorial.jpg" alt="Fashion editorial" width="24%">
+  <img src="docs/images/looks/claymation.jpg" alt="Claymation" width="24%">
+  <img src="docs/images/looks/golden-hour-drama.jpg" alt="Golden hour drama" width="24%">
+  <img src="docs/images/looks/anime-cel.jpg" alt="Anime cel" width="24%">
+</p>
+
+[Veja as 17 prévias](docs/images/looks). O Shard também inclui dez modelos de anúncio da skill original do Chase, que têm [condições próprias](#licença).
+
+## O que é grátis e o que custa dinheiro
+
+Imagens, vídeos, música e vozes do ElevenLabs são feitos por modelos pagos por meio do kie. O Shard calcula o preço de cada trabalho antes de enviá-lo e compara com o seu teto diário e com o seu limite opcional por trabalho. Isso vale no estúdio, na linha de comando e quando um agente pede.
+
+Estas partes não custam nada:
+
+- **Planejar.** Briefings, planos de filmagem, a verificação, os prompts das cenas e as cotações de preço.
+- **A IA de planejamento do estúdio.** Use sua assinatura do ChatGPT pelo Codex ou um modelo no seu computador com Ollama ou LM Studio. Com uma chave de API, esse provedor cobra por mensagem.
+- **Fichas de personagem.** A Biblioteca escreve um prompt para o ChatGPT. Você faz a imagem lá e traz de volta.
+- **Vozes de personagens.** Use sua própria gravação ou o [VoiceStudio](https://github.com/debpalash/VoiceStudio), um aplicativo de voz gratuito que roda no seu computador.
+- **Finalização.** Juntar planos, mixar música, legendas, volume, outras proporções e gráficos desenhados em código, com ffmpeg e Remotion.
 
 ## Início rápido
 
-Você precisa do **Node 22+** e de uma **chave de API da kie.ai**. O ffmpeg só é necessário para finalizar, e o Python 3.10+ só para reconstruir a galeria de looks.
+Você precisa do **Node 22 ou mais novo**. A **chave de API do kie.ai** só é necessária para gerar, e o ffmpeg só para finalizar filmes. A primeira página do estúdio mostra o que falta e como adicionar. [docs/setup.md](docs/setup.md) (em inglês) explica cada passo, com os comandos para Windows.
 
-1. **Baixe o código e instale as ferramentas.** O instalador coloca o `kie` no seu PATH, liga as skills ao Claude Code, ao Codex e ao Kimi quando estiverem instalados, e registra o servidor MCP.
+1. **Baixe o código e instale as ferramentas.** O instalador coloca o `kie` no seu PATH, vincula as skills ao Claude Code, ao Codex e ao Kimi quando estão instalados e registra o servidor MCP.
 
    ```bash
    git clone https://github.com/AlexMakesC0de/shard-motion-design-studio.git
    cd shard-motion-design-studio
-   node install.mjs            # --dry-run mostra antes o que ele mudaria
+   node install.mjs            # --dry-run mostra antes o que mudaria
    ```
 
-2. **Adicione sua chave da kie.ai**, legível só por você, e depois confira a configuração. O `kie doctor` faz uma consulta de saldo gratuita e não gera nada.
+2. **Abra o estúdio.** Ele roda em http://127.0.0.1:4317 e só responde ao seu próprio computador. Sem chave, você pode explorar e planejar um filme. **Add the sample film** adiciona um pequeno filme pronto, com quatro tomadas para reproduzir, comparar e montar.
+
+   ```bash
+   npm --prefix web install
+   npm run studio
+   ```
+
+3. **Adicione sua chave do kie.ai** quando quiser gerar e verifique-a. `kie doctor` faz uma consulta de saldo gratuita e não gera nada.
 
    ```bash
    mkdir -p ~/.config/kie
@@ -61,85 +116,31 @@ Você precisa do **Node 22+** e de uma **chave de API da kie.ai**. O ffmpeg só 
    kie doctor
    ```
 
-3. **Defina um orçamento.** Por exemplo, no máximo US$ 25 por dia e US$ 2 por job:
+4. **Defina um orçamento.** Por exemplo, no máximo US$ 25 por dia e US$ 2 por trabalho:
 
    ```bash
    kie limits --daily 25 --per-job 2
    ```
 
-4. **Abra o estúdio.** Ele roda em http://127.0.0.1:4317 e só responde à sua própria máquina.
+5. **Ou peça a um agente.** Reinicie o Claude Code ou o Codex e tente: *"Planeje um filme de produto de 15 segundos para o meu app, me mostre o preço e não gere nada ainda."* A página MCP do estúdio tem o comando exato para cada aplicativo.
 
-   ```bash
-   npm --prefix web install
-   npm run studio
-   ```
+Seus filmes, tomadas e registros de gasto ficam em `runs/`, e as referências salvas em `library/`. O Git ignora as duas pastas. O [guia da linha de comando](cli/README.md#examples) (em inglês) tem exemplos que não gastam nada.
 
-5. **Ou peça a um agente.** Reinicie o Claude Code ou o Codex e experimente: *"Planeje um filme de produto de 15 segundos para o meu app, mostre o preço e não gere nada ainda."* A página MCP do estúdio tem o comando de configuração exato para cada app.
-
-## Faça algo pelo terminal
-
-```bash
-kie presets                                        # the ten looks
-kie preflight --model seedance-2-5 --duration 10   # what a job would cost, without spending
-kie video    --run launch --preset kinetic-typography --duration 10
-kie render   --run launch --template logo-reveal --props brand.json
-kie assemble --run launch --shot out.mp4 --shot logo-reveal.mp4 --transition fade:0.5
-kie variants --run launch --video film.mp4 --ratios 9:16,1:1
-```
-
-O vídeo gerado é fotográfico: ele inventa pixels plausíveis. Tudo o que precisa estar exatamente certo, como um título, um logo ou um preço, é melhor desenhar com `kie render` e colocar por cima do filme. O [graphic-motion.md](skills/motion-design/references/graphic-motion.md) explica quando usar cada um.
-
-Seus filmes, takes e registros de gastos ficam em `runs/`, e as referências salvas em `library/`. Os dois são ignorados pelo git.
-
-## Os looks
-
-<table>
-  <tr>
-    <td width="16%" valign="top"><img src="docs/images/looks/golden-hour-drama.jpg" alt="Golden hour drama look preview" width="160"><br><sub>Golden hour drama</sub></td>
-    <td width="16%" valign="top"><img src="docs/images/looks/neo-noir.jpg" alt="Neo-noir night look preview" width="160"><br><sub>Neo-noir night</sub></td>
-    <td width="16%" valign="top"><img src="docs/images/looks/epic-scale.jpg" alt="Epic scale look preview" width="160"><br><sub>Epic scale</sub></td>
-    <td width="16%" valign="top"><img src="docs/images/looks/studio-hero.jpg" alt="Studio hero look preview" width="160"><br><sub>Studio hero</sub></td>
-    <td width="16%" valign="top"><img src="docs/images/looks/clean-tech.jpg" alt="Clean tech look preview" width="160"><br><sub>Clean tech</sub></td>
-    <td width="16%" valign="top"><img src="docs/images/looks/appetite-macro.jpg" alt="Appetite macro look preview" width="160"><br><sub>Appetite macro</sub></td>
-  </tr>
-  <tr>
-    <td width="16%" valign="top"><img src="docs/images/looks/hyper-promo.jpg" alt="Hyper promo look preview" width="160"><br><sub>Hyper promo</sub></td>
-    <td width="16%" valign="top"><img src="docs/images/looks/phone-selfie.jpg" alt="Phone selfie look preview" width="160"><br><sub>Phone selfie</sub></td>
-    <td width="16%" valign="top"><img src="docs/images/looks/sunny-lifestyle.jpg" alt="Sunny lifestyle look preview" width="160"><br><sub>Sunny lifestyle</sub></td>
-    <td width="16%" valign="top"><img src="docs/images/looks/verite.jpg" alt="Vérité look preview" width="160"><br><sub>Vérité</sub></td>
-    <td width="16%" valign="top"><img src="docs/images/looks/fashion-editorial.jpg" alt="Fashion editorial look preview" width="160"><br><sub>Fashion editorial</sub></td>
-    <td width="16%" valign="top"><img src="docs/images/looks/intimate-portrait.jpg" alt="Intimate portrait look preview" width="160"><br><sub>Intimate portrait</sub></td>
-  </tr>
-  <tr>
-    <td width="16%" valign="top"><img src="docs/images/looks/claymation.jpg" alt="Claymation look preview" width="160"><br><sub>Claymation</sub></td>
-    <td width="16%" valign="top"><img src="docs/images/looks/anime-cel.jpg" alt="Anime cel look preview" width="160"><br><sub>Anime cel</sub></td>
-    <td width="16%" valign="top"><img src="docs/images/looks/soft-3d-toon.jpg" alt="Soft 3D toon look preview" width="160"><br><sub>Soft 3D toon</sub></td>
-    <td width="16%" valign="top"><img src="docs/images/looks/vintage-16mm.jpg" alt="Vintage 16mm look preview" width="160"><br><sub>Vintage 16mm</sub></td>
-    <td width="16%" valign="top"><img src="docs/images/looks/retro-camcorder.jpg" alt="Retro camcorder look preview" width="160"><br><sub>Retro camcorder</sub></td>
-  </tr>
-</table>
-
-<sub>The 17 Looks made for Shard (`kie looks`). The ten Ad templates from Chase's original skill are listed by `kie presets`; see the <a href="README.md#the-looks">English README</a>.</sub>
+Seu agente de programação pode fazer a instalação: o [README em inglês](README.md#quick-start) traz um prompt pronto para colar.
 
 ## Créditos
 
-- **Chase ([@cth9191](https://github.com/cth9191))** criou a skill [motion-design](https://github.com/cth9191/motion-design) original da qual este projeto nasceu: os dez looks, seus prompts de origem, os guias de adaptação e templates, a galeria reproduzível, as imagens de prévia e o logotipo "Motion Design". Obrigado, Chase. Se você gostou dos looks, vá dar uma estrela no repositório dele.
-- Os prompts de origem apareceram primeiro em um [artigo sobre o Higgsfield Marketing Studio](https://higgsfield.ai/@adilinthewildtempo/blogs/claude-fable-5-1-higgsfield-marketing-studio-300-day).
-- Os ícones de marca do Claude e da OpenAI na página MCP vêm do [LobeHub Icons](https://github.com/lobehub/lobe-icons) (MIT).
+- **Chase ([@cth9191](https://github.com/cth9191))** fez a skill original [motion-design](https://github.com/cth9191/motion-design), da qual este projeto nasceu: os dez modelos de anúncio, os prompts de origem e os guias de adaptação. Se gostar deles, dê uma estrela ao repositório dele.
+- Os prompts de origem dos modelos de anúncio apareceram primeiro em um [artigo do Higgsfield Marketing Studio](https://higgsfield.ai/@adilinthewildtempo/blogs/claude-fable-5-1-higgsfield-marketing-studio-300-day).
+- **[Cinetic](https://github.com/Leonxlnx/cinetic), de Leonxlnx** (MIT), fez as peças de texto, transição e fundo de cinco modelos gráficos: `highlight-line`, `focus-type`, `bar-stack`, `title-cards` e `launch-film`.
+- Os ícones do Claude e da OpenAI na página MCP são do [LobeHub Icons](https://github.com/lobehub/lobe-icons) (MIT).
 
-O [ATTRIBUTION.md](ATTRIBUTION.md) lista exatamente quais arquivos vieram do repositório do Chase.
+[ATTRIBUTION.md](ATTRIBUTION.md) lista exatamente quais arquivos vieram do repositório do Chase e do Cinetic.
 
 ## Licença
 
-Tudo o que eu escrevi está sob a [licença MIT](LICENSE): o estúdio, a CLI `kie`, o servidor MCP, os motores de render e finalização, o instalador, os guias de direção, os testes e a documentação.
+O código e a documentação do próprio Shard estão sob a [licença MIT](LICENSE).
 
-Os looks e os demais arquivos do repositório do Chase **não** são cobertos pela licença MIT. Eles são dele, compartilhados aqui com crédito, e o repositório dele não tem licença própria. O [ATTRIBUTION.md](ATTRIBUTION.md) os lista.
+Os modelos de anúncio e os outros arquivos do repositório do Chase **não** são cobertos pela licença MIT. O repositório dele não tem licença, então eles são dele. Estão incluídos aqui com crédito até que ele dê permissão ou sejam substituídos. Se você redistribuir o Shard, retire-os ou pergunte a ele antes.
 
-## Testes
-
-```bash
-npm test             # CLI
-npm run test:mcp     # MCP server
-npm run test:web     # studio
-npm run validate     # the looks: source hashes, templates and gallery
-```
+`kie render` usa o [Remotion](https://www.remotion.dev), que você instala à parte e que tem licença própria. Empresas com mais de três pessoas precisam de uma [licença paga do Remotion](https://www.remotion.dev/docs/license).
