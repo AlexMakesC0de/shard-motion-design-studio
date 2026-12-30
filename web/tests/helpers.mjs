@@ -13,6 +13,7 @@ process.env.KIE_RUNS_DIR = RUNS;
 process.env.KIE_LIBRARY_DIR = LIBRARY;
 process.env.KIE_LIMITS_FILE = join(tmp, "limits.json");
 process.env.KIE_API_KEY = "test-key-not-real";
+process.env.KIE_WITHDRAWN_ROUTES = "1"; // these jobs go to stubbed kie Seedance routes
 // Provider key files (~/.config/kie/key and the like) are written under the temp folder, never the real home.
 process.env.KIE_KEY_HOME = tmp;
 // The chat's connection file and OpenAI key file live in the temp folder too; a real key in the environment is ignored.

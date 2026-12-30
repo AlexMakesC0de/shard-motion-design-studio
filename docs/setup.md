@@ -5,7 +5,7 @@ The [Quick start](../README.md#quick-start) is the short version. This page expl
 ## What you need
 
 - **Node 22 or newer.** Check with `node --version`.
-- **An API key from a provider**, only to generate. kie.ai is the one to start with; adding OpenRouter and WaveSpeed too gives the best experience. Planning, pricing and the tests are free and need no key.
+- **An API key from a provider**, only to generate. Start with kie.ai, and add OpenRouter for Seedance, which film scenes use. Adding WaveSpeed too gives the best experience. Planning, pricing and the tests are free and need no key.
 - **ffmpeg**, only to finish films (music, captions, other aspect ratios). On macOS: `brew install ffmpeg`. On Windows: `winget install Gyan.FFmpeg`. On Ubuntu or Debian: `sudo apt install ffmpeg`. Open a new terminal afterwards. The studio says so on its first page when it cannot find ffmpeg.
 - **Python 3.10+**, only to run `npm run validate` on the Ad templates.
 
@@ -40,9 +40,9 @@ If `OPENROUTER_API_KEY` is already set for the chat, Shard can also make videos 
 
 | Key | What it adds | Where to get it | Saved in |
 |---|---|---|---|
-| kie.ai | Most of the models, and the only one for voices, music and Openjutsu. Shard also uses it to send your voices and clips to the other services. Start here. | [kie.ai/api-key](https://kie.ai/api-key) | `~/.config/kie/key` or `KIE_API_KEY` |
-| WaveSpeed | A backup for some video and picture models, and Wan 3.0. | [wavespeed.ai/accesskey](https://wavespeed.ai/accesskey) | `~/.config/wavespeed/key` or `WAVESPEED_API_KEY` |
-| OpenRouter | Seedance, MiniMax H3, Wan 3.0, Veo 3.1, Seedream and Nano Banana 2. The same key runs the studio's chat. OpenRouter charges 5.5% on top when you add credit by card. | [openrouter.ai/settings/keys](https://openrouter.ai/settings/keys) | `~/.config/openrouter/key` or `OPENROUTER_API_KEY` |
+| kie.ai | Most of the models except Seedance, and the only one for voices, music and Openjutsu. Shard also uses it to send your voices and clips to the other services. Start here. | [kie.ai/api-key](https://kie.ai/api-key) | `~/.config/kie/key` or `KIE_API_KEY` |
+| WaveSpeed | A backup for some video and picture models, Wan 3.0, and Seedance from text. | [wavespeed.ai/accesskey](https://wavespeed.ai/accesskey) | `~/.config/wavespeed/key` or `WAVESPEED_API_KEY` |
+| OpenRouter | Seedance, which film scenes use, and MiniMax H3, Wan 3.0, Veo 3.1, Seedream and Nano Banana 2. The same key runs the studio's chat. OpenRouter charges 5.5% on top when you add credit by card. | [openrouter.ai/settings/keys](https://openrouter.ai/settings/keys) | `~/.config/openrouter/key` or `OPENROUTER_API_KEY` |
 
 The easiest way is to paste them in the studio under **Settings**. In a terminal, save each one in a file only you can read. For kie.ai:
 
@@ -89,4 +89,5 @@ After the installer, restart Claude Code or Codex. The tools appear under the `m
 | `kie doctor` fails on the key | Check that `~/.config/kie/key` exists and holds only the key, or set `KIE_API_KEY`. |
 | A finishing step fails | Install ffmpeg, then try again. Generating does not need it. |
 | The agent doesn't see the tools | Restart the app after `node install.mjs`, or run it again without `--no-mcp`. |
+| A Seedance model says it needs another key | kie.ai stopped listing Seedance (checked on 2026-12-30), so Shard no longer sends it there. Add an OpenRouter key. If your kie.ai account still offers Seedance, set `KIE_WITHDRAWN_ROUTES=1` before starting the studio or running `kie`. |
 | The studio opens on 4318 | Another program, often an earlier studio, is using 4317. |

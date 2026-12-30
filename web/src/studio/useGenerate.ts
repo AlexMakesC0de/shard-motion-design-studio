@@ -34,10 +34,10 @@ export function useGenerate({ models, capability, roles, run, onSubmitted, onUnc
   const [unsure, setUnsure] = useState<string | null>(null);
 
   // The draft's model is of the other kind (the top bar's other menu, a reused take) or not chosen yet:
-  // start on this page's first model, keeping the settings it takes.
+  // start on this page's first model a saved key can make, keeping the settings it takes.
   useEffect(() => {
     if (!pageModels.length || pageModels.some((m) => m.id === draft.model)) return;
-    setDraft(fitToModel(pageModels[0], draft));
+    setDraft(fitToModel(pageModels.find((m) => m.routes.some((r) => r.usable)) ?? pageModels[0], draft));
   }, [pageModels, draft]);
 
   // Only a real blocker is said out loud. An empty prompt just keeps Generate off; the placeholder already asks for one.

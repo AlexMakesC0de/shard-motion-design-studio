@@ -13,7 +13,7 @@ delete process.env.KIE_API_KEY;
 delete process.env.WAVESPEED_API_KEY;
 process.env.OPENROUTER_API_KEY = "or-secret-key-for-tests";
 
-const { loadCatalog, resolveModel, routesFor, buildInput, firstRoute, effectiveRoute } = await import("../cli/lib/models.mjs");
+const { loadCatalog, resolveModel, routesFor, buildInput, firstRoute, effectiveRoute, keyProviders } = await import("../cli/lib/models.mjs");
 const { getProvider, createBody, providerCredits, taskCost, downloadKey } = await import("../cli/lib/providers.mjs");
 const { estimateUsd } = await import("../cli/lib/budget.mjs");
 const { orderRoutes } = await import("../cli/lib/order.mjs");
@@ -326,7 +326,7 @@ describe("which route goes first", () => {
 
   test("limits before a job's settings are known come from the first listed route, or OpenRouter for a local picture", () => {
     withKeys({ WAVESPEED_API_KEY: "ws" }, () => {
-      const routes = routesFor(catalog, resolveModel(catalog, "seedance-2-5"));
+      const routes = routesFor(catalog, resolveModel(catalog, "seedance-2"));
       assert.equal(firstRoute(routes).provider, "wavespeed");
       assert.equal(firstRoute(routes, { localFiles: true }).provider, "openrouter");
     });
@@ -349,7 +349,23 @@ describe("which route goes first", () => {
   });
 
   test("OpenRouter's top-up fee counts: a price it wins by less than the fee does not go there", () => {
-    withKeys(all, () => assert.equal(order("seedance-2-fast", { duration: 5, resolution: "720p", aspect_ratio: "16:9" })[0].route.provider, "kie"));
+    withKeys({ ...all, KIE_WITHDRAWN_ROUTES: "1" }, () => assert.equal(order("seedance-2-fast", { duration: 5, resolution: "720p", aspect_ratio: "16:9" })[0].route.provider, "kie"));
+  });
+
+  test("a route its provider stopped listing is used only when asked for by name", () => {
+    withKeys({ KIE_API_KEY: "k" }, () => {
+      const model = resolveModel(catalog, "seedance-2-5");
+      const kie = routesFor(catalog, model).at(-1);
+      assert.equal(kie.provider, "kie");
+      assert.equal(kie.usable, false);
+      assert.match(kie.skipReason, /kie\.ai stopped listing this model/);
+      assert.equal(order("seedance-2-5")[0].route.provider, "openrouter");
+      assert.equal(orderRoutes(routesFor(catalog, model, { only: "kie" }), { prompt: "p" })[0].route.provider, "kie");
+    });
+    withKeys({ KIE_API_KEY: "k", KIE_WITHDRAWN_ROUTES: "1" }, () => {
+      assert.equal(routesFor(catalog, resolveModel(catalog, "seedance-2-5"))[0].usable, true);
+    });
+    assert.deepEqual(keyProviders(catalog, resolveModel(catalog, "seedance-2-5")), ["OpenRouter", "WaveSpeed"]);
   });
 
   test("a cheaper provider is never a smaller or shorter result", () => {

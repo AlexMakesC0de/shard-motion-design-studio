@@ -372,7 +372,7 @@ describe("kie video --pick", () => {
   const tmp = mkdtempSync(join(tmpdir(), "kie-pick-"));
   mkdirSync(join(tmp, "runs"));
   writeFileSync(join(tmp, "prompt.txt"), "A fox runs through snow.\n");
-  const env = { ...process.env, KIE_RUNS_DIR: join(tmp, "runs"), KIE_LIBRARY_DIR: join(tmp, "library"), KIE_LIMITS_FILE: join(tmp, "limits.json"), HOME: tmp, KIE_API_KEY: "test-key-not-real", WAVESPEED_API_KEY: "" };
+  const env = { ...process.env, KIE_RUNS_DIR: join(tmp, "runs"), KIE_LIBRARY_DIR: join(tmp, "library"), KIE_LIMITS_FILE: join(tmp, "limits.json"), HOME: tmp, KIE_API_KEY: "test-key-not-real", KIE_WITHDRAWN_ROUTES: "1", WAVESPEED_API_KEY: "" };
   const video = (...extra) =>
     spawnSync(process.execPath, [KIE, "video", "--run", "picked", "--prompt-file", join(tmp, "prompt.txt"), "--model", "seedance-2-5", "--duration", "4", "--resolution", "480p", ...extra], { env, encoding: "utf8" });
 

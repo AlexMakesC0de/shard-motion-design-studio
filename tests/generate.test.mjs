@@ -9,6 +9,7 @@ process.env.KIE_RUNS_DIR = RUNS;
 process.env.KIE_LIMITS_FILE = join(RUNS, "limits.json");
 // Keys only make routes usable; every provider call below is a stub.
 process.env.KIE_API_KEY = "test-kie";
+process.env.KIE_WITHDRAWN_ROUTES = "1"; // these jobs go to stubbed kie Seedance routes
 process.env.WAVESPEED_API_KEY = "test-ws";
 
 const { EXIT, provider, uncertain } = await import("../cli/lib/errors.mjs");

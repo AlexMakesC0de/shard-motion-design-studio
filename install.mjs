@@ -133,10 +133,10 @@ if (!UNINSTALL) {
   const hasKey = existsSync(join(ROOT, ".env"))
     || ["kie", "wavespeed", "openrouter"].some((name) => process.env[`${name.toUpperCase()}_API_KEY`] || existsSync(join(homedir(), ".config", name, "key")));
   if (!hasKey) {
-    log(`\n  ! No provider key found. Start with kie.ai. ${WINDOWS ? "Paste it in the studio, under Settings." : "Store it once, readable only by you:"}`);
+    log(`\n  ! No provider key found. Start with kie.ai, and add OpenRouter for Seedance, which film scenes use. ${WINDOWS ? "Paste it in the studio, under Settings." : "Store it once, readable only by you:"}`);
     if (!WINDOWS) log(`      mkdir -p ~/.config/kie && printf '%s' 'YOUR_KEY' > ~/.config/kie/key && chmod 600 ~/.config/kie/key`);
     log(`    Get one at https://kie.ai/api-key. Never pass it as a CLI flag.`);
-    log(`    Adding OpenRouter and WaveSpeed keys too gives the best experience: see docs/setup.md.`);
+    log(`    Adding WaveSpeed too gives the best experience: see docs/setup.md.`);
   }
 }
 

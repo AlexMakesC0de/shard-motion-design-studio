@@ -5,6 +5,7 @@ import {
   catalogAgeDays,
   effectiveRoute,
   isStale,
+  keyProviders,
   resolveModel,
   routesFor,
   validateVideoRequest,
@@ -175,6 +176,7 @@ export function estimate(catalog, req, { store, limits }) {
     provider: route?.provider ?? null,
     providerModel: call?.model ?? null,
     routeUsable: Boolean(route?.usable),
+    keyFrom: route?.usable ? [] : keyProviders(catalog, model),
     estimateUsd: usd,
     basis: est?.basis ?? null,
     budgetUsd: cap,
@@ -280,7 +282,7 @@ export async function doctor(catalog, { credits = providerCredits } = {}) {
   }
 
   const age = catalogAgeDays(catalog);
-  add(isStale(catalog) ? "fail" : "ok", `models.json captured ${catalog.captured}${age != null ? ` (${age}d ago)` : ""}`);
+  add(isStale(catalog) ? "warn" : "ok", `models.json captured ${catalog.captured}${age != null ? ` (${age}d ago)` : ""}${isStale(catalog) ? "; prices may have changed since" : ""}`);
 
   const routes = catalog.list.flatMap((m) => routesFor(catalog, m).map((r) => ({ m, r })));
   const unverified = routes.filter(({ r }) => !r.verified);

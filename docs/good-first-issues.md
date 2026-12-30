@@ -4,13 +4,11 @@ Small, well-defined tasks for a first pull request. None of them needs an API ke
 
 ## Docs
 
-- **Bring a translated README up to date.** The six translations (`README.zh-CN.md`, `README.es.md`, `README.ja.md`, `README.ko.md`, `README.pt-BR.md`, `README.de.md`) are older than `README.md`: they lack the feature status, Demo and Looks sections and still describe the old gallery. Pick one language you read well.
-- **Try the setup on Linux or Windows.** Shard is developed on macOS. Follow [docs/setup.md](setup.md) on another system and report or fix what breaks, for example paths, the `kie` link or the installer's PATH hint.
+- **Bring a translated README up to date.** The six translations (`README.zh-CN.md`, `README.es.md`, `README.ja.md`, `README.ko.md`, `README.pt-BR.md`, `README.de.md`) can fall behind `README.md`. Compare the "Quick start" step about keys and the paragraph about kie.ai, OpenRouter and WaveSpeed, which changed in 0.7.0. Pick one language you read well.
+- **Try the setup on Linux or Windows.** Shard is developed on macOS, and the tests run on all three systems. Nobody has reported making a whole film on Linux or Windows. Follow [docs/setup.md](setup.md), open the sample film, cut and export it, and report or fix what breaks. This needs ffmpeg and no API key.
 
 ## Studio and CLI
 
-- **Add a type check.** Add `npm run typecheck` (`tsc --noEmit` with `web/tsconfig.json`) and a step for it in `.github/workflows/ci.yml`. Fix or list the errors it finds.
-- **Say when ffmpeg is missing.** Check for ffmpeg once when the studio starts (`web/server/main.mjs`) and show which finishing steps are off and how to install it, instead of failing after takes are paid for. See item 3 in [improvements.md](improvements.md).
 - **Warn when words contradict a pick.** For example "pull out" typed under a Push in camera chip. See item 6 in [improvements.md](improvements.md).
 
 ## MCP

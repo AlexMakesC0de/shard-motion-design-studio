@@ -219,8 +219,8 @@ describe("Image", () => {
   });
 
   test("the reason Generate is off floats apart from the prompt box", async () => {
-    page([], { "/api/estimate": () => estimate({ routeUsable: false }) });
-    const reason = await screen.findByText(/^No usable route for/);
+    page([], { "/api/estimate": () => estimate({ routeUsable: false, keyFrom: ["OpenRouter", "WaveSpeed"] }) });
+    const reason = await screen.findByText(/needs a key from OpenRouter or WaveSpeed/);
     expect(reason.closest(".notices")).not.toBeNull();
     expect(reason.closest(".dock")).toBeNull();
   });

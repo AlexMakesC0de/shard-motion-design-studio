@@ -57,7 +57,7 @@ export function providerKey(prov, { required = true } = {}) {
 
   if (!required) return null;
   throw usage(
-    `No ${prov.label} API key. Set ${prov.keyEnv}, or write it to ~/${prov.keyFile} (chmod 600).\n` +
+    `No ${prov.label} API key. Paste it in the studio under Settings, set ${prov.keyEnv}, or write it to ~/${prov.keyFile}${process.platform === "win32" ? "" : " (chmod 600)"}.\n` +
       `Get one at ${prov.signup}. Do not pass it as a flag.`,
   );
 }

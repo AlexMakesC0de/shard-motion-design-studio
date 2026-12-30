@@ -204,6 +204,8 @@ export interface Estimate {
   provider: string | null;
   providerModel: string | null;
   routeUsable: boolean;
+  /** When no route is usable: the providers a key could come from. */
+  keyFrom: string[];
   estimateUsd: number | null;
   basis: string | null;
   budgetUsd: number | null;
