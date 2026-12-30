@@ -80,7 +80,8 @@ jobs:
             os: windows-latest
             ffmpeg: choco install ffmpeg --no-progress -y
           - name: macOS
-            os: macos-latest
+            # Intel: GitHub is short of Apple chip machines.
+            os: macos-15-intel
             ffmpeg: brew install ffmpeg
     steps:
       - uses: actions/checkout@v7
