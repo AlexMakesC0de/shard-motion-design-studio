@@ -217,4 +217,11 @@ describe("Image", () => {
     fireEvent.click(screen.getByRole("button", { name: "Show conversations" }));
     expect(screen.getByRole("navigation", { name: "Conversations" })).toBeInTheDocument();
   });
+
+  test("the reason Generate is off floats above the dock, outside the prompt box", async () => {
+    page([], { "/api/estimate": () => estimate({ routeUsable: false }) });
+    const reason = await screen.findByText(/^No usable route for/);
+    expect(reason.closest(".dock-float")).not.toBeNull();
+    expect(reason.closest(".dock__main")).toBeNull();
+  });
 });
