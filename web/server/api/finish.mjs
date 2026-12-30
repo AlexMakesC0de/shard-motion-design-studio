@@ -13,6 +13,7 @@ import { burnCaptions } from "../../../cli/lib/caption.mjs";
 import { makeVariants, MODES, captionOrderWarning } from "../../../cli/lib/variants.mjs";
 import { render, requireRemotion, TEMPLATES } from "../../../cli/lib/render.mjs";
 import { requireFfmpeg, RATIOS, dimsFor, probe, ffmpeg } from "../../../cli/lib/ffmpeg.mjs";
+import { mp4Meta } from "../../../cli/lib/mp4meta.mjs";
 import { readEdit, saveEdit, resolveEdit, exportEdit, playable, scenesWithTakes, SPEEDS, INTO, PLACES, TITLE_KINDS, FADE_S } from "../../../cli/director/edit.mjs";
 import { readScenes } from "../../../cli/director/scenes.mjs";
 import { RUNS_DIR, runDir, hasFolder, outPath, writeRecord } from "../../../cli/lib/run.mjs";
@@ -111,7 +112,17 @@ export function registerFinish(router, { tasks, tools = CORE_TOOLS, check = tool
   const lengths = new Map();
   async function durationOf(file) {
     const key = `${file}@${statSync(file).mtimeMs}`;
-    if (!lengths.has(key)) lengths.set(key, (await tools.probe(file)).durationS);
+    if (!lengths.has(key)) {
+      let durationS;
+      try {
+        ({ durationS } = await tools.probe(file));
+      } catch (err) {
+        // Without ffmpeg the edit still opens: an MP4 says its own length.
+        durationS = mp4Meta(file).durationS;
+        if (!durationS) throw err;
+      }
+      lengths.set(key, durationS);
+    }
     return lengths.get(key);
   }
   /** The edit as the page shows it: each clip with its take, where it sits and how long it plays. */

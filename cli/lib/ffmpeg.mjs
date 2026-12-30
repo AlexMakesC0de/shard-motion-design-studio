@@ -24,10 +24,10 @@ export function requireFfmpeg() {
   for (const bin of ["ffmpeg", "ffprobe"]) {
     if (!onPath(bin)) {
       throw usage(
-        `${bin} not found on PATH. Finishing commands need it:\n` +
+        `${bin} not found on PATH. Joining, captioning and exporting films need it:\n` +
           `  ${installFfmpeg()}\n` +
           `Then open a new terminal and start Shard again.\n` +
-          `Generation (kie video/image/audio) does not — only assemble, caption, variants and probe.`,
+          `Making images, video and sound works without it.`,
       );
     }
   }
