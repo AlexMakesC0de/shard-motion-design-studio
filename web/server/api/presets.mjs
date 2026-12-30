@@ -19,7 +19,7 @@ export function registerPresets(router, { catalog }) {
     return { categories, looks: looks.map((l) => ({ ...lookView(l), still: lookStillUrl(l.id) })) };
   });
 
-  /** Camera moves that have an agreed preview clip (runs/camera-moves/): move id → URL. */
+  /** Camera moves that have a preview clip: move id → URL. */
   router.get("/api/camera-moves", () => ({ clips: moveClips() }));
 
   router.get("/api/presets", () => {

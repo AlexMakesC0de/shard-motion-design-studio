@@ -40,7 +40,8 @@ node_modules/
 
 # Videos dropped into the repo to add to the Motion Library (Openjutsu). The
 # library's own copies live in runs/jutsu/clips/, already ignored above. Only the
-# product trailer and the sample film in docs/ are part of the repository.
+# product trailer, the camera move previews and the sample film in docs/ are part
+# of the repository.
 *.mp4
 *.mov
 *.m4v
@@ -48,6 +49,7 @@ node_modules/
 *.mkv
 *.avi
 !/docs/images/product/trailer.mp4
+!/docs/images/camera-moves/*.mp4
 !/docs/samples/first-film/*.mp4
 
 # TypeScript incremental build cache

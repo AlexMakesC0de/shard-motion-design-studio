@@ -155,7 +155,7 @@ Looks are edits of S1 with S1 as the reference: "The same photo, the same woman,
 
 ## Agreed clips: the exact prompts
 
-Every clip Alex agreed for the Camera popup on 2026-11-20, with the prompt sent word for word. All Seedance 2.5 on kie, 480p, 16:9, sound off (`generate_audio=false`, then `ffmpeg -an`). "Sheet + room" means references `beige-sweats-girl#1` (identity) and `yellow-rooms` (style), no first frame. The clips themselves live in `runs/camera-moves/<move id>.mp4` (git-ignored: they show a personal character).
+Every clip Alex agreed for the Camera popup on 2026-11-20, with the prompt sent word for word. All Seedance 2.5 on kie, 480p, 16:9, sound off (`generate_audio=false`, then `ffmpeg -an`). "Sheet + room" means references `beige-sweats-girl#1` (identity) and `yellow-rooms` (style), no first frame. The clips are in `docs/images/camera-moves/<move id>.mp4`.
 
 ### Arc left `orbit-left`
 

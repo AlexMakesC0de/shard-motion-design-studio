@@ -40,18 +40,16 @@ export function lookStill(id, dir = LOOK_STILLS_DIR) {
 export const lookStillUrl = (id) => (lookStill(id) ? `/media/looks/${encodeURIComponent(id)}.jpg` : null);
 
 /**
- * A camera move's preview clip: runs/camera-moves/<move id>.mp4, put there by
- * hand once a clip is agreed. It lives in runs/ because it is a generation of a
- * personal character and is never committed. Only menu move ids are served;
- * a move without a clip keeps its drawn preview.
+ * A camera move's preview clip, <move id>.mp4: your own in runs/camera-moves/
+ * first, else the one shipped in docs/images/camera-moves/. Only menu move ids
+ * are served.
  */
-export const MOVE_CLIPS_DIR = () => process.env.SHARD_MOVE_CLIPS_DIR || join(RUNS_DIR, "camera-moves");
-export function moveClip(id, dir = MOVE_CLIPS_DIR()) {
+export const MOVE_CLIPS_DIRS = () => (process.env.SHARD_MOVE_CLIPS_DIR ? [process.env.SHARD_MOVE_CLIPS_DIR] : [join(RUNS_DIR, "camera-moves"), join(STILLS_DIR, "camera-moves")]);
+export function moveClip(id, dirs = MOVE_CLIPS_DIRS()) {
   if (!/^[a-z0-9-]+$/.test(id) || !loadMenu().moves.some((m) => m.id === id)) return null;
-  const path = join(dir, `${id}.mp4`);
-  return existsSync(path) ? path : null;
+  return dirs.map((dir) => join(dir, `${id}.mp4`)).find((path) => existsSync(path)) ?? null;
 }
-/** Built-in palette stills (runs/palettes/<id>.jpg): never committed, like the move clips. */
+/** Built-in palette stills (runs/palettes/<id>.jpg): never committed. */
 export const PALETTE_STILLS_DIR = () => process.env.SHARD_PALETTE_STILLS_DIR || join(RUNS_DIR, "palettes");
 export function paletteStill(id, dir = PALETTE_STILLS_DIR()) {
   if (!/^[a-z0-9-]+$/.test(id) || !(loadMenu().palettes ?? []).some((p) => p.id === id)) return null;
@@ -65,8 +63,8 @@ export function paletteStills(dir = PALETTE_STILLS_DIR()) {
   return out;
 }
 /** Move id → the URL of its clip, for every move that has one. */
-export function moveClips(dir = MOVE_CLIPS_DIR()) {
+export function moveClips(dirs = MOVE_CLIPS_DIRS()) {
   const out = {};
-  for (const m of loadMenu().moves) if (moveClip(m.id, dir)) out[m.id] = `/media/moves/${encodeURIComponent(m.id)}.mp4`;
+  for (const m of loadMenu().moves) if (moveClip(m.id, dirs)) out[m.id] = `/media/moves/${encodeURIComponent(m.id)}.mp4`;
   return out;
 }

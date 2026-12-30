@@ -5,7 +5,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 const { createApp } = await import("../server/app.mjs");
-const { presetStills, stillUrl, lookStill } = await import("../server/stills.mjs");
+const { presetStills, stillUrl, lookStill, moveClip } = await import("../server/stills.mjs");
 
 // The repository ships no template stills (see web/server/stills.mjs), so the
 // endpoint tests serve a fixture folder through SHARD_PRESET_STILLS_DIR.
@@ -143,6 +143,16 @@ describe("camera move clips", () => {
     assert.equal(part.text, "234");
     assert.equal((await req(port, "/media/moves/not-a-move.mp4")).status, 404);
     assert.equal((await req(port, "/media/moves/whip-pan.mp4")).status, 404);
+  });
+
+  test("your own clip replaces the shipped one", () => {
+    const own = join(tmp, "own-moves");
+    const shipped = join(tmp, "shipped-moves");
+    for (const d of [own, shipped]) mkdirSync(d, { recursive: true });
+    writeFileSync(join(own, "snorricam.mp4"), "own");
+    for (const id of ["snorricam", "whip-pan"]) writeFileSync(join(shipped, `${id}.mp4`), "shipped");
+    assert.equal(moveClip("snorricam", [own, shipped]), join(own, "snorricam.mp4"));
+    assert.equal(moveClip("whip-pan", [own, shipped]), join(shipped, "whip-pan.mp4"));
   });
 });
 

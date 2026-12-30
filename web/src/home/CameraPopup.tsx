@@ -7,9 +7,8 @@
 // (several per shot, in order), so the move sits where it happens. A move a
 // look or the AI chose as the take's one move (picks.move) shows as picked too.
 //
-// A move's preview is its agreed clip when one sits in runs/camera-moves/
-// (served by /api/camera-moves; never committed, it shows a personal character),
-// else "Preview coming soon".
+// A move's preview is its clip, yours in runs/camera-moves/ or the one shipped in
+// docs/images/camera-moves/ (served by /api/camera-moves), else "Preview coming soon".
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode, type RefObject } from "react";
 import { api } from "../api/client";
 import menu from "../../../cli/director/menu.json";
