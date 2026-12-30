@@ -80,9 +80,15 @@ jobs:
             os: windows-latest
             ffmpeg: choco install ffmpeg --no-progress -y
           - name: macOS
-            # Intel: GitHub is short of Apple chip machines.
+            # Intel: GitHub is short of Apple chip machines. Homebrew has no
+            # prebuilt ffmpeg for Intel, so it comes from conda-forge.
             os: macos-15-intel
-            ffmpeg: brew install ffmpeg
+            ffmpeg: |
+              cd "$RUNNER_TEMP"
+              curl -fsSL https://micro.mamba.pm/api/micromamba/osx-64/latest | tar -xj bin/micromamba
+              ./bin/micromamba create -y -q -r "$RUNNER_TEMP/mamba" -p "$RUNNER_TEMP/ffmpeg" -c conda-forge ffmpeg
+              "$RUNNER_TEMP/ffmpeg/bin/ffmpeg" -version
+              echo "$RUNNER_TEMP/ffmpeg/bin" >> "$GITHUB_PATH"
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
