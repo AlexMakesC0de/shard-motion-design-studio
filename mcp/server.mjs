@@ -371,6 +371,7 @@ export function createServer({ deps = {}, catalog = loadCatalog(), mode = proces
           provider: z.string().nullable(),
           providerModel: z.string().nullable(),
           routeUsable: z.boolean(),
+          keyFrom: z.array(z.string()).describe("When no route is usable: the providers a key could come from."),
           estimateUsd: z.number().nullable(),
           basis: z.string().nullable(),
           budgetUsd: z.number().nullable(),

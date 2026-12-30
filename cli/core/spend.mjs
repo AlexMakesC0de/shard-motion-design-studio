@@ -157,6 +157,11 @@ export async function withSpendLock(fn, { path = LOCK_PATH, staleMs = 30_000, wa
       closeSync(fd);
       break;
     } catch (e) {
+      // Windows answers EPERM while the last holder's lock is still being deleted.
+      if (process.platform === "win32" && e.code === "EPERM" && Date.now() - started < waitMs) {
+        await sleep(25 + Math.random() * 50);
+        continue;
+      }
       if (e.code !== "EEXIST") throw e;
     }
     const held = readLock(path);

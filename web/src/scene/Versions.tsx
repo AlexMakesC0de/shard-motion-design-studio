@@ -254,7 +254,7 @@ export function MakeAlerts({ making }: { making: Making }) {
     <>
       {keyMissing && (
         <p className="scene-key" role="status">
-          Making a take needs a kie.ai or OpenRouter key. <a href="#/settings">Add your key in Settings</a>
+          Making a take uses Seedance 2.5, which needs an OpenRouter key. <a href="#/settings">Add your key in Settings</a>
         </p>
       )}
       {problems.length > 0 && (

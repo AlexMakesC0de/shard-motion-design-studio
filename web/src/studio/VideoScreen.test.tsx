@@ -117,6 +117,13 @@ describe("Video, Create Video", () => {
     }
   });
 
+  test("with no model chosen, the page starts on the first one a saved key can make", async () => {
+    resetForTests({ ...ready, model: "" }, "zed");
+    const noKey = [{ provider: "openrouter", price: "$0.10/s", verified: false, usable: false, skipReason: "no OpenRouter key" }];
+    page({ models: [model({ routes: noKey }), model({ id: "kling-3-0" })] });
+    await waitFor(() => expect(getDraft().model).toBe("kling-3-0"));
+  });
+
   test("an image model in the draft (from the Image menu or a reused still) switches to the first video model", async () => {
     resetForTests({ ...ready, model: "nano-banana-2", durationS: null }, "zed");
     page({ models: [model({ id: "nano-banana-2", capability: "image", durationsS: [] }), model({ id: "seedance-2" }), model()] });

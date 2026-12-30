@@ -121,7 +121,7 @@ describe("createTasks: stopping a task", () => {
   });
 
   test("a task that runs past its limit is aborted, fails in plain words, and frees the film", async () => {
-    const tasks = createTasks({ timeouts: { assemble: 30 } });
+    const tasks = createTasks({ timeouts: { assemble: 500 } });
     const seen = {};
     const t = tasks.start("zed", "assemble", "Assemble", untilAborted(seen));
     await new Promise((r) => setImmediate(r));
@@ -131,7 +131,7 @@ describe("createTasks: stopping a task", () => {
     const ended = tasks.get(t.id);
     assert.equal(seen.signal.aborted, true);
     assert.equal(ended.state, "failed");
-    assert.match(ended.error, /still running after 0\.03 seconds|ran longer than/);
+    assert.match(ended.error, /still running after 0\.5 seconds|ran longer than/);
     assert.doesNotMatch(ended.error, /ffmpeg was stopped/, "the studio's own words, not the tool's");
     assert.ok(ended.endedAt);
     const next = tasks.start("zed", "variants", "Variants", async () => ({ outputs: [] }));

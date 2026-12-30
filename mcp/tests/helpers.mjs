@@ -12,6 +12,7 @@ process.env.KIE_RUNS_DIR = RUNS;
 process.env.KIE_LIBRARY_DIR = join(tmp, "library");
 process.env.KIE_LIMITS_FILE = join(tmp, "limits.json");
 process.env.KIE_API_KEY = "test-key-not-real";
+process.env.KIE_WITHDRAWN_ROUTES = "1"; // these jobs go to stubbed kie Seedance routes
 mkdirSync(RUNS, { recursive: true });
 // The skill library: one fixture skill with a reference file, and a fake home whose
 // .claude exists, so linking is exercised without touching the real ~/.claude/skills.

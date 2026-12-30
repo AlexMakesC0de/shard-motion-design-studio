@@ -10,7 +10,7 @@
 [![AlexMakesC0de/shard-motion-design-studio MCP server](https://glama.ai/mcp/servers/AlexMakesC0de/shard-motion-design-studio/badges/score.svg)](https://glama.ai/mcp/servers/AlexMakesC0de/shard-motion-design-studio)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 ![Node 22+](https://img.shields.io/badge/node-22%2B-5FA04E?logo=node.js&logoColor=white)
-![macOS](https://img.shields.io/badge/platform-macOS-555)
+![macOS, Windows and Linux](https://img.shields.io/badge/platform-macOS%20%7C%20Windows%20%7C%20Linux-555)
 ![Claude Code | Codex](https://img.shields.io/badge/works%20with-Claude%20Code%20%7C%20Codex-B4471C)
 
 **English** · [简体中文](README.zh-CN.md) · [Español](README.es.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Português (Brasil)](README.pt-BR.md) · [Deutsch](README.de.md) <sub>(translations may lag behind English)</sub>
@@ -23,7 +23,7 @@
 
 Shard is a web studio, a command line tool and an MCP server that share the same films, Library and spending limits. You plan a film shot by shot, generate it and cut it yourself, or you ask Claude Code or Codex to do it.
 
-Shard sends generation jobs to [kie.ai](https://kie.ai), where one API key reaches Seedance, Kling, Veo, Wan, MiniMax, GPT Image, Nano Banana, ElevenLabs, Suno and others. [WaveSpeed](https://wavespeed.ai) and [OpenRouter](https://openrouter.ai) can make many of the same videos and pictures. One key is enough to start, but adding all of them is the most convenient and gives the best experience, because Shard sends each job to the cheapest service and moves to the next when one fails to take it. Shard is free. Generating needs credit with at least one of them, and you pay that service for what you make.
+Shard sends generation jobs to [kie.ai](https://kie.ai), where one API key reaches Kling, Veo, Wan, MiniMax, GPT Image, Nano Banana, ElevenLabs, Suno and others. [OpenRouter](https://openrouter.ai) and [WaveSpeed](https://wavespeed.ai) can make many of the same videos and pictures, and they have Seedance, which kie.ai no longer lists. Film scenes are made with Seedance 2.5 through OpenRouter. One key is enough to start, but adding all of them is the most convenient and gives the best experience, because Shard sends each job to the cheapest service and moves to the next when one fails to take it. Shard is free. Generating needs credit with at least one of them, and you pay that service for what you make.
 
 It is developed on macOS. The tests also run on Linux and, apart from a few that need Unix tools or file links, on Windows, but nobody has reported making a whole film there yet.
 
@@ -77,7 +77,7 @@ There are 17 Looks. Each one sets the camera, light, colour, pacing and sound fo
 
 ## What is free and what costs money
 
-Images, videos, music and ElevenLabs voices are made by paid models through kie. Shard prices each job before sending it and checks it against your daily cap and your optional limit per job. This applies in the studio, on the command line and when an agent asks.
+Images and videos are made by paid models through kie.ai, OpenRouter or WaveSpeed, and music and ElevenLabs voices through kie.ai. Shard prices each job before sending it and checks it against your daily cap and your optional limit per job. This applies in the studio, on the command line and when an agent asks.
 
 These parts cost nothing:
 
@@ -89,7 +89,7 @@ These parts cost nothing:
 
 ## Quick start
 
-You need **Node 22 or newer**. A **provider API key** (kie.ai is the one to start with) is needed only to generate, and ffmpeg only to finish films. The studio's first page lists what is still missing and how to add it. [docs/setup.md](docs/setup.md) explains each step, with the commands for Windows, and has a troubleshooting table.
+You need **Node 22 or newer**. A **provider API key** (start with kie.ai, and add OpenRouter to film scenes) is needed only to generate, and ffmpeg only to finish films. The studio's first page lists what is still missing and how to add it. [docs/setup.md](docs/setup.md) explains each step, with the commands for Windows, and has a troubleshooting table.
 
 1. **Get the code and install the tools.** The installer puts `kie` on your PATH, links the skills into Claude Code, Codex and Kimi when they are installed, and registers the MCP server.
 
@@ -106,11 +106,9 @@ You need **Node 22 or newer**. A **provider API key** (kie.ai is the one to star
    npm run studio
    ```
 
-3. **Add your keys** when you want to generate, then check them. Start with kie.ai. For the best experience add OpenRouter and WaveSpeed too, under **Settings** in the studio or [with these commands](docs/setup.md#2-save-your-keys). `kie doctor` makes one free request for each key that has a balance to read, and generates nothing.
+3. **Add your keys** when you want to generate, then check them. Paste them in the studio under **Settings**. Start with kie.ai, and add OpenRouter for Seedance, which film scenes use. Adding WaveSpeed too gives the best experience. `kie doctor` makes one free request for each key that has a balance to read, and generates nothing. You can also save keys [from a terminal](docs/setup.md#2-save-your-keys).
 
    ```bash
-   mkdir -p ~/.config/kie
-   printf '%s' 'YOUR_KIE_KEY' > ~/.config/kie/key && chmod 600 ~/.config/kie/key
    kie doctor
    ```
 
@@ -135,9 +133,10 @@ Set up Shard, the motion-design studio at https://github.com/AlexMakesC0de/shard
 1. Check that Node 22 or newer is installed. If it isn't, tell me how to install it and stop.
 2. Clone the repository into a folder I can find (ask me where if unsure), then cd into it.
 3. Run `node install.mjs --dry-run`, show me what it would change, and wait for my OK. Then run `node install.mjs`.
-4. Tell me to create a kie.ai API key at https://kie.ai and save it myself with:
+4. Tell me to create a kie.ai API key at https://kie.ai and save it myself. On macOS or Linux:
    mkdir -p ~/.config/kie && printf '%s' 'MY_KEY' > ~/.config/kie/key && chmod 600 ~/.config/kie/key
-   Mention that adding OpenRouter and WaveSpeed keys as well, under Settings in the studio, gives the best experience, and that one key is enough to start.
+   On Windows, I paste it in the studio under Settings after step 7, so do steps 6 and 7 first and then step 5.
+   Mention that film scenes use Seedance, which needs an OpenRouter key (added under Settings in the studio), and that adding WaveSpeed too gives the best experience.
    Never ask me to paste a key into this chat, and never read or print a key file.
 5. When I say it's saved, run `kie doctor` (one free balance check, generates nothing) and show me the result.
 6. Ask me for a daily spending limit and a per-job limit, then set them with `kie limits --daily <amount> --per-job <amount>`.

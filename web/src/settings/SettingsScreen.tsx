@@ -345,7 +345,7 @@ function Providers({ view }: { view: SettingsView }) {
   return (
     <section className="set-card" aria-labelledby="providers-title">
       <CardHead id="providers-title" icon="plug" title="Providers">
-        One key is enough to start, and kie.ai covers the most. Adding all of them is the most convenient and gives the best experience: Shard sends
+        One key is enough to start. kie.ai covers the most, and OpenRouter has Seedance, which film scenes use. Adding all of them is the most convenient and gives the best experience: Shard sends
         each job to the cheapest service, and tries the next when one fails to take it. Keys stay on this computer and are never shown again.
       </CardHead>
       <ul className="providers" aria-label="Providers">

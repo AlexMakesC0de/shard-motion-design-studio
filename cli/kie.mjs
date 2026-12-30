@@ -260,7 +260,7 @@ function cmdModels(catalog, args) {
           r.measuredCredits != null ? `measured ${r.measuredCredits} cr` : null,
           !r.usable ? `SKIPPED — ${r.skipReason}` : null,
         ].filter(Boolean).join(", ");
-        say(`    ${r.provider === m.routes[0].provider ? "→" : " "} ${r.prov.label.padEnd(10)} ${priceLabel(r).padEnd(34)} ${flags}`);
+        say(`    ${r.provider === routesFor(catalog, m)[0].provider ? "→" : " "} ${r.prov.label.padEnd(10)} ${priceLabel(r).padEnd(34)} ${flags}`);
       }
       if (m.notes) say(`    ${m.notes}`);
     }
@@ -323,8 +323,11 @@ async function cmdDoctor(catalog) {
   if (!checks.some((c) => c.keyOf)) {
     say(
       "\nOne key is enough; adding all of them (`kie providers` lists them) gives the best experience.\n" +
-        "To add a kie.ai key, create one at https://kie.ai, then run:\n" +
-        "  mkdir -p ~/.config/kie && printf '%s' 'YOUR_KIE_KEY' > ~/.config/kie/key && chmod 600 ~/.config/kie/key",
+        "Create a kie.ai key at https://kie.ai/api-key, then " +
+        (process.platform === "win32"
+          ? "start the studio (npm run studio) and paste it under Settings."
+          : "paste it in the studio under Settings, or run:\n  mkdir -p ~/.config/kie && printf '%s' 'YOUR_KIE_KEY' > ~/.config/kie/key && chmod 600 ~/.config/kie/key") +
+        "\nSeedance, which film scenes use, needs an OpenRouter key.",
     );
   }
   return failures ? EXIT.PROVIDER : EXIT.OK;

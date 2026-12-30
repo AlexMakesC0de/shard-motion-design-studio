@@ -1,4 +1,5 @@
 import type { Estimate, JobView } from "../api/types";
+import { modelName } from "../app/modelMeta";
 
 /** Dollars to the cent; a price with part of a cent in it (Seedream's $0.035) keeps that digit. */
 export const usd = (n: number) => `$${Math.abs(n * 100 - Math.round(n * 100)) > 1e-6 ? n.toFixed(3) : n.toFixed(2)}`;
@@ -94,7 +95,7 @@ export function takeName(job: JobView, status: TakeStatus): string {
 export function refusalReason(est: Estimate | null): string | null {
   if (!est) return null;
   if (est.problems.length) return est.problems[0];
-  if (!est.routeUsable) return `No usable route for ${est.model}. Check provider keys in Settings.`;
+  if (!est.routeUsable) return `${modelName(est.model)} needs a key from ${est.keyFrom.join(" or ") || "another provider"}. Add one in Settings, or pick another model.`;
   if (est.estimateUsd == null) return `No price for ${est.model} at these settings.`;
   if (!est.withinPerJob && est.perJobUsd != null) return `over the per-job limit by ${gap(est.estimateUsd, est.perJobUsd)}, raise it in Settings`;
   if (!est.withinDailyCap) return `over today's cap by ${gap(est.estimateUsd, est.availableTodayUsd)}, raise it in Settings`;

@@ -22,12 +22,12 @@
     "an image there, so budget in credits rather than in the USD guesses.",
     "WaveSpeed's docs describe outputs as { video: url }; the live API returns outputs as an ARRAY of urls. extractUrls is deliberately liberal and absorbed the difference -- do not tighten it to a documented shape."
   ],
-  "captured": "2026-11-18",
+  "captured": "2026-12-30",
   "staleAfterDays": 30,
   "providers": {
     "kie": {
       "label": "kie.ai",
-      "use": "Most of the models, and the only one for voices, music and Openjutsu. Also puts your voices and clips online for the other two.",
+      "use": "Most of the models except Seedance, and the only one for voices, music and Openjutsu. Also puts your voices and clips online for the other two.",
       "baseUrl": "https://api.kie.ai",
       "keyEnv": "KIE_API_KEY",
       "keyFile": ".config/kie/key",
@@ -498,6 +498,8 @@
           "provider": "kie",
           "family": "jobs",
           "model": "bytedance/seedance-2",
+          "withdrawn": "2026-12-30",
+          "withdrawnNote": "On 2026-12-30 kie's price table (723 rows), docs index, market page and menu list no Seedance model, and kie.ai/seedance-2-0 and kie.ai/seedance-2-5 return 404. Not tried with a job. `--provider kie` still sends it.",
           "priceUsd": 1.025,
           "verified": false,
           "schemaVerified": false,
@@ -638,6 +640,8 @@
           "provider": "kie",
           "family": "jobs",
           "model": "bytedance/seedance-2-fast",
+          "withdrawn": "2026-12-30",
+          "withdrawnNote": "On 2026-12-30 kie's price table (723 rows), docs index, market page and menu list no Seedance model, and kie.ai/seedance-2-0 and kie.ai/seedance-2-5 return 404. Not tried with a job. `--provider kie` still sends it.",
           "priceUsd": 0.62,
           "verified": true,
           "schemaVerified": true,
@@ -839,12 +843,14 @@
         "voicecard",
         "voiceclip"
       ],
-      "notes": "Newest Seedance; what Higgsfield's Cinema Studio 4.0 runs on. Billed per second; kie is cheaper than WaveSpeed, and OpenRouter is cheaper than kie. A first frame cannot be combined with reference images. Audio is on unless --param generate_audio=false. Draft mode (--param draft=true at 480p) previews cheaply; draftFinalize turns a draft into 1080p.",
+      "notes": "Newest Seedance; what Higgsfield's Cinema Studio 4.0 runs on. Billed per second; OpenRouter is cheaper than WaveSpeed; kie stopped listing it. A first frame cannot be combined with reference images. Audio is on unless --param generate_audio=false. Draft mode (--param draft=true at 480p) previews cheaply; draftFinalize turns a draft into 1080p.",
       "routes": [
         {
           "provider": "kie",
           "family": "jobs",
           "model": "bytedance/seedance-2-5",
+          "withdrawn": "2026-12-30",
+          "withdrawnNote": "On 2026-12-30 kie's price table (723 rows), docs index, market page and menu list no Seedance model, and kie.ai/seedance-2-0 and kie.ai/seedance-2-5 return 404. Not tried with a job. `--provider kie` still sends it.",
           "priceUsd": 4.73,
           "pricing": {
             "per": "second",
@@ -1013,26 +1019,6 @@
           }
         },
         {
-          "provider": "wavespeed",
-          "family": "v3",
-          "model": "bytedance/seedance-2.5/text-to-video",
-          "i2vModel": "bytedance/seedance-2.5/image-to-video",
-          "priceUsd": 1.8,
-          "pricing": {
-            "per": "second",
-            "usdPerSecond": {
-              "480p": 0.18,
-              "720p": 0.36,
-              "1080p": 0.9,
-              "4k": 1.8
-            },
-            "source": "wavespeed.ai/models/bytedance/seedance-2.5/text-to-video, read 2026-10-30 (direct page text): 480p $0.18, 720p $0.36, 1080p $0.90, 4k $1.80 per second (list; the playground showed 10% off). With reference videos 0.11/0.22/0.55/1.10 per second (not modelled here)."
-          },
-          "priceNote": "The earlier 0.81 was 480p for 5s at 10% off, not a per-job price. priceUsd is 5s at 720p.",
-          "verified": false,
-          "schemaVerified": false
-        },
-        {
           "provider": "openrouter",
           "family": "videos",
           "model": "bytedance/seedance-2.5",
@@ -1172,6 +1158,26 @@
               "omni_reference_task_type": ["auto", "reference"]
             }
           }
+        },
+        {
+          "provider": "wavespeed",
+          "family": "v3",
+          "model": "bytedance/seedance-2.5/text-to-video",
+          "i2vModel": "bytedance/seedance-2.5/image-to-video",
+          "priceUsd": 1.8,
+          "pricing": {
+            "per": "second",
+            "usdPerSecond": {
+              "480p": 0.18,
+              "720p": 0.36,
+              "1080p": 0.9,
+              "4k": 1.44
+            },
+            "source": "wavespeed.ai/models/bytedance/seedance-2.5/text-to-video, read 2026-10-30 (direct page text): 480p $0.18, 720p $0.36, 1080p $0.90, 4k $1.80 per second (list; the playground showed 10% off). With reference videos 0.11/0.22/0.55/1.10 per second (not modelled here). Read again 2026-12-30: 4k is now $1.44, and $0.88 with a reference video; the rest is unchanged."
+          },
+          "priceNote": "The earlier 0.81 was 480p for 5s at 10% off, not a per-job price. priceUsd is 5s at 720p.",
+          "verified": false,
+          "schemaVerified": false
         }
       ]
     },
@@ -1388,7 +1394,7 @@
           "priceUsd": 1.275,
           "verified": false,
           "schemaVerified": false,
-          "priceNote": "kie.ai/veo-3-1, read 2026-10-30: per video, Lite 30/35/150 credits, Fast 60/65/180, Quality 250/255/370 at 720p/1080p/4K. priceUsd is Quality at 1080p, the dearest non-4K tier, because which tier this route's model id selects is not known. The docs list veo3, veo3_fast and veo3_lite; this route sends veo3_1, which may be rejected (free)."
+          "priceNote": "kie.ai/veo-3-1, read 2026-10-30: per video, Lite 30/35/150 credits, Fast 60/65/180, Quality 250/255/370 at 720p/1080p/4K. priceUsd is Quality at 1080p, the dearest non-4K tier, because which tier this route's model id selects is not known. The docs list veo3, veo3_fast and veo3_lite; this route sends veo3_1, which may be rejected (free). On 2026-12-30 the page and kie's price table list only Lite (30/35/150 credits), so 1.275 is probably too high."
         },
         {
           "provider": "openrouter",

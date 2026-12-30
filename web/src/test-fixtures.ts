@@ -36,6 +36,7 @@ export const estimate = (over: Partial<Estimate> = {}): Estimate => ({
   provider: "kie",
   providerModel: "bytedance/seedance-2-5",
   routeUsable: true,
+  keyFrom: [],
   estimateUsd: 0.56,
   basis: "4s × $0.14/s",
   budgetUsd: 3,

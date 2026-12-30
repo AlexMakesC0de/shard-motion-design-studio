@@ -365,23 +365,30 @@ export function parseParams(list = []) {
  * The routes a model can actually be reached through, in the catalogue's order,
  * annotated with their provider and whether a key for it exists on this
  * machine. A route with no key is not an error -- it is simply skipped, so
- * configuring one provider is enough to work.
+ * configuring one provider is enough to work. A route its provider stopped
+ * listing (`withdrawn`) comes last and is used only when `only` names it,
+ * or when KIE_WITHDRAWN_ROUTES=1 says this account still has it.
  */
 export function routesFor(catalog, model, { only } = {}) {
-  return (model.routes ?? []).map((r) => {
+  const keep = process.env.KIE_WITHDRAWN_ROUTES === "1";
+  const routes = (model.routes ?? []).map((listed) => {
+    const { withdrawn, ...route } = listed;
+    const r = keep ? route : listed;
     const prov = getProvider(catalog, r.provider);
-    return {
-      ...r,
-      prov,
-      usable: (!only || r.provider === only) && hasKey(prov),
-      skipReason: only && r.provider !== only
-        ? `--provider ${only} was requested`
+    const skipReason = only && r.provider !== only
+      ? `--provider ${only} was requested`
+      : r.withdrawn && !only
+        ? `${prov.label} stopped listing this model (checked ${r.withdrawn})`
         : hasKey(prov)
           ? null
-          : `no ${prov.label} key (set ${prov.keyEnv} or write ~/${prov.keyFile})`,
-    };
+          : `no ${prov.label} key (set ${prov.keyEnv} or write ~/${prov.keyFile})`;
+    return { ...r, prov, usable: !skipReason, skipReason };
   });
+  return [...routes.filter((r) => !r.withdrawn), ...routes.filter((r) => r.withdrawn)];
 }
+
+/** The providers a key would have to come from before `model` can be made here. */
+export const keyProviders = (catalog, model) => routesFor(catalog, model).filter((r) => !r.withdrawn).map((r) => r.prov.label);
 
 /**
  * The route whose limits and defaults stand for the model before a job's

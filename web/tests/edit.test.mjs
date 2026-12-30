@@ -69,3 +69,18 @@ describe("a film's edit", { skip: !hasFfmpeg }, () => {
     assert.ok(!existsSync(join(RUNS, "nope-film")));
   });
 });
+
+test("without ffmpeg the sample film's edit still opens, with each shot's length", async () => {
+  const bare = createApp({ key: KEY, deps, distDir: join(tmp, "nodist"), pollMs: 60_000, finish: { tools: { ...CORE_TOOLS, probe: async () => { throw new Error("ffprobe not found on PATH."); } }, check: allOk } });
+  await new Promise((r) => bare.listen(0, "127.0.0.1", r));
+  try {
+    const at = bare.address().port;
+    const added = await req(at, "/api/films/sample", { method: "POST", body: {} });
+    const r = await req(at, `/api/films/${added.json.film}/edit`);
+    assert.equal(r.status, 200, r.text);
+    assert.equal(r.json.clips.length, 4);
+    assert.ok(r.json.clips.every((c) => c.lengthS > 0));
+  } finally {
+    bare.closeAll();
+  }
+});

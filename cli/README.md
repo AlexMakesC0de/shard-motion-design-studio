@@ -361,6 +361,9 @@ otherwise is what breaks:
 | Balance | readable in credits | not exposed | dollars left on the key's limit, if it has one |
 | Uploads | supported | not supported | pictures go inside the request |
 
+A route with a `withdrawn` date is one its provider stopped listing. It is skipped
+unless you name the provider (`--provider kie`) or set `KIE_WITHDRAWN_ROUTES=1`.
+
 With no kie.ai key, a picture from this computer is sent inside an OpenRouter
 request. Sound and video need a web link, which only the kie.ai key provides.
 

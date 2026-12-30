@@ -37,7 +37,7 @@ export function SetupList({ connected, onConnect }: { connected: boolean; onConn
 
   const items: { id: string; title: string; text: string; fix: ReactNode }[] = [];
   if (key === false) {
-    items.push({ id: "key", title: "Add your provider keys", text: "Making images and videos needs at least one, and costs credits. Start with kie.ai. Adding OpenRouter and WaveSpeed too gives you the best experience.", fix: <a className="button" href="#/settings">Add key</a> });
+    items.push({ id: "key", title: "Add your provider keys", text: "Making images and videos needs at least one, and costs credits. Start with kie.ai, and add OpenRouter for Seedance, which films use. Adding WaveSpeed too gives you the best experience.", fix: <a className="button" href="#/settings">Add key</a> });
   }
   if (!connected) {
     items.push({

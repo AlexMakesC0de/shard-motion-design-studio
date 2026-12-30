@@ -82,6 +82,11 @@ export function withFilmLock(film, fn, { staleMs = 30_000, waitMs = 5_000 } = {}
       }
       break;
     } catch (e) {
+      // Windows answers EPERM while the last holder's lock is still being deleted.
+      if (process.platform === "win32" && e.code === "EPERM" && Date.now() - started < waitMs) {
+        sleepSync(10 + Math.floor(Math.random() * 20));
+        continue;
+      }
       if (e.code !== "EEXIST") throw e;
     }
     let held = null;
