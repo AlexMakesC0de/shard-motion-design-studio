@@ -111,11 +111,11 @@ describe("Explore", () => {
     for (const w of [/ChatGPT subscription/, /OpenAI API key/, /Anthropic API key/, /OpenRouter API key/, /Another AI service/]) expect(within(ways).getByRole("radio", { name: w })).toBeInTheDocument();
   });
 
-  test("the reason Generate is off and the Connect box float above the dock, outside the prompt box", async () => {
+  test("the reason Generate is off floats apart from the prompt box and the Connect box", async () => {
     page({ connected: false, more: { "/api/estimate": () => estimate({ routeUsable: false }) } });
     const reason = await screen.findByText(/^No usable route for/);
-    expect(reason.closest(".dock-float")).not.toBeNull();
-    expect(reason.closest(".explore-dock__main")).toBeNull();
+    expect(reason.closest(".notices")).not.toBeNull();
+    expect(reason.closest(".explore-dock")).toBeNull();
     expect(screen.getByRole("button", { name: /Generate/ })).toHaveAccessibleDescription(reason.textContent!);
     const box = screen.getByRole("textbox", { name: "Describe your scene" });
     fireEvent.change(box, { target: { value: "a fox" } });
