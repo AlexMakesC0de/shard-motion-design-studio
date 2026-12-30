@@ -144,15 +144,17 @@ export function ImageScreen() {
             <Icon name="upload" size={20} /> Drop to add as a reference
           </div>
         )}
-        <div className="dock__main">
+        <div className="dock-float">
           <GenerateMessages g={g} reasonId="image-generate-reason" />
-          <PresetNote preset={draft.preset} title={templates.find((l) => l.id === draft.preset)?.title} />
-          <textarea ref={prompt} className="dock__text" aria-label="Prompt" placeholder="Describe the image…" rows={2} value={draft.prompt} onChange={(e) => setDraft({ prompt: e.target.value })} />
           {attachError && (
             <p className="gen-msg gen-msg--failure" role="alert">
               {attachError}
             </p>
           )}
+        </div>
+        <div className="dock__main">
+          <PresetNote preset={draft.preset} title={templates.find((l) => l.id === draft.preset)?.title} />
+          <textarea ref={prompt} className="dock__text" aria-label="Prompt" placeholder="Describe the image…" rows={2} value={draft.prompt} onChange={(e) => setDraft({ prompt: e.target.value })} />
           <RefChips refs={draft.refs} assets={assets} />
           <div className="dock__chips">
             <AttachMenu run={run} assets={assets} roles={attachRoles} onError={setAttachError} />

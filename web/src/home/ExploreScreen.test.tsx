@@ -111,6 +111,19 @@ describe("Explore", () => {
     for (const w of [/ChatGPT subscription/, /OpenAI API key/, /Anthropic API key/, /OpenRouter API key/, /Another AI service/]) expect(within(ways).getByRole("radio", { name: w })).toBeInTheDocument();
   });
 
+  test("the reason Generate is off and the Connect box float above the dock, outside the prompt box", async () => {
+    page({ connected: false, more: { "/api/estimate": () => estimate({ routeUsable: false }) } });
+    const reason = await screen.findByText(/^No usable route for/);
+    expect(reason.closest(".dock-float")).not.toBeNull();
+    expect(reason.closest(".explore-dock__main")).toBeNull();
+    expect(screen.getByRole("button", { name: /Generate/ })).toHaveAccessibleDescription(reason.textContent!);
+    const box = screen.getByRole("textbox", { name: "Describe your scene" });
+    fireEvent.change(box, { target: { value: "a fox" } });
+    await screen.findByText("No AI connected");
+    fireEvent.keyDown(box, { key: "Enter" });
+    expect((await screen.findByRole("region", { name: "Connect an AI" })).closest(".dock-float")).not.toBeNull();
+  });
+
   test("the AI's proposal fills the bar once: prompt, model settings, look, lighting, references, sound and count", async () => {
     page({ entries: [userLine("mara in a noir alley"), toolLine({ id: "t-plan", name: "propose_take", state: "done", result: "Filled the bar", proposal: proposal() })] });
     await waitFor(() => expect(getDraft().prompt).toBe("Mara walks into a rainy neon alley, slow push-in."));

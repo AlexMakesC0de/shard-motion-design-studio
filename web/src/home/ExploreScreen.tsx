@@ -650,6 +650,9 @@ export function ExploreScreen() {
   }
 
   const empty = !chat.entries.length && !takes.length;
+  const connecting = (showConnect || chat.connect) && settings;
+  const connectBox = useRef<HTMLElement>(null);
+  useOnScreen(connectBox, Boolean(connecting));
   // The hero shows the Look previews only, never your own takes.
   const pictures = looks.looks.map((l) => l.still).filter((s): s is string => Boolean(s)).slice(0, 3);
 
@@ -691,7 +694,7 @@ export function ExploreScreen() {
                 ? "Say what the film is about. The AI plans every shot, and making the film is free. You see a price before any shot is generated."
                 : "The AI picks the model, look, camera and light and fills the bar. You see the price before anything is made."}
             </p>
-            {settings && !showConnect && <SetupList connected={connected} onConnect={() => setShowConnect(true)} />}
+            {settings && <SetupList connected={connected} onConnect={() => setShowConnect(true)} />}
           </div>
         ) : (
           <div className="xthread">
@@ -718,33 +721,50 @@ export function ExploreScreen() {
         )}
       </div>
 
-      {(showConnect || chat.connect) && settings && (
-        <section className="explore-connect" aria-label="Connect an AI">
-          <div className="explore-connect__head">
-            <p>{chat.connect && chat.error ? chat.error : "Connect the AI that plans your scenes. It never spends kie credits: only Generate does."}</p>
-            <button
-              type="button"
-              className="button button--quiet"
-              onClick={() => {
-                setShowConnect(false);
-                chat.setConnect(false);
-              }}
-            >
-              Close
-            </button>
-          </div>
-          <ConnectionForm
-            initial={settings}
-            onSaved={(next) => {
-              setSettings(next);
-              setShowConnect(false);
-              chat.setConnect(false);
-            }}
-          />
-        </section>
-      )}
-
       <section className="explore-dock" aria-label="Prompt">
+        <div className="dock-float">
+          {connecting && (
+            <section ref={connectBox} className="explore-connect" aria-label="Connect an AI">
+              <div className="explore-connect__head">
+                <p>{chat.connect && chat.error ? chat.error : "Connect the AI that plans your scenes. It never spends kie credits: only Generate does."}</p>
+                <button
+                  type="button"
+                  className="button button--quiet"
+                  onClick={() => {
+                    setShowConnect(false);
+                    chat.setConnect(false);
+                  }}
+                >
+                  Close
+                </button>
+              </div>
+              <ConnectionForm
+                initial={settings}
+                onSaved={(next) => {
+                  setSettings(next);
+                  setShowConnect(false);
+                  chat.setConnect(false);
+                }}
+              />
+            </section>
+          )}
+          {!film && <GenerateMessages g={g} reasonId="explore-generate-reason" />}
+          {filmError && film && (
+            <p className="gen-msg gen-msg--failure" role="alert">
+              {filmError}
+            </p>
+          )}
+          {uploadError && (
+            <p className="gen-msg gen-msg--failure" role="alert">
+              {uploadError}
+            </p>
+          )}
+          {chat.error && !chat.connect && (
+            <p className="gen-msg gen-msg--failure" role="alert">
+              {chat.error}
+            </p>
+          )}
+        </div>
         <div className="explore-kind" role="group" aria-label="Make" data-kind={film ? "film" : kind}>
           <span className="explore-kind__thumb" aria-hidden="true" />
           <button type="button" className="explore-kind__item" aria-pressed={!film && kind === "image"} onClick={() => switchKind("image")}>
@@ -997,22 +1017,6 @@ export function ExploreScreen() {
                     </li>
                   ))}
                 </ul>
-              )}
-              {!film && <GenerateMessages g={g} reasonId="explore-generate-reason" />}
-              {filmError && film && (
-                <p className="gen-msg gen-msg--failure" role="alert">
-                  {filmError}
-                </p>
-              )}
-              {uploadError && (
-                <p className="gen-msg gen-msg--failure" role="alert">
-                  {uploadError}
-                </p>
-              )}
-              {chat.error && !chat.connect && (
-                <p className="gen-msg gen-msg--failure" role="alert">
-                  {chat.error}
-                </p>
               )}
               <div className="dock__chips">
                 <input

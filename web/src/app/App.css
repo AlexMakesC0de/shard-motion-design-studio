@@ -116,8 +116,8 @@
 .banner code { color: var(--text); }
 
 .app__main { position: relative; flex: 1; min-height: 0; overflow-y: auto; padding: var(--space-5) var(--space-5) var(--space-5); }
-/* Image and Video scroll their own areas, so the controls stay on screen. */
-.app__main[data-screen="image"], .app__main[data-screen="video"], .app__main[data-screen="jutsu"], .app__main[data-screen="influencers"] { overflow: hidden; padding: var(--space-3) var(--space-4) var(--space-4); }
+/* These pages scroll their own areas, so the controls stay on screen. */
+.app__main[data-screen="home"], .app__main[data-screen="image"], .app__main[data-screen="video"], .app__main[data-screen="jutsu"], .app__main[data-screen="influencers"] { overflow: hidden; padding: var(--space-3) var(--space-4) var(--space-4); }
 
 /* Every place stays in view down to a small laptop: first the spend bar goes, then the badges and some air. */
 @media (min-width: 961px) { .topnav { flex: none; } }
