@@ -343,7 +343,7 @@ export function RefChips({ refs, assets }: { refs: RefDraft[]; assets: AssetSumm
   );
 }
 
-/** Why Generate is off, a failed submit, and the code-5 hold, right above the button. */
+/** Why Generate is off, a failed submit, and the code-5 hold. */
 export function GenerateMessages({ g, reasonId }: { g: Generate; reasonId: string }) {
   return (
     <>

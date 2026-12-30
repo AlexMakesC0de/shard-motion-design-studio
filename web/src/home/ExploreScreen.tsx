@@ -721,6 +721,25 @@ export function ExploreScreen() {
         )}
       </div>
 
+      <div className="notices">
+        {!film && <GenerateMessages g={g} reasonId="explore-generate-reason" />}
+        {filmError && film && (
+          <p className="gen-msg gen-msg--failure" role="alert">
+            {filmError}
+          </p>
+        )}
+        {uploadError && (
+          <p className="gen-msg gen-msg--failure" role="alert">
+            {uploadError}
+          </p>
+        )}
+        {chat.error && !chat.connect && (
+          <p className="gen-msg gen-msg--failure" role="alert">
+            {chat.error}
+          </p>
+        )}
+      </div>
+
       <section className="explore-dock" aria-label="Prompt">
         <div className="dock-float">
           {connecting && (
@@ -747,22 +766,6 @@ export function ExploreScreen() {
                 }}
               />
             </section>
-          )}
-          {!film && <GenerateMessages g={g} reasonId="explore-generate-reason" />}
-          {filmError && film && (
-            <p className="gen-msg gen-msg--failure" role="alert">
-              {filmError}
-            </p>
-          )}
-          {uploadError && (
-            <p className="gen-msg gen-msg--failure" role="alert">
-              {uploadError}
-            </p>
-          )}
-          {chat.error && !chat.connect && (
-            <p className="gen-msg gen-msg--failure" role="alert">
-              {chat.error}
-            </p>
           )}
         </div>
         <div className="explore-kind" role="group" aria-label="Make" data-kind={film ? "film" : kind}>

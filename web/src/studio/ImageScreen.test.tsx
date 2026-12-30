@@ -218,10 +218,10 @@ describe("Image", () => {
     expect(screen.getByRole("navigation", { name: "Conversations" })).toBeInTheDocument();
   });
 
-  test("the reason Generate is off floats above the dock, outside the prompt box", async () => {
+  test("the reason Generate is off floats apart from the prompt box", async () => {
     page([], { "/api/estimate": () => estimate({ routeUsable: false }) });
     const reason = await screen.findByText(/^No usable route for/);
-    expect(reason.closest(".dock-float")).not.toBeNull();
-    expect(reason.closest(".dock__main")).toBeNull();
+    expect(reason.closest(".notices")).not.toBeNull();
+    expect(reason.closest(".dock")).toBeNull();
   });
 });
