@@ -3,16 +3,17 @@ import { homedir } from "node:os";
 import { join } from "node:path";
 import { usage, provider as providerError, uncertain } from "./errors.mjs";
 import { redact } from "./redact.mjs";
+import { imageDataUrl, isLocalFile } from "./inline.mjs";
 
 /**
- * Two resellers, one interface.
+ * Three resellers, one interface.
  *
  * They are not shaped alike and pretending otherwise is what breaks:
  *   kie        POST /api/v1/jobs/createTask  { model, input }   errors in the BODY (HTTP 200 + code 500)
  *   wavespeed  POST /api/v3/{model}          the input itself   errors in the HTTP status
+ *   openrouter POST /api/v1/videos           { model, ...input, frame_images, input_references }
  *
- * The differences live in models.json under `providers`, so adding a third is a
- * data edit. What must never be config is the failover POLICY -- see canFailOver.
+ * The differences live in models.json under `providers`. What must never be config is the failover POLICY -- see canFailOver.
  */
 
 export function getProvider(catalog, name) {
@@ -82,7 +83,29 @@ export function createBody(prov, family, modelString, input) {
   const shape = prov.families[family].bodyShape;
   if (shape === "bare") return input; // wavespeed: the body IS the input
   if (shape === "flat") return { model: modelString, ...input }; // kie veo
+  if (shape === "references") return referenceBody(modelString, input); // openrouter
   return { model: modelString, input }; // kie jobs
+}
+
+/** OpenRouter takes frames and references as typed lists. A picture still on this computer goes inside the request. */
+function referenceBody(modelString, input) {
+  const { first_frame, last_frame, reference_images = [], reference_videos = [], reference_audios = [], ...rest } = input;
+  const item = (type, url) => ({ type, [type]: { url: isLocalFile(url) ? imageDataUrl(url) : url } });
+  const frames = [
+    ...(first_frame ? [{ ...item("image_url", first_frame), frame_type: "first_frame" }] : []),
+    ...(last_frame ? [{ ...item("image_url", last_frame), frame_type: "last_frame" }] : []),
+  ];
+  const references = [
+    ...reference_images.map((url) => item("image_url", url)),
+    ...reference_videos.map((url) => item("video_url", url)),
+    ...reference_audios.map((url) => item("audio_url", url)),
+  ];
+  return {
+    model: modelString,
+    ...rest,
+    ...(frames.length ? { frame_images: frames } : {}),
+    ...(references.length ? { input_references: references } : {}),
+  };
 }
 
 /**
@@ -99,7 +122,7 @@ export function readFailure(prov, res) {
   }
   if (!res.ok) {
     return `HTTP ${res.status}: ${redact(
-      res.json?.message ?? res.json?.msg ?? res.json?.error ?? res.text ?? "(no body)",
+      res.json?.message ?? res.json?.msg ?? res.json?.error?.message ?? res.json?.error ?? res.text ?? "(no body)",
     )}`;
   }
   return null;
@@ -119,7 +142,8 @@ export function readTaskId(res) {
  *
  *   4  provider error   -> YES. Rejected outright, or the job failed upstream.
  *   2  budget refused   -> NO.  Our decision, not their outage. A fallback would
- *                              silently spend money the cap just refused.
+ *                              silently spend money the cap just refused. An empty
+ *                              balance is the exception: nothing was sent.
  *   3  invalid request  -> NO.  Our bug. The second provider rejects it too, for
  *                              money, after a delay.
  *   1  usage error      -> NO.  Same reason.
@@ -142,19 +166,37 @@ export async function providerCredits(prov, key) {
   if (!res.ok) throw providerError(`${prov.label} credit check failed (HTTP ${res.status}).`);
   const json = await res.json().catch(() => null);
   const d = json?.data;
+  if (prov.creditsField) return typeof d?.[prov.creditsField] === "number" ? Math.round(d[prov.creditsField] * 100) / 100 : null;
   return typeof d === "number" ? d : (d?.credits ?? d?.balance ?? null);
 }
 
 /**
  * What a finished task cost, from the provider's own record. kie reports
- * `creditsConsumed` per task (0 for a failed one). Balance differences cannot
+ * `creditsConsumed` per task (0 for a failed one), OpenRouter `usage.cost` in
+ * dollars (left out of a failed one, which may still have been charged). Balance differences cannot
  * stand in for it once two jobs overlap. Providers with no per-task figure
  * return null, and the caller keeps the estimate.
  */
 export function taskCost(prov, data) {
+  if (prov.costInUsd) {
+    // With the user's own provider key (BYOK) this is only OpenRouter's fee.
+    const usd = data?.usage?.is_byok ? null : data?.usage?.cost;
+    return typeof usd === "number" ? { usd: Math.round(usd * 10_000) / 10_000, credits: null } : null;
+  }
   const credits = data?.creditsConsumed;
   if (typeof credits !== "number" || typeof prov.usdPerCredit !== "number") return null;
   return { usd: Math.round(credits * prov.usdPerCredit * 10_000) / 10_000, credits };
+}
+
+/**
+ * The key a result link needs, or null. Only the provider's own address, on the
+ * one path that asks for it, is ever sent the key: a result link comes from the
+ * provider's answer, and most point at public storage.
+ */
+export function downloadKey(prov, url, key) {
+  if (!prov.keyedDownloads) return null;
+  const u = new URL(url);
+  return u.origin === new URL(prov.baseUrl).origin && new RegExp(prov.keyedDownloads).test(u.pathname) ? key : null;
 }
 
 export { uncertain };

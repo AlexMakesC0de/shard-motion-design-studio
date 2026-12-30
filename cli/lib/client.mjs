@@ -28,7 +28,9 @@ const jitter = (ms) => ms * (0.5 + Math.random());
 
 async function request(url, { method = "GET", body, key, timeoutMs = 60_000 }) {
   const ac = new AbortController();
-  const timer = setTimeout(() => ac.abort(), timeoutMs);
+  const payload = body === undefined ? undefined : JSON.stringify(body);
+  // A picture sent inside the request needs time to go up: allow 100 KB a second.
+  const timer = setTimeout(() => ac.abort(), timeoutMs + (payload?.length ?? 0) / 100);
   try {
     const res = await fetch(url, {
       method,
@@ -38,7 +40,7 @@ async function request(url, { method = "GET", body, key, timeoutMs = 60_000 }) {
         "Content-Type": "application/json",
         Accept: "application/json",
       },
-      body: body === undefined ? undefined : JSON.stringify(body),
+      body: payload,
     });
     const text = await res.text();
     let json = null;
@@ -82,7 +84,7 @@ export async function createTask(prov, family, modelString, input, { key, attemp
       }
       throw uncertain(
         `${prov.label}: create did not complete cleanly (${err.name}: ${redact(err.message)}).\n` +
-          `The job MAY have been created. Check ${prov.signup} before resubmitting.`,
+          `The job MAY have been created. Check ${prov.activity ?? prov.signup} before resubmitting.`,
         null,
       );
     }
@@ -98,10 +100,10 @@ export async function createTask(prov, family, modelString, input, { key, attemp
 
     // A gateway error can arrive after the provider has already queued the
     // job, so it is not a rejection and must not be retried.
-    if (res.status >= 500) {
+    if (res.status >= 500 || res.status === 408) {
       throw uncertain(
         `${prov.label}: the create returned HTTP ${res.status}.\n` +
-          `The job MAY have been created. Check ${prov.signup} before resubmitting.`,
+          `The job MAY have been created. Check ${prov.activity ?? prov.signup} before resubmitting.`,
         null,
       );
     }

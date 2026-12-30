@@ -3,6 +3,7 @@ import { createHash } from "node:crypto";
 import { join } from "node:path";
 import { LIBRARY_DIR } from "../lib/run.mjs";
 import { unknown } from "../lib/errors.mjs";
+import { isLocalFile } from "../lib/inline.mjs";
 import { checkLocalFile } from "./inputs.mjs";
 
 export const KINDS = ["character", "product", "location", "style"];
@@ -337,6 +338,7 @@ export function openLibrary(dir = LIBRARY_DIR, { now = () => new Date() } = {}) 
     if (prior && named && prior.sha256 === image.sha256 && now() - Date.parse(prior.at) < REUSE_UPLOAD_MS) return prior.url;
 
     const { url } = await upload(join(assetDir(name), image.file), { mime: image.mime });
+    if (isLocalFile(url)) return url; // not online, so there is nothing to reuse
     image.upload = { url, at: now().toISOString(), sha256: image.sha256 };
     write(record);
     return url;

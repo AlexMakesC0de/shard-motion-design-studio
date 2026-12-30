@@ -119,7 +119,7 @@ describe("routes reflect what this machine can actually reach", () => {
   test("a route whose provider has no key is skipped with the reason, not an error", () => {
     const model = catalog.models["minimax-h3"];
     const routes = routesFor(catalog, model);
-    assert.equal(routes.length, 2);
+    assert.equal(routes.length, 3);
     for (const r of routes) {
       if (!r.usable) assert.match(r.skipReason, /no .* key|was requested/);
     }

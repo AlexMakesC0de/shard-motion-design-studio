@@ -45,6 +45,7 @@ describe("GET /api/settings", () => {
     assert.deepEqual(kie, {
       name: "kie",
       label: "kie.ai",
+      use: kie.use,
       keyConfigured: true,
       keySource: "env",
       keyEnv: "KIE_API_KEY",
@@ -52,7 +53,9 @@ describe("GET /api/settings", () => {
       signup: "https://kie.ai/api-key",
       keySteps: kie.keySteps,
       balanceReadable: true,
+      balanceUnit: "credits",
     });
+    assert.equal(r.json.providers.find((p) => p.name === "openrouter").keyEnv, "OPENROUTER_API_KEY");
     assert.match(kie.keySteps, /API Key/);
     assert.equal(r.json.providers.find((p) => p.name === "wavespeed").signup, "https://wavespeed.ai/accesskey");
     assert.equal(r.json.providers.find((p) => p.name === "wavespeed").balanceReadable, false);

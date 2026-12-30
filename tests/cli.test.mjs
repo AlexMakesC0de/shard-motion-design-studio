@@ -68,11 +68,11 @@ describe("model resolution refuses rather than forwards", () => {
   test("a fallback route is always the SAME model at another reseller", () => {
     // Failing over to a different model would silently change the film. The
     // guard is that every route of a model names a recognisably matching
-    // provider model string.
+    // provider model string, or states `sameAs` where the maker uses another name.
     for (const m of catalog.list) {
       if (m.routes.length < 2) continue;
       const stems = m.routes.map((r) =>
-        r.model.toLowerCase().replace(/[^a-z0-9]/g, "").replace(/texttovideo|texttoimage|t2v|v\d+$/g, ""),
+        (r.sameAs ?? r.model).toLowerCase().replace(/[^a-z0-9]/g, "").replace(/texttovideo|texttoimage|t2v|v\d+$/g, ""),
       );
       const family = m.id.replace(/-/g, "").replace(/\d.*$/, "");
       for (const stem of stems) {

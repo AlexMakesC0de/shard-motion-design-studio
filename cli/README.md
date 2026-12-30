@@ -123,7 +123,7 @@ against the cap until they settle. A job that fails with kie reporting 0
 credits releases its hold; one with no cost report keeps it.
 
 Cost is read from kie's task record (`creditsConsumed`), so `kie spend`
-reports an actual figure per job. WaveSpeed reports none, so its jobs
+reports an actual figure per job, and so does OpenRouter, in dollars. WaveSpeed reports none, so its jobs
 count at the estimate.
 
 When a submission ends uncertain without a task id, the job may exist.
@@ -299,7 +299,8 @@ stops being trustworthy.
 **Failed jobs still enter the ledger.** A failed generation usually still costs
 money; a ledger that records only successes under-reports spend systematically.
 
-**The key is never a flag.** `KIE_API_KEY` → `./.env` → `~/.config/kie/key`. A
+**The key is never a flag.** `KIE_API_KEY` → `./.env` → `~/.config/kie/key`, and the
+same for `WAVESPEED_API_KEY` and `OPENROUTER_API_KEY` (`kie providers` lists them). A
 key in argv lands in shell history *and* in the agent transcript.
 
 **Captions are rendered, not `subtitles`-filtered.** That ffmpeg filter needs
@@ -340,24 +341,30 @@ audio-off param), and a `goodFor` rating only when the table in
 `skills/motion-design/references/tool-routing.md` rates it; a test keeps the
 two in step.
 
-## Two providers, one interface
+## Three providers, one interface
 
-kie.ai is primary and WaveSpeed is the fallback, because kie is cheap and
-correspondingly less reliable. They are not shaped alike, and pretending
+A job goes to the cheapest provider you have a key for, compared at the same
+length, size and shape and with OpenRouter's 5.5% top-up fee counted. What you
+leave out is filled in from the model's first listed route, so a cheaper
+provider never means a smaller picture. One key is enough, and having all three
+gives the best experience: you get the lowest price, and a job one of them
+refuses goes to the next. They are not shaped alike, and pretending
 otherwise is what breaks:
 
-| | kie.ai | WaveSpeed |
-|---|---|---|
-| Create | `POST /api/v1/jobs/createTask` | `POST /api/v3/{model}` |
-| Model | a field in the body | **the URL path** |
-| Body | `{ model, input }` | the input object itself |
-| Poll | `?taskId=` query param | `/predictions/{id}/result` path |
-| Errors | **in the body** (HTTP 200 + `code: 500`) | in the HTTP status |
-| Balance | readable in credits | not exposed |
-| Uploads | supported | not supported |
+| | kie.ai | WaveSpeed | OpenRouter |
+|---|---|---|---|
+| Create | `POST /api/v1/jobs/createTask` | `POST /api/v3/{model}` | `POST /api/v1/videos` or `/api/v1/images/jobs` |
+| Model | a field in the body | **the URL path** | a field in the body |
+| Body | `{ model, input }` | the input object itself | flat, with `frame_images` and `input_references` |
+| Poll | `?taskId=` query param | `/predictions/{id}/result` path | `/{id}` path |
+| Errors | **in the body** (HTTP 200 + `code: 500`) | in the HTTP status | in the HTTP status |
+| Balance | readable in credits | not exposed | dollars left on the key's limit, if it has one |
+| Uploads | supported | not supported | pictures go inside the request |
 
-All of that is data in `models.json` under `providers`, so a third reseller is a
-data edit. What is deliberately **not** configuration is the failover policy.
+With no kie.ai key, a picture from this computer is sent inside an OpenRouter
+request. Sound and video need a web link, which only the kie.ai key provides.
+
+All of that is data in `models.json` under `providers`. What is deliberately **not** configuration is the failover policy.
 
 ## When a fallback fires — and when it must not
 
@@ -367,9 +374,12 @@ allows a fallback on exactly one condition:
 | Exit | Meaning | Fail over? |
 |---|---|---|
 | `4` | provider error — rejected, or failed upstream | **yes** |
-| `2` | budget refused | no — our decision, not their outage. A fallback would spend what the cap just refused |
+| `2` | budget refused | no — our decision, not their outage. A fallback would spend what the cap just refused. An empty balance is the exception: nothing was sent, so the next provider is tried |
 | `3`/`1` | invalid request | no — our bug. The second provider rejects it too, for money, after a delay |
 | `5` | **uncertain** | **never** — the job may exist. Failing over pays twice *and* abandons the only rejoin handle |
+
+A fallback that would cost more than twice the first price is refused too, and
+the message names both prices. Pass `--provider` to choose it yourself.
 
 WaveSpeed's own documentation reaches the same conclusion independently: *"do
 not blindly retry POST submissions since disconnected responses may still

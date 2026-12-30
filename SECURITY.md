@@ -21,7 +21,7 @@ Shard runs on your own computer and spends money through your own API keys. Thes
 - A website or another computer that can reach the studio. It should only answer requests from your own machine.
 - An MCP client, a prompt or a skill that can read or write files it should not reach, or run commands.
 
-Problems in kie.ai, WaveSpeed or another provider should go to that provider.
+Problems in kie.ai, WaveSpeed, OpenRouter or another provider should go to that provider.
 
 ## If a key leaks
 

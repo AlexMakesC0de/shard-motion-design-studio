@@ -200,7 +200,7 @@ export function ConnectionForm({ initial, onSaved }: { initial: ChatSettingsView
           )}
           {source?.keySaved && (
             <p className="connect__status" data-ok="true">
-              {source.keySource === "env" ? `Key found in ${source.keyEnv}.` : "Key saved."}
+              {source.keySource === "env" ? `Key found in ${source.keyEnv}.` : source.keySource === "provider" ? "Using the key saved under Providers." : "Key saved."}
             </p>
           )}
           {keyed === "compatible" && isLocal(baseUrl) && !source?.keySaved && (
@@ -210,12 +210,12 @@ export function ConnectionForm({ initial, onSaved }: { initial: ChatSettingsView
           )}
           {source?.keySource !== "env" && (
             <div className="connect__row">
-              <label htmlFor={`${id}-key`}>{source?.keySaved ? "Replace the key" : keyLabel}</label>
+              <label htmlFor={`${id}-key`}>{source?.keySource === "provider" ? "Use a different key for the chat" : source?.keySaved ? "Replace the key" : keyLabel}</label>
               <input id={`${id}-key`} className="mono" type="password" autoComplete="off" spellCheck={false} value={key} onChange={(e) => setKey(e.target.value)} />
               <button type="button" className="button" disabled={!key.trim() || busy} onClick={saveKey}>
                 Save key
               </button>
-              {source?.keySaved && keyed !== "openai" && (
+              {source?.keySource === "file" && keyed !== "openai" && (
                 <button type="button" className="button button--quiet" disabled={busy} onClick={forgetKey}>
                   Forget key
                 </button>

@@ -14,8 +14,7 @@ import { pipeline } from "node:stream/promises";
 import { createHash, randomBytes } from "node:crypto";
 import { basename, isAbsolute, join } from "node:path";
 import { LIBRARY_DIR, LIBRARY_RUN, RUNS_DIR } from "../../../cli/lib/run.mjs";
-import { resolveModel, routesFor } from "../../../cli/lib/models.mjs";
-import { estimateUsd } from "../../../cli/lib/budget.mjs";
+import { planJob } from "../../../cli/core/views.mjs";
 import { uploadFile } from "../../../cli/lib/upload.mjs";
 import { makeSheet, adoptSheet, sheetWording } from "../../../cli/director/still.mjs";
 import { makeVoice, adoptVoice, saveRecordedVoice, saveVoiceProfile, voiceSettings, voicePrice, localScript, latestLocalTake, makeLocalVoice, keepLocalVoice, cardName, ensureVoiceCard, makeVoiceClip, adoptVoiceClip, voiceClipPrices, voiceClipProblems, CLIP_RESOLUTIONS } from "../../../cli/director/voice-make.mjs";
@@ -117,9 +116,8 @@ export function sheetOffer(catalog, asset) {
   } catch {
     return null;
   }
-  const model = resolveModel(catalog, wording.model, "image");
-  const route = routesFor(catalog, model).find((r) => r.usable) ?? model.routes[0];
-  return { model: model.id, usd: estimateUsd(route, {}).usd };
+  const { model, est } = planJob(catalog, { model: wording.model, capability: "image" });
+  return { model: model.id, usd: est.usd };
 }
 
 /** The newest VoiceStudio take not kept yet, for the page. */

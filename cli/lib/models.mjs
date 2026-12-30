@@ -3,6 +3,7 @@ import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 import { unknown, usage } from "./errors.mjs";
 import { getProvider, hasKey } from "./providers.mjs";
+import { isLocalFile } from "./inline.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 export const MODELS_PATH = join(HERE, "..", "models.json");
@@ -112,6 +113,9 @@ export function effectiveRoute(route, useI2v) {
   return { ...route, model: route.i2vModel, input: route.i2vInput ?? route.input };
 }
 
+/** The fields a provider with `inlineImages` takes pictures in. */
+const IMAGE_FIELDS = new Set(["first_frame", "last_frame", "reference_images"]);
+
 /**
  * Build the `input` object kie.ai actually wants for THIS model.
  *
@@ -166,7 +170,10 @@ export function buildInput(route, values = {}) {
   for (const [key, v] of Object.entries(values)) {
     if (v == null) continue;
     if (key === "refs" || key === "params") continue;
-    out[key] = coerce(key, v);
+    // The same setting under another name here: Seedream's quality is a resolution on OpenRouter.
+    const as = schema.rename?.[key];
+    if (as) out[as.field] = as.values[v] ?? v;
+    else out[key] = coerce(key, v);
   }
 
   // Passthrough fields: only what the route's contract declares, with its type.
@@ -174,6 +181,8 @@ export function buildInput(route, values = {}) {
   // reference field or anything else the CLI builds itself.
   const declared = schema.params ?? {};
   for (const [key, v] of Object.entries(values.params ?? {})) {
+    // A value that asks for what this route does anyway is not sent.
+    if (schema.impliedParams?.[key]?.includes(v)) continue;
     const spec = declared[key];
     if (!spec) {
       problems.push(
@@ -206,10 +215,14 @@ export function buildInput(route, values = {}) {
   // other ratio once a frame is sent (Seedance 2.5 on kie).
   if (schema.frameAspectRatio && values.refs?.some((r) => r.role === "first_frame" || r.role === "last_frame")) {
     out.aspect_ratio = schema.frameAspectRatio;
+  } else if (schema.frameAspectRatio === null && values.refs?.some((r) => r.role === "first_frame" || r.role === "last_frame")) {
+    delete out.aspect_ratio;
   }
 
   for (const [key, allowed] of Object.entries(schema.enums ?? {})) {
     if (out[key] == null) continue;
+    // Providers spell sizes differently (4k, 4K): send this route's own spelling.
+    out[key] = allowed.find((a) => String(a).toLowerCase() === String(out[key]).toLowerCase()) ?? out[key];
     if (!allowed.map(String).includes(String(out[key]))) {
       problems.push(
         `${route.model}: ${key}="${out[key]}" is not allowed. Allowed: ${allowed.join(", ")}.`,
@@ -240,6 +253,13 @@ export function buildInput(route, values = {}) {
         `${route.model} has no input for role "${ref.role}". It accepts: ${
           Object.keys(schema.refFields ?? {}).join(", ") || "no references"
         }.`,
+      );
+      continue;
+    }
+    if (isLocalFile(ref.url) && !(route.prov?.inlineImages && IMAGE_FIELDS.has(field))) {
+      problems.push(
+        `${ref.label ?? `The ${ref.role} reference`} is on this computer and ${route.model} needs a web link for it. ` +
+          `Shard makes those links through kie.ai: add a kie.ai key in Settings.`,
       );
       continue;
     }
@@ -342,7 +362,7 @@ export function parseParams(list = []) {
 }
 
 /**
- * The routes a model can actually be reached through, in preference order,
+ * The routes a model can actually be reached through, in the catalogue's order,
  * annotated with their provider and whether a key for it exists on this
  * machine. A route with no key is not an error -- it is simply skipped, so
  * configuring one provider is enough to work.
@@ -361,6 +381,17 @@ export function routesFor(catalog, model, { only } = {}) {
           : `no ${prov.label} key (set ${prov.keyEnv} or write ~/${prov.keyFile})`,
     };
   });
+}
+
+/**
+ * The route whose limits and defaults stand for the model before a job's
+ * settings are known; orderRoutes picks the one a job goes to. `localFiles`:
+ * its pictures cannot be put online (no kie.ai key), so a route that takes them
+ * directly comes first.
+ */
+export function firstRoute(routes, { localFiles = false } = {}) {
+  const usable = routes.filter((r) => r.usable);
+  return (localFiles && usable.find((r) => r.prov.inlineImages)) || usable[0] || null;
 }
 
 /** Cheapest ESTIMATED route, used only for display and budget pre-flight. */

@@ -5,13 +5,13 @@ The [Quick start](../README.md#quick-start) is the short version. This page expl
 ## What you need
 
 - **Node 22 or newer.** Check with `node --version`.
-- **A kie.ai API key**, only to generate. Planning, pricing and the tests are free and need no key.
+- **An API key from a provider**, only to generate. kie.ai is the one to start with; adding OpenRouter and WaveSpeed too gives the best experience. Planning, pricing and the tests are free and need no key.
 - **ffmpeg**, only to finish films (music, captions, other aspect ratios). On macOS: `brew install ffmpeg`. On Windows: `winget install Gyan.FFmpeg`. On Ubuntu or Debian: `sudo apt install ffmpeg`. Open a new terminal afterwards. The studio says so on its first page when it cannot find ffmpeg.
 - **Python 3.10+**, only to run `npm run validate` on the Ad templates.
 
 Shard is developed on macOS. The tests also run on Linux and, apart from a few that need Unix tools or file links, on Windows, but nobody has reported making a whole film there yet.
 
-On Windows, run the commands on this page in PowerShell. Two things differ: the installer writes `kie.cmd`, and `kie` for Git Bash, to `%USERPROFILE%\.local\bin` and tells you if that folder is not on your PATH, and you save the kie.ai key by pasting it in the studio under Settings instead of using `mkdir`, `printf` and `chmod`.
+On Windows, run the commands on this page in PowerShell. Two things differ: the installer writes `kie.cmd`, and `kie` for Git Bash, to `%USERPROFILE%\.local\bin` and tells you if that folder is not on your PATH, and you save your keys by pasting them in the studio under Settings instead of using `mkdir`, `printf` and `chmod`.
 
 Only want a launch video? The [launch video skill](../README.md#try-it-free) installs with one command and needs none of the steps below.
 
@@ -32,9 +32,19 @@ node install.mjs
 
 `node install.mjs --uninstall` removes the links and the MCP registrations again.
 
-## 2. Save your kie.ai key
+## 2. Save your keys
 
-Create a key at [kie.ai](https://kie.ai), then save it in a file only you can read:
+One key is enough to start. **Adding all three is the most convenient and gives the best experience**: Shard sends each job to the cheapest service that has the model, and when that one fails to take it, Shard tries the next, so an empty balance does not stop you. It does not move a job that would cost more than twice the price you saw, or one the first service may already have started. You pay each service only for what it makes.
+
+If `OPENROUTER_API_KEY` is already set for the chat, Shard can also make videos and pictures with it. Set a spending limit on that key at OpenRouter to cap what it can cost.
+
+| Key | What it adds | Where to get it | Saved in |
+|---|---|---|---|
+| kie.ai | Most of the models, and the only one for voices, music and Openjutsu. Shard also uses it to send your voices and clips to the other services. Start here. | [kie.ai/api-key](https://kie.ai/api-key) | `~/.config/kie/key` or `KIE_API_KEY` |
+| WaveSpeed | A backup for some video and picture models, and Wan 3.0. | [wavespeed.ai/accesskey](https://wavespeed.ai/accesskey) | `~/.config/wavespeed/key` or `WAVESPEED_API_KEY` |
+| OpenRouter | Seedance, MiniMax H3, Wan 3.0, Veo 3.1, Seedream and Nano Banana 2. The same key runs the studio's chat. OpenRouter charges 5.5% on top when you add credit by card. | [openrouter.ai/settings/keys](https://openrouter.ai/settings/keys) | `~/.config/openrouter/key` or `OPENROUTER_API_KEY` |
+
+The easiest way is to paste them in the studio under **Settings**. In a terminal, save each one in a file only you can read. For kie.ai:
 
 ```bash
 mkdir -p ~/.config/kie
@@ -42,7 +52,9 @@ printf '%s' 'YOUR_KIE_KEY' > ~/.config/kie/key && chmod 600 ~/.config/kie/key
 kie doctor
 ```
 
-You can use the `KIE_API_KEY` environment variable instead. `kie doctor` makes one free balance request and generates nothing. A WaveSpeed key (`WAVESPEED_API_KEY` or `~/.config/wavespeed/key`) is optional and only adds a second route for some models.
+`kie doctor` makes one free request for each key that has a balance to read, and generates nothing.
+
+With only an OpenRouter key, Shard can make videos and pictures and use pictures from your computer. Voices, music, Openjutsu and scenes with a character's voice need the kie.ai key. The OpenRouter routes follow OpenRouter's published request format and prices, and no paid job has been run on them yet.
 
 Never paste a key into a chat with an agent, and never pass it as a command-line flag.
 

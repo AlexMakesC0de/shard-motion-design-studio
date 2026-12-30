@@ -160,7 +160,7 @@ function Doctor() {
   return (
     <section className="set-card" aria-labelledby="doctor-title">
       <CardHead id="doctor-title" icon="check" title="Check the setup">
-        Provider keys, the kie.ai balance and the model catalog. Its one network request is the free balance read; nothing is generated.
+        Provider keys, the balance each key can show and the model catalog. Its only network requests are those free balance reads; nothing is generated.
       </CardHead>
       {error && (
         <p className="settings__error" role="alert">
@@ -216,7 +216,7 @@ function ProviderRow({ initial }: { initial: ProviderInfo }) {
         setOpen(false);
         setNote(
           r.warning ??
-            (r.checked ? `Key saved and working${r.balance != null ? `: ${r.balance.toLocaleString()} credits left` : ""}.` : "Key saved. It is checked on the first job."),
+            (r.checked ? `Key saved and working${r.balance != null ? `: ${r.balance.toLocaleString()} ${r.provider.balanceUnit === "credits" ? "credits left" : r.provider.balanceUnit}` : ""}.` : "Key saved. It is checked on the first job."),
         );
       } else {
         const r = await api<{ provider: ProviderInfo }>(`/api/settings/keys/${p.name}`, { method });
@@ -239,6 +239,7 @@ function ProviderRow({ initial }: { initial: ProviderInfo }) {
         </span>
         <span className="provider__main">
           <span className="provider__name">{p.label}</span>
+          {p.use && <span className="provider__use">{p.use}</span>}
           <span className="provider__where">
             {p.keySource ? (
               <>
@@ -344,7 +345,8 @@ function Providers({ view }: { view: SettingsView }) {
   return (
     <section className="set-card" aria-labelledby="providers-title">
       <CardHead id="providers-title" icon="plug" title="Providers">
-        Paste a key to start generating. Start with kie.ai; WaveSpeed is an optional backup. Keys stay on this computer and are never shown again.
+        One key is enough to start, and kie.ai covers the most. Adding all of them is the most convenient and gives the best experience: Shard sends
+        each job to the cheapest service, and tries the next when one fails to take it. Keys stay on this computer and are never shown again.
       </CardHead>
       <ul className="providers" aria-label="Providers">
         {view.providers.map((p) => (

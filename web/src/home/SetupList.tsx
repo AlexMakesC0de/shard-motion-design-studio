@@ -1,5 +1,5 @@
 // web/src/home/SetupList.tsx
-// What this computer still needs, on an empty Studio page: a kie key, an AI
+// What this computer still needs, on an empty Studio page: a provider key, an AI
 // and ffmpeg, each with its fix. Only what is missing is listed, and the list
 // goes away by itself once nothing is.
 import { useEffect, useState, type ReactNode } from "react";
@@ -37,7 +37,7 @@ export function SetupList({ connected, onConnect }: { connected: boolean; onConn
 
   const items: { id: string; title: string; text: string; fix: ReactNode }[] = [];
   if (key === false) {
-    items.push({ id: "key", title: "Add a kie.ai key", text: "Making images and videos needs one, and costs credits.", fix: <a className="button" href="#/settings">Add key</a> });
+    items.push({ id: "key", title: "Add your provider keys", text: "Making images and videos needs at least one, and costs credits. Start with kie.ai. Adding OpenRouter and WaveSpeed too gives you the best experience.", fix: <a className="button" href="#/settings">Add key</a> });
   }
   if (!connected) {
     items.push({

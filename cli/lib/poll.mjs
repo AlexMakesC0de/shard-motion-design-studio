@@ -20,6 +20,7 @@ const FAILURE = new Set([
   // sending the caller to rejoin a job that is already dead.
   "timeout",
   "deleted",
+  "expired", // OpenRouter
 ]);
 
 function stateOf(data) {
@@ -40,7 +41,12 @@ function stateOf(data) {
  * the raw response is kept in job.json so a new shape is diagnosable rather
  * than silently lost.
  */
-export function extractUrls(data) {
+export function extractUrls(data, baseUrl) {
+  // OpenRouter: `urls` are signed and open to anyone, `unsigned_urls` are the
+  // same files behind the key. One set only, or every result lands twice.
+  const listed = [data?.urls, data?.unsigned_urls].find((l) => Array.isArray(l) && l.length);
+  if (listed) return [...new Set(listed.filter((u) => typeof u === "string" && URL.canParse(u, baseUrl)).map((u) => new URL(u, baseUrl).href))];
+
   const out = [];
   const push = (v) => {
     if (typeof v === "string" && /^https?:\/\//i.test(v)) out.push(v);
@@ -86,10 +92,11 @@ function failureReason(data) {
   return (
     data?.failMsg ??
     data?.errorMessage ??
+    data?.error?.message ??
     data?.error ??
     data?.msg ??
     data?.message ??
-    "(kie.ai reported failure with no message)"
+    "(no reason given)"
   );
 }
 
@@ -113,7 +120,7 @@ export async function waitForTask(
     onTick?.(state, Math.round((Date.now() - started) / 1000));
 
     if (SUCCESS.has(state)) {
-      const urls = extractUrls(data);
+      const urls = extractUrls(data, prov.baseUrl);
       if (!urls.length) {
         throw provider(
           `${prov.label}: task ${taskId} succeeded but no artifact URL was found. ` +
@@ -150,8 +157,9 @@ export async function waitForTask(
  * Fetch a result the provider returned for this task. https only, streamed
  * with a size ceiling, and written only inside `within` (the run directory),
  * so a strange URL in a task record cannot fill the disk or land elsewhere.
+ * With `key` (see downloadKey) the link must answer itself: a redirect is refused.
  */
-export async function download(url, destPath, { within, maxBytes = 500_000_000 } = {}) {
+export async function download(url, destPath, { within, maxBytes = 500_000_000, key = null } = {}) {
   if (!/^https:\/\//i.test(url)) throw provider(`Refusing to download a non-https result URL: ${redact(url)}`);
   if (within) {
     const destDir = realpathSync(dirname(destPath));
@@ -161,7 +169,7 @@ export async function download(url, destPath, { within, maxBytes = 500_000_000 }
     }
   }
 
-  const res = await fetch(url);
+  const res = await (key ? fetch(url, { headers: { Authorization: `Bearer ${key}` }, redirect: "error" }) : fetch(url));
   if (!res.ok) throw provider(`Download failed (${res.status}) for ${redact(url)}`);
   const declared = Number(res.headers.get("content-length"));
   if (declared > maxBytes) throw provider(`Result is ${declared} bytes, over the ${maxBytes}-byte limit: ${redact(url)}`);

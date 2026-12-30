@@ -1,8 +1,8 @@
 import { deps, tmp } from "./helpers.mjs";
 import { test, describe, after } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync, statSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
 
 const config = await import("../server/chat/config.mjs");
 const { systemPrompt, section, ROUTING_FILE } = await import("../server/chat/prompt.mjs");
@@ -92,7 +92,7 @@ describe("tools over the in-process MCP client", () => {
   });
 
   test("the instructions are the MCP server's own", async () => {
-    assert.match(await tools.instructions(), /^Shard, a motion-design studio over kie\.ai\./);
+    assert.match(await tools.instructions(), /^Shard, a motion-design studio over kie\.ai, WaveSpeed and OpenRouter\./);
   });
 
   test("calls a tool, and an unknown tool comes back as an error result instead of a throw", async () => {
@@ -107,4 +107,25 @@ test("the key file is never written outside its configured path", () => {
   assert.equal(config.openaiKeyPath(), join(tmp, "openai.key"));
   writeFileSync(config.openaiKeyPath(), "");
   assert.equal(config.keySource(), null);
+});
+
+test("with no chat key of its own, OpenRouter's chat uses the key saved under Providers", () => {
+  const env = process.env.OPENROUTER_API_KEY;
+  delete process.env.OPENROUTER_API_KEY;
+  const shared = join(process.env.KIE_KEY_HOME, ".config", "openrouter", "key");
+  try {
+    assert.equal(config.backendKeySource("openrouter"), null);
+    mkdirSync(dirname(shared), { recursive: true });
+    writeFileSync(shared, "or-provider-key-0123456789\n");
+    assert.equal(config.backendKeySource("openrouter"), "provider");
+    assert.equal(config.backendKey("openrouter"), "or-provider-key-0123456789");
+    config.saveBackendKey("openrouter", "or-chat-key-01234567890123");
+    assert.equal(config.backendKeySource("openrouter"), "file");
+    assert.equal(config.backendKey("openrouter"), "or-chat-key-01234567890123");
+    assert.equal(config.backendKeySource("anthropic"), null);
+  } finally {
+    config.removeBackendKey("openrouter");
+    rmSync(shared, { force: true });
+    if (env !== undefined) process.env.OPENROUTER_API_KEY = env;
+  }
 });

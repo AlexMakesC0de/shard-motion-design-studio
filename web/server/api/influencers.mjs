@@ -8,8 +8,7 @@
 import { createHash, randomBytes } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 import { INFLUENCER_RUN } from "../../../cli/lib/run.mjs";
-import { resolveModel, routesFor } from "../../../cli/lib/models.mjs";
-import { estimateUsd } from "../../../cli/lib/budget.mjs";
+import { planJob } from "../../../cli/core/views.mjs";
 import { uploadFile } from "../../../cli/lib/upload.mjs";
 import { ASSET_NAME, sheetOf } from "../../../cli/core/assets.mjs";
 import { TRAITS, checkTraits, describe, facePrompt, influencerSlug, MAX_EXTRA } from "../../../cli/core/influencers.mjs";
@@ -29,10 +28,7 @@ export const FACES = 4;
 const SHEET_MODEL = sheetWording({ kind: "character", name: "x", description: "x" }).model;
 
 const sha = (path) => (existsSync(path) ? createHash("sha256").update(readFileSync(path)).digest("hex") : null);
-const routeOf = (catalog, id) => {
-  const m = resolveModel(catalog, id, "image");
-  return { model: m, route: routesFor(catalog, m).find((r) => r.usable) ?? m.routes[0] };
-};
+const priceOf = (catalog, model, resolution) => planJob(catalog, { model, capability: "image", resolution });
 
 /** The persona and description from the request, checked. */
 function personaFrom(body) {
@@ -48,10 +44,10 @@ export function registerInfluencers(router, { catalog, deps = {}, follower }) {
   const upload = deps.upload ?? ((path, opts) => uploadFile(catalog, path, opts));
 
   const prices = () => {
-    const face = routeOf(catalog, FACE_MODEL);
-    const sheet = routeOf(catalog, SHEET_MODEL);
-    const faceUsd = estimateUsd(face.route, { resolution: FACE_RESOLUTION }).usd;
-    const sheetUsd = estimateUsd(sheet.route, {}).usd;
+    const face = priceOf(catalog, FACE_MODEL, FACE_RESOLUTION);
+    const sheet = priceOf(catalog, SHEET_MODEL);
+    const faceUsd = face.est.usd;
+    const sheetUsd = sheet.est.usd;
     return { faceModel: face.model.id, sheetModel: sheet.model.id, faceUsd, facesUsd: Math.round(faceUsd * FACES * 10_000) / 10_000, sheetUsd };
   };
 
@@ -118,7 +114,7 @@ export function registerInfluencers(router, { catalog, deps = {}, follower }) {
   /** Spends: four face options, one image job each, under the per-job limit and the daily cap. */
   router.post("/api/influencers/faces", async ({ body = {} }) => {
     const persona = personaFrom(body);
-    const { model } = routeOf(catalog, FACE_MODEL);
+    const { model } = priceOf(catalog, FACE_MODEL, FACE_RESOLUTION);
     const { facesUsd } = prices();
     const { store, limits } = context();
     if (facesUsd > dailyPosition(store, limits).availableUsd) {

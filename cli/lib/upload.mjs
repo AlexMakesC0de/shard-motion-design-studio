@@ -1,9 +1,10 @@
 import { readFile, stat } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import { createHash } from "node:crypto";
-import { basename, extname } from "node:path";
+import { basename, extname, resolve } from "node:path";
+import { pathToFileURL } from "node:url";
 import { redact } from "./redact.mjs";
-import { getProvider, providerKey } from "./providers.mjs";
+import { getProvider, hasKey, providerKey } from "./providers.mjs";
 import { provider, usage } from "./errors.mjs";
 
 const MIME = {
@@ -34,21 +35,38 @@ function uploadName(path, bytes) {
   return `${stem}-${createHash("sha256").update(bytes).digest("hex").slice(0, 16)}${ext}`;
 }
 
+/** Whether files can be put online: the provider that hosts them (kie) has a key. */
+export function canHost(catalog) {
+  const host = Object.keys(catalog.providers).find((name) => catalog.providers[name].upload);
+  return Boolean(host) && hasKey(getProvider(catalog, host));
+}
+
+const inlineProvider = (catalog) =>
+  Object.keys(catalog.providers).map((name) => getProvider(catalog, name)).find((p) => p.inlineImages && hasKey(p)) ?? null;
+
+/** Whether uploadFile would leave a picture on this computer, for a dry run to say the same. */
+export const staysLocal = (catalog) => !canHost(catalog) && Boolean(inlineProvider(catalog));
+
 /**
  * Turns a local path into a remote URL, which is the ONLY way an asset may
  * reach a generation. SKILL.md and production.md both state that a local path
  * is not a remote attachment; `--ref` enforces it by refusing paths outright,
  * and this is the sanctioned way across.
+ *
+ * With no key for the hosting provider and no provider asked for, a picture
+ * becomes a `file:` link instead: a provider with `inlineImages` (OpenRouter)
+ * takes the picture inside the request, and buildInput refuses it elsewhere.
  */
-export async function uploadFile(catalog, path, { providerName = "kie", mime: knownMime } = {}) {
-  const prov = getProvider(catalog, providerName);
+export async function uploadFile(catalog, path, { providerName, mime: knownMime } = {}) {
+  const inline = !providerName && !canHost(catalog) ? inlineProvider(catalog) : null;
+  const prov = getProvider(catalog, providerName ?? "kie");
   if (!prov.upload) {
     throw usage(
       `${prov.label} has no file-upload endpoint. Upload to a provider that does ` +
         `(kie) and pass the URL it prints -- a remote URL works with every provider.`,
     );
   }
-  const key = providerKey(prov);
+  const key = inline ? null : providerKey(prov);
   if (!existsSync(path)) throw usage(`No such file: ${path}`);
 
   const { size } = await stat(path);
@@ -64,6 +82,15 @@ export async function uploadFile(catalog, path, { providerName = "kie", mime: kn
     throw usage(
       `Unsupported file type "${ext || "(none)"}". Supported: ${Object.keys(MIME).join(", ")}`,
     );
+  }
+
+  if (inline) {
+    if (!mime.startsWith("image/")) {
+      throw usage(
+        `${basename(path)} needs a ${prov.label} key. ${inline.label} takes pictures straight from this computer, but sound and video only as web links, and Shard makes those through ${prov.label}. Add the key in Settings. Nothing was sent.`,
+      );
+    }
+    return { url: pathToFileURL(resolve(path)).href, bytes: size, mime };
   }
 
   const url = (prov.upload.host ?? prov.baseUrl) + prov.upload.base64;

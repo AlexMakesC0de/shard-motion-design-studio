@@ -128,7 +128,7 @@ describe("SettingsScreen: providers, doctor and chat", () => {
   });
 
   test("saving a pasted key sends it once, clears the box and says it works", async () => {
-    const saved = { name: "wavespeed", label: "WaveSpeed", keyConfigured: true, keySource: "file", keyEnv: "WAVESPEED_API_KEY", keyFile: "~/.config/wavespeed/key", signup: "https://wavespeed.ai/accesskey", keySteps: null, balanceReadable: false };
+    const saved = { name: "wavespeed", label: "WaveSpeed", use: null, keyConfigured: true, keySource: "file", keyEnv: "WAVESPEED_API_KEY", keyFile: "~/.config/wavespeed/key", signup: "https://wavespeed.ai/accesskey", keySteps: null, balanceReadable: false, balanceUnit: null };
     const fetch = setup({ "/api/settings/keys/wavespeed": () => ({ provider: saved, checked: false, balance: null, warning: null }) });
     const input = await screen.findByLabelText("WaveSpeed API key");
     const save = screen.getAllByRole("button", { name: "Save key" })[0];
@@ -140,6 +140,20 @@ describe("SettingsScreen: providers, doctor and chat", () => {
     expect(init!.method).toBe("PUT");
     expect(JSON.parse(String(init!.body))).toEqual({ key: "ws-0123456789abcdef" });
     expect(screen.queryByLabelText("WaveSpeed API key")).toBeNull();
+  });
+
+  test("says one key is enough and all of them is best, and what each key adds", async () => {
+    setup();
+    expect(await screen.findByText(/One key is enough to start.*Adding all of them is the most convenient and gives the best experience/s)).toBeInTheDocument();
+    expect(screen.getByText("Most of the models.")).toBeInTheDocument();
+  });
+
+  test("a balance in dollars is not called credits", async () => {
+    const saved = { name: "wavespeed", label: "WaveSpeed", use: null, keyConfigured: true, keySource: "file", keyEnv: "K", keyFile: "~/k", signup: "https://x.test", keySteps: null, balanceReadable: true, balanceUnit: "dollars left on this key's limit" };
+    setup({ "/api/settings/keys/wavespeed": () => ({ provider: saved, checked: true, balance: 12.35, warning: null }) });
+    fireEvent.change(await screen.findByLabelText("WaveSpeed API key"), { target: { value: "ws-0123456789abcdef" } });
+    fireEvent.click(screen.getAllByRole("button", { name: "Save key" })[0]);
+    expect(await screen.findByText("Key saved and working: 12.35 dollars left on this key's limit.")).toBeInTheDocument();
   });
 
   test("runs kie doctor only when asked, and lists what it found", async () => {
